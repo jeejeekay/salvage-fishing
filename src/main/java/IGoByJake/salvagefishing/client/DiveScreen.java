@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -422,14 +423,88 @@ public class DiveScreen extends Screen {
     // lit on the faces that meet the water (tops brightest, the light comes from above), darkening into the rock
     // away from the water so the walls read as silhouettes. Outer corners lose a texel so the rock looks worn
     // round. Everything is coloured from the pool's theme, so lava and modded liquids keep their own look.
+    //
+    // None of it changes during a dive, so it is painted once (init) into three textures, one GUI pixel per texel:
+    // the rock and floor for the whole shaft, the far wall, and the light shafts. Each frame just shows the visible
+    // part of each (three quads). Only the seagrass sways, from a list worked out at the same time.
 
     /** Block and texel size, GUI px. */
     private static final int TILE = 8, TEXEL = 2;
+    /** The backdrop scrolls at this fraction of the camera's speed. */
+    private static final float PARALLAX = 0.5F;
+    /** Light shafts reach this deep. */
+    private static final int SHAFT_DEPTH = 360;
+    private ResourceLocation rockTex, farTex, shaftTex;
+    private DynamicTexture rockImg, farImg, shaftImg;
+    private int rockH, farH;
+    /** Seagrass: {world x, ground y, length in texels, phase}. */
+    private final java.util.List<float[]> weeds = new java.util.ArrayList<>();
+    private int bakedFor = -1;
+
+    @Override
+    protected void init() {
+        super.init();
+        int viewH = Math.max(140, this.height - 44);
+        if (bakedFor != viewH) bake(viewH);
+    }
+
+    @Override
+    public void removed() {
+        release();
+        super.removed();
+    }
+
+    private void release() {
+        var tm = Minecraft.getInstance().getTextureManager();
+        if (rockTex != null) tm.release(rockTex);
+        if (farTex != null) tm.release(farTex);
+        if (shaftTex != null) tm.release(shaftTex);
+        rockTex = farTex = shaftTex = null;
+    }
+
+    /** Paints the rock, far wall and light shafts for this dive (and a view this tall). */
+    private void bake(int viewH) {
+        release();
+        bakedFor = viewH;
+        pw = DiveCourse.WIDTH;
+        var tm = Minecraft.getInstance().getTextureManager();
+        String key = "dive/" + this.id + "_" + Integer.toHexString(System.identityHashCode(this));
+        // the view's bottom goes at most 20% of a view past the floor
+        rockH = DiveCourse.DEPTH + viewH / 5 + TILE * 2;
+        rockImg = new DynamicTexture(pw, rockH, true);
+        paintRock(rockImg.getPixels());
+        rockImg.upload();
+        rockTex = tm.register(key + "_rock", rockImg);
+        farH = Math.round(DiveCourse.DEPTH * PARALLAX) + viewH + TILE;
+        farImg = new DynamicTexture(pw, farH, true);
+        paintFar(farImg.getPixels());
+        farImg.upload();
+        farTex = tm.register(key + "_far", farImg);
+        if (!theme.lava) {
+            shaftImg = new DynamicTexture(pw, SHAFT_DEPTH, true);
+            paintShafts(shaftImg.getPixels());
+            shaftImg.upload();
+            shaftTex = tm.register(key + "_shafts", shaftImg);
+        }
+        findWeeds();
+    }
+
+    /** ARGB to the image's ABGR. */
+    private static int abgr(int argb) {
+        return argb & 0xFF00FF00 | (argb >> 16 & 0xFF) | (argb & 0xFF) << 16;
+    }
+
+    private static void rect(com.mojang.blaze3d.platform.NativeImage img, int x0, int y0, int x1, int y1, int argb) {
+        int c = abgr(argb);
+        x0 = Math.max(0, x0); y0 = Math.max(0, y0);
+        x1 = Math.min(img.getWidth(), x1); y1 = Math.min(img.getHeight(), y1);
+        for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) img.setPixelRGBA(x, y, c);
+    }
 
     /** Rock (or the floor) at world (x, y)? x is from the middle of the shaft, y down from the surface. */
     private boolean solid(float x, float y) {
         if (y < 0) return false;
-        if (x < -pw / 2F || x >= pw / 2F) return true;
+        if (x < -DiveCourse.WIDTH / 2F || x >= DiveCourse.WIDTH / 2F) return true;
         if (y >= DiveCourse.DEPTH) return true;
         return x < course.left(y) || x >= course.right(y);
     }
@@ -453,97 +528,118 @@ public class DiveScreen extends Screen {
         return (int) h;
     }
 
-    /** Rock and floor, block by block. */
-    private void drawWalls(GuiGraphics g) {
-        int top = py0, bottom = py0 + ph;
-        float first = Math.max(0, (float) Math.floor(camTop / TILE) * TILE), last = camTop + ph;
-        // Colours from the theme: rock is the water's middle colour pushed toward black; sand is pale and tinted.
+    /** Is block (cx, cy) floor sand (under the shaft's last opening)? DEPTH isn't a multiple of 8: go by the centre. */
+    private boolean sandAt(float cx, float cy) {
+        return cy >= DiveCourse.DEPTH && cx >= course.left(DiveCourse.DEPTH - 1) && cx < course.right(DiveCourse.DEPTH - 1);
+    }
+
+    /** The whole shaft's rock and floor, texture row = world depth. */
+    private void paintRock(com.mojang.blaze3d.platform.NativeImage img) {
+        int w = DiveCourse.WIDTH;
+        // Rock is the water's middle colour pushed toward black. Sand is sand-coloured (not tinted by the water):
+        // Minecraft sand's base, a darker and a lighter grain, a lighter top.
         int rockLit = lerp(theme.mid, 0xFF000000, 0.35F), rock = lerp(theme.mid, 0xFF000000, 0.55F);
-        int rockDeep = lerp(theme.bottom, 0xFF000000, 0.65F), rockCore = 0xFF050608;
+        int rockDeep = lerp(theme.bottom, 0xFF000000, 0.65F);
         int rim = lerp(theme.light, rock, 0.5F), rimSide = lerp(theme.light, rock, 0.75F), under = lerp(rock, 0xFF000000, 0.5F);
-        int sandBase = theme.lava ? 0xFF3A2620 : lerp(0xFFD6C48E, theme.mid, 0.58F);
-        int sandLit = theme.lava ? 0xFF6A3A22 : lerp(0xFFF0E2B0, theme.light, 0.35F);
-        for (float wy = first; wy < last && wy < DiveCourse.DEPTH + ph; wy += TILE) {
-            int rowY0 = sy(wy), y1 = sy(wy + TILE);
-            if (y1 <= top || rowY0 >= bottom) continue;
-            for (int tx = 0; tx < pw / TILE; tx++) {
-                float wx = -pw / 2F + tx * TILE;
-                float cx = wx + TILE / 2F, cy = wy + TILE / 2F;
+        int sand = theme.lava ? 0xFF3A2620 : 0xFFC9B784, sandDark = theme.lava ? 0xFF2A1A16 : 0xFFB09E6C;
+        int sandLight = theme.lava ? 0xFF5A3424 : 0xFFDCCB98, sandTop = theme.lava ? 0xFF6A3A22 : 0xFFE6D8A8;
+        for (int wy = 0; wy < rockH; wy += TILE) {
+            for (int tx = 0; tx < w / TILE; tx++) {
+                float wx = -w / 2F + tx * TILE, cx = wx + TILE / 2F, cy = wy + TILE / 2F;
                 if (!solid(cx, cy)) continue;
-                int y0 = rowY0;
-                int x0 = px0 + tx * TILE, x1 = x0 + TILE;
-                // the floor (under the shaft's last opening) is sand; DEPTH isn't a multiple of 8, so go by the block's centre
-                boolean sand = cy >= DiveCourse.DEPTH && cx >= course.left(DiveCourse.DEPTH - 1) && cx < course.right(DiveCourse.DEPTH - 1);
-                if (sand) y0 = Math.max(y0, sy(DiveCourse.DEPTH)); // the sand starts exactly at the floor the hook lands on
+                boolean isSand = sandAt(cx, cy);
+                int x0 = tx * TILE, x1 = x0 + TILE, y0 = isSand ? Math.max(wy, DiveCourse.DEPTH) : wy, y1 = wy + TILE;
                 int d = depthInRock(cx, cy);
-                int base = sand ? sandBase : d == 1 ? rockLit : d == 2 ? rock : wy > DiveCourse.DEPTH + TILE * 2 ? rockCore : rockDeep;
+                int base = isSand ? sand : d == 1 ? rockLit : d == 2 ? rock : rockDeep;
                 boolean wUp = !solid(cx, cy - TILE), wDown = !solid(cx, cy + TILE), wLeft = !solid(cx - TILE, cy), wRight = !solid(cx + TILE, cy);
                 // worn corners: an outside corner (water on both sides of it) loses its corner texel
                 boolean tl = wUp && wLeft, tr = wUp && wRight, bl = wDown && wLeft, br = wDown && wRight;
-                g.fill(x0 + (tl ? TEXEL : 0), y0, x1 - (tr ? TEXEL : 0), y0 + TEXEL, base);
-                g.fill(x0, y0 + TEXEL, x1, y1 - TEXEL, base);
-                g.fill(x0 + (bl ? TEXEL : 0), y1 - TEXEL, x1 - (br ? TEXEL : 0), y1, base);
-                // speckle: a few texels lighter or darker, fixed to the world
-                int hx = Math.round(wx / TILE), hy = Math.round(wy / TILE);
-                for (int k = 0; k < 4; k++) {
-                    int h = hash(hx * 4 + k, hy, seed);
+                rect(img, x0 + (tl ? TEXEL : 0), y0, x1 - (tr ? TEXEL : 0), y0 + TEXEL, base);
+                rect(img, x0, y0 + TEXEL, x1, y1 - TEXEL, base);
+                rect(img, x0 + (bl ? TEXEL : 0), y1 - TEXEL, x1 - (br ? TEXEL : 0), y1, base);
+                // grain: sand gets more of it, finer; rock a few texels lighter or darker
+                int specks = isSand ? 7 : 4;
+                for (int k = 0; k < specks; k++) {
+                    int h = hash(tx * 8 + k, wy / TILE, seed);
                     int u = (h >>> 4) & 3, v = (h >>> 6) & 3;
-                    int c = ((h >>> 9) & 1) == 0 ? lerp(base, 0xFF000000, 0.18F) : lerp(base, sand ? sandLit : rimSide, 0.25F);
+                    if ((u == 0 || u == 3) && (v == 0 || v == 3) && !isSand) continue; // keep rock corners clean
                     int ex = x0 + u * TEXEL, ey = y0 + v * TEXEL;
-                    if (ey + TEXEL > y1 || (u == 0 || u == 3) && (v == 0 || v == 3)) continue; // keep corners clean
-                    g.fill(ex, ey, ex + TEXEL, ey + TEXEL, c);
+                    if (ey + TEXEL > y1) continue;
+                    boolean dark = ((h >>> 9) & 1) == 0;
+                    int c = isSand ? (dark ? sandDark : sandLight) : dark ? lerp(base, 0xFF000000, 0.18F) : lerp(base, rimSide, 0.25F);
+                    rect(img, ex, ey, ex + TEXEL, ey + TEXEL, c);
                 }
-                // lit faces: tops brightest (and shelf tops a touch more), sides softer, undersides in shadow
+                if (isSand) {
+                    if (wUp) rect(img, x0, y0, x1, y0 + TEXEL, sandTop); // the floor's top: just lighter sand
+                    continue;
+                }
+                // lit faces: tops brightest (shelf tops a touch more), sides softer, undersides in shadow
                 if (wUp) {
-                    int c = sand ? sandLit : course.isShelfTop(wy + TILE) || course.isShelfTop(wy) ? lerp(rim, 0xFFFFFFFF, 0.25F) : rim;
-                    g.fill(wLeft ? x0 + TEXEL : x0, y0, wRight ? x1 - TEXEL : x1, y0 + TEXEL, c);
+                    int c = course.isShelfTop(wy + TILE) || course.isShelfTop(wy) ? lerp(rim, 0xFFFFFFFF, 0.25F) : rim;
+                    rect(img, wLeft ? x0 + TEXEL : x0, y0, wRight ? x1 - TEXEL : x1, y0 + TEXEL, c);
                 }
-                if (wLeft) g.fill(x0, wUp ? y0 + TEXEL : y0, x0 + TEXEL, wDown ? y1 - TEXEL : y1, rimSide);
-                if (wRight) g.fill(x1 - TEXEL, wUp ? y0 + TEXEL : y0, x1, wDown ? y1 - TEXEL : y1, rimSide);
-                if (wDown) g.fill(x0 + (bl ? TEXEL : 0), y1 - TEXEL, x1 - (br ? TEXEL : 0), y1, under);
+                if (wLeft) rect(img, x0, wUp ? y0 + TEXEL : y0, x0 + TEXEL, wDown ? y1 - TEXEL : y1, rimSide);
+                if (wRight) rect(img, x1 - TEXEL, wUp ? y0 + TEXEL : y0, x1, wDown ? y1 - TEXEL : y1, rimSide);
+                if (wDown) rect(img, x0 + (bl ? TEXEL : 0), y1 - TEXEL, x1 - (br ? TEXEL : 0), y1, under);
             }
         }
     }
 
-    /**
-     * Behind the shaft: a far cave wall (its own blocky profile, scrolling at half speed) in deep colours, and
-     * slanting shafts of light from the surface that fade out with depth.
-     */
-    private void drawBackdrop(GuiGraphics g) {
-        int top = py0, bottom = py0 + ph;
-        float par = 0.5F;
-        float bgTop = camTop * par;
+    /** The far cave wall: its own blocky profile from the seed, deep colours, a faint lit edge; row = backdrop y. */
+    private void paintFar(com.mojang.blaze3d.platform.NativeImage img) {
+        int w = DiveCourse.WIDTH;
         int far = lerp(theme.deep, theme.bottom, 0.55F) & 0x00FFFFFF | 0x99000000;
         int farEdge = lerp(theme.deep, theme.light, 0.15F) & 0x00FFFFFF | 0x66000000;
-        // the far wall: per 8 px row, how far each side reaches in (blocky, smooth-ish noise from the dive's seed)
-        for (float by = (float) Math.floor(bgTop / TILE) * TILE; by < bgTop + ph; by += TILE) {
-            int y0 = py0 + Math.round(by - bgTop), y1 = py0 + Math.round(by + TILE - bgTop);
-            if (y1 <= top || y0 >= bottom) continue;
-            float depthFrac = Mth.clamp((by / par) / DiveCourse.DEPTH, 0, 1);
-            if (by / par < 40) continue; // open water just under the surface
+        for (int by = 0; by < farH; by += TILE) {
+            float worldY = by / PARALLAX;
+            if (worldY < 40) continue; // open water just under the surface
+            float depthFrac = Mth.clamp(worldY / DiveCourse.DEPTH, 0, 1);
             for (int side = -1; side <= 1; side += 2) {
                 float n = smooth(by / 64F, seed * 3 + side) * 0.6F + smooth(by / 23F, seed * 5 + side) * 0.4F;
                 int reach = Math.round((24 + n * 26 + depthFrac * 10) / TILE) * TILE;
-                int x0 = side < 0 ? px0 : px0 + pw - reach, x1 = side < 0 ? px0 + reach : px0 + pw;
-                g.fill(x0, y0, x1, y1, far);
-                if (side < 0) g.fill(x1 - TEXEL, y0, x1, y1, farEdge);
-                else g.fill(x0, y0, x0 + TEXEL, y1, farEdge);
+                int x0 = side < 0 ? 0 : w - reach, x1 = side < 0 ? reach : w;
+                rect(img, x0, by, x1, by + TILE, far);
+                if (side < 0) rect(img, x1 - TEXEL, by, x1, by + TILE, farEdge);
+                else rect(img, x0, by, x0 + TEXEL, by + TILE, farEdge);
             }
         }
-        // light shafts: three slanted beams, brightest near the surface, gone by about half way down
-        if (theme.lava) return;
+    }
+
+    /** Three slanted beams from the surface, brightest at the top and gone by SHAFT_DEPTH; row = world depth. */
+    private void paintShafts(com.mojang.blaze3d.platform.NativeImage img) {
+        int w = DiveCourse.WIDTH;
         java.util.Random r = new java.util.Random(seed * 11);
+        int[] alpha = new int[w * SHAFT_DEPTH];
         for (int b = 0; b < 3; b++) {
-            float bx = -pw / 2F + 20 + r.nextFloat() * (pw - 40);
-            float w = 10 + r.nextFloat() * 10, slope = 0.18F + r.nextFloat() * 0.12F;
-            float sway = Mth.sin(time * 0.4F + b * 2.1F) * 4F;
-            for (float wy = Math.max(0, (float) Math.floor(camTop / 2F) * 2); wy < camTop + ph && wy < 360; wy += 2) {
-                int a = Math.round(34 * (1 - wy / 360F));
-                if (a <= 0) break;
-                int y = sy(wy);
-                float x = bx + sway + wy * slope;
-                int xa = sx(x - w / 2), xb = sx(x + w / 2);
-                g.fill(Math.max(px0, xa), y, Math.min(px0 + pw, xb), y + 2, (a << 24) | (theme.light & 0x00FFFFFF));
+            float bx = 20 + r.nextFloat() * (w - 40);
+            float bw = 10 + r.nextFloat() * 10, slope = 0.18F + r.nextFloat() * 0.12F;
+            for (int y = 0; y < SHAFT_DEPTH; y++) {
+                int a = Math.round(34 * (1 - y / (float) SHAFT_DEPTH));
+                float x = bx + y * slope;
+                for (int px = Math.max(0, Math.round(x - bw / 2)); px < Math.min(w, Math.round(x + bw / 2)); px++)
+                    alpha[y * w + px] = Math.min(255, alpha[y * w + px] + a);
+            }
+        }
+        int rgb = theme.light & 0x00FFFFFF;
+        for (int y = 0; y < SHAFT_DEPTH; y++)
+            for (int x = 0; x < w; x++) img.setPixelRGBA(x, y, abgr(alpha[y * w + x] << 24 | rgb));
+    }
+
+    /** Where seagrass grows: about one rock or sand top in four, one or two strands (not in lava). */
+    private void findWeeds() {
+        weeds.clear();
+        if (theme.lava) return;
+        int w = DiveCourse.WIDTH;
+        for (int wy = 0; wy <= DiveCourse.DEPTH; wy += TILE) {
+            for (int tx = 0; tx < w / TILE; tx++) {
+                float wx = -w / 2F + tx * TILE, cx = wx + TILE / 2F, cy = wy + TILE / 2F;
+                if (!solid(cx, cy) || solid(cx, cy - TILE)) continue; // a top face only
+                int h = hash(tx, wy / TILE, seed * 13);
+                if ((h & 7) > 1) continue;
+                float ground = cy >= DiveCourse.DEPTH ? DiveCourse.DEPTH : wy;
+                int strands = 1 + ((h >>> 3) & 1);
+                for (int k = 0; k < strands; k++)
+                    weeds.add(new float[]{wx + 2 + k * 4, ground, 3 + ((h >>> (5 + k * 2)) & 3), tx + k * 1.3F});
             }
         }
     }
@@ -557,28 +653,48 @@ public class DiveScreen extends Screen {
         return a + (b - a) * f;
     }
 
-    /** Seagrass on rock and sand tops (not in lava): a few swaying strands, fixed to the world. */
+    /** Shows rows v0..v0+h of a baked texture at screen y. */
+    private void blitRows(GuiGraphics g, ResourceLocation tex, int texH, int x, int y, int v0, int h, int dx) {
+        if (tex == null || h <= 0) return;
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+        g.blit(tex, x + dx, y, 0F, (float) v0, pw, h, pw, texH);
+        com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+    }
+
+    /** The part of a texture whose row 0 is at world/backdrop y = 0 that a view starting at {@code top} shows. */
+    private void showBaked(GuiGraphics g, ResourceLocation tex, int texH, float top, int dx) {
+        int t = Math.round(top);
+        int v0 = Math.max(0, t), y = py0 + v0 - t;
+        int h = Math.min(texH - v0, py0 + ph - y);
+        blitRows(g, tex, texH, px0, y, v0, h, dx);
+    }
+
+    /** Rock and floor; anything past the baked texture (only possible in a very tall view) as plain sand. */
+    private void drawWalls(GuiGraphics g) {
+        showBaked(g, rockTex, rockH, camTop, 0);
+        int past = sy(rockH);
+        if (past < py0 + ph) g.fill(px0, Math.max(py0, past), px0 + pw, py0 + ph, theme.lava ? 0xFF2A1A16 : 0xFFB09E6C);
+    }
+
+    /** The far wall (half-speed scroll) and the light shafts (swaying a little). */
+    private void drawBackdrop(GuiGraphics g) {
+        showBaked(g, farTex, farH, camTop * PARALLAX, 0);
+        if (shaftTex != null && camTop < SHAFT_DEPTH) showBaked(g, shaftTex, SHAFT_DEPTH, camTop, Math.round(Mth.sin(time * 0.4F) * 4F));
+    }
+
+    /** Seagrass, swaying: only the strands in view. */
     private void drawWeeds(GuiGraphics g) {
-        if (theme.lava) return;
+        if (weeds.isEmpty()) return;
         int dark = lerp(0xFF2F7A3E, theme.mid, 0.35F), lite = lerp(0xFF58B85A, theme.mid, 0.3F);
-        float first = Math.max(0, (float) Math.floor(camTop / TILE) * TILE), last = camTop + ph;
-        for (float wy = first; wy < last && wy <= DiveCourse.DEPTH; wy += TILE) {
-            for (int tx = 0; tx < pw / TILE; tx++) {
-                float wx = -pw / 2F + tx * TILE, cx = wx + TILE / 2F, cy = wy + TILE / 2F;
-                if (!solid(cx, cy) || solid(cx, cy - TILE)) continue; // a top face only
-                int h = hash(tx, Math.round(wy / TILE), seed * 13);
-                if ((h & 7) > 1) continue; // about one top block in four
-                int strands = 1 + ((h >>> 3) & 1);
-                for (int k = 0; k < strands; k++) {
-                    int len = 3 + ((h >>> (5 + k * 2)) & 3); // texels tall
-                    float baseX = wx + 2 + k * 4;
-                    for (int t = 0; t < len; t++) {
-                        float bend = Mth.sin(time * 1.6F + tx + k * 1.3F + t * 0.6F) * t * 0.6F;
-                        float ground = cy >= DiveCourse.DEPTH ? DiveCourse.DEPTH : wy; // sand starts at the floor depth
-                        int x = sx(baseX + bend), y = sy(ground - (t + 1) * TEXEL);
-                        g.fill(x, y, x + TEXEL, y + TEXEL, t % 2 == 0 ? dark : lite);
-                    }
-                }
+        float lo = camTop - 16, hi = camTop + ph + 16;
+        for (float[] wd : weeds) {
+            if (wd[1] < lo || wd[1] > hi) continue;
+            int len = (int) wd[2];
+            for (int t = 0; t < len; t++) {
+                float bend = Mth.sin(time * 1.6F + wd[3] + t * 0.6F) * t * 0.6F;
+                int x = sx(wd[0] + bend), y = sy(wd[1] - (t + 1) * TEXEL);
+                g.fill(x, y, x + TEXEL, y + TEXEL, t % 2 == 0 ? dark : lite);
             }
         }
     }
