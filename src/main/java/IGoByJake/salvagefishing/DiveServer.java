@@ -52,6 +52,9 @@ import java.util.UUID;
  * bobber. Each item's share of those rolls is its weight. At depth fraction d a weight w becomes
  * w^(1 - 1.6 d): normal at the top, all equal a bit past halfway, rare things favoured at the bottom.
  *
+ * <h2>Lure</h2>
+ * The rod's Lure level packs the swimming fish closer together (more fish per dive); see {@link #start}.
+ *
  * <h2>The catch</h2>
  * The snagged stack is passed through the loot modifiers once more under the table id {@code salvagefishing:catch},
  * this time with the real bobber and its angler, so modifiers that act on the angler (a mod putting a fish
@@ -227,7 +230,11 @@ public final class DiveServer {
             }
             taken.add(iy);
         }
-        float y = 110 + r.nextInt(50);
+        // Lure packs the swimmers closer: each level takes 18 px off the random gap between them (65 at Lure 0, 11 at
+        // Lure III), and the first starts a little higher, so a Lure III rod meets about twice as many fish.
+        int lure = Math.max(0, EnchantmentHelper.getFishingSpeedBonus(rod));
+        int gapRoll = Math.max(6, 65 - 18 * lure);
+        float y = 110 + r.nextInt(50) - 12 * Math.min(lure, 3);
         // No swimmers in the last FISH_CLEAR of the dive: the shaft narrows there, and a fish could fill the whole
         // channel above the floor treasure.
         while (y < DiveCourse.DEPTH - FISH_CLEAR) {
@@ -247,7 +254,7 @@ public final class DiveServer {
                 pos.add(new float[]{centre, iy, range, speed, r.nextFloat(), fast ? 2 : 1, ry});
                 taken.add(iy);
             }
-            y += MIN_SPACING + r.nextInt(65) + 2 * ry;
+            y += MIN_SPACING + r.nextInt(gapRoll) + 2 * ry;
         }
 
         // The floor treasure: one roll of the pool's floor table, resting in the middle of the floor.

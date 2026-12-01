@@ -54,102 +54,223 @@ public final class DiveCourse {
         }
     }
 
+    /** Kinds of rock structure stacked down the shaft (see the constructor). */
+    private enum Kind { CLIFF, SHELF, COVE, OVERHANG, NARROWS }
+
+    /**
+     * Builds the shaft from structures stacked down it, over a base of gently wandering walls:
+     * <ul>
+     *   <li><b>Cliff</b>: one wall pushes out into a sheer face for 4-7 rows, its top and bottom rounded off.</li>
+     *   <li><b>Shelf</b>: a slab that juts out flat on top (treasure rests there) and is cut away underneath.</li>
+     *   <li><b>Cove</b>: a cliff with a bay cut into it, through the cliff and back into the wall: a rock lip above,
+     *   a floor below. A bottom feeder rests at the back.</li>
+     *   <li><b>Overhang</b>: rock that leans out at the top and is hollowed underneath.</li>
+     *   <li><b>Narrows</b>: both walls close in for a few rows.</li>
+     * </ul>
+     * Structures never overlap (at least a row of plain wall between them), never leave less than {@link #MIN_GAP},
+     * and keep to whole {@link #STEP} blocks, so the rock stays blocky. Which kind comes next leans on how many of
+     * each there are so far (2-4 coves and shelves a dive) and on depth (narrows deeper down).
+     */
     public DiveCourse(long seed) {
         Random r = new Random(seed);
         int rows = DEPTH / ROW + 80;
         left = new float[rows];
         right = new float[rows];
-        float[] centre = noise(r, rows), width = noise(r, rows);
-        float[] ledgeL = new float[rows], ledgeR = new float[rows];
-        // Shelves first (rows, side, how far out, how thick), so the pointed ledges keep clear of them.
-        java.util.List<int[]> plan = new java.util.ArrayList<>();
-        int sy = 240 + r.nextInt(80);
-        while (sy < DEPTH - 60) {
-            plan.add(new int[]{sy / ROW, r.nextBoolean() ? -1 : 1, (4 + r.nextInt(4)) * STEP, 1 + r.nextInt(2)});
-            sy += 110 + r.nextInt(90);
-        }
-        // Ledges that jut in from one side.
-        int y = 150 + r.nextInt(60);
-        while (y < DEPTH + 200) {
-            float frac = Math.min(1F, y / (float) DEPTH);
-            int len = (2 + r.nextInt(4)) * ROW;
-            float depth = 24 + r.nextInt(24) + frac * 24;
-            float[] side = r.nextBoolean() ? ledgeL : ledgeR;
-            for (int i = 0; i * ROW < len; i++) {
-                int row = y / ROW + i;
-                if (row >= rows) break;
-                float t = (i + 0.5F) * ROW / len;
-                float shape = 1F - (float) Math.pow(Math.abs(2F * t - 1F), 1.6F);
-                side[row] = Math.max(side[row], Math.round(depth * shape / STEP) * STEP);
-            }
-            y += 90 + r.nextInt(110) - (int) (frac * 30);
-        }
-        for (int[] sh : plan) { // keep pointed ledges away from shelves
-            for (int k = Math.max(0, sh[0] - 4); k <= Math.min(rows - 1, sh[0] + sh[3] + 1); k++) {
-                ledgeL[k] = 0;
-                ledgeR[k] = 0;
-            }
-        }
+        shelfTopRow = new boolean[rows];
         float edge = WIDTH / 2F - 4F;
+        // Base walls: wide open at the top, narrowing a little with depth, wandering side to side.
+        float[] centre = noise(r, rows), width = noise(r, rows);
         for (int i = 0; i < rows; i++) {
             float wy = i * ROW;
             float frac = Math.min(1F, wy / DEPTH);
-            float open = wy < 80 ? (80 - wy) / 80F * 30F : 0F; // wide open at the top
-            float half = 62F - 14F * frac + width[i] * 14F + open;
-            float c = centre[i] * 24F * Math.min(1F, wy / 120F);
-            float l = Math.max(-edge, c - half), rr = Math.min(edge, c + half);
-            l += ledgeL[i];
-            rr -= ledgeR[i];
-            if (rr - l < MIN_GAP) { // never shut: pull the ledges back
-                float mid = (l + rr) / 2F;
-                l = mid - MIN_GAP / 2F;
-                rr = mid + MIN_GAP / 2F;
-                if (l < -edge) { rr += -edge - l; l = -edge; }
-                if (rr > edge) { l -= rr - edge; rr = edge; }
-            }
-            left[i] = (float) Math.ceil(l / STEP) * STEP;
-            right[i] = (float) Math.floor(rr / STEP) * STEP;
+            float open = wy < 80 ? (80 - wy) / 80F * 30F : 0F;
+            // wide: the structures bring the rock in
+            float half = 70F - 6F * frac + width[i] * 6F + open;
+            float c = centre[i] * 10F * Math.min(1F, wy / 120F);
+            left[i] = Math.max(-edge, c - half);
+            right[i] = Math.min(edge, c + half);
         }
-        // Shelves: a flat block of rock out from the wall, flat on top.
-        shelfTopRow = new boolean[rows];
-        for (int[] sh : plan) {
-            int r0 = sh[0], side = sh[1], out = sh[2], h = sh[3];
-            if (r0 < 2 || r0 + h >= rows) continue;
-            float base = side < 0 ? Math.max(left[r0 - 1], left[r0 - 2]) : Math.min(right[r0 - 1], right[r0 - 2]);
-            float tip = base - side * out;
-            for (int k = r0; k < r0 + h; k++) {
-                if (side < 0) left[k] = Math.max(left[k], Math.min(tip, right[k] - MIN_GAP));
-                else right[k] = Math.min(right[k], Math.max(tip, left[k] + MIN_GAP));
-                left[k] = (float) Math.ceil(left[k] / STEP) * STEP;
-                right[k] = (float) Math.floor(right[k] / STEP) * STEP;
+        // Structures, one after another down the shaft.
+        java.util.List<int[]> shelfPlan = new java.util.ArrayList<>(); // row, side
+        java.util.List<float[]> covePlan = new java.util.ArrayList<>(); // top row, side, back, mouth
+        // Each wall has its own "free from" row: a structure never overlaps another on the same wall, but the two
+        // walls' structures overlap in depth, staggered, so the shaft winds between them.
+        int row = 9 + r.nextInt(3), lastSide = r.nextBoolean() ? -1 : 1;
+        int freeL = row, freeR = row;
+        int end = DEPTH / ROW - 5;
+        int nShelf = 0, nCove = 0;
+        while (row < end) {
+            float frac = row * ROW / (float) DEPTH;
+            Kind kind = pickKind(r, frac, nShelf, nCove);
+            int side = r.nextFloat() < 0.7F ? -lastSide : lastSide;
+            if ((side < 0 ? freeL : freeR) > row) side = -side;
+            boolean bothFree = freeL <= row && freeR <= row;
+            if ((side < 0 ? freeL : freeR) > row || kind == Kind.NARROWS && !bothFree) {
+                row++;
+                continue;
             }
-            float realTip = side < 0 ? left[r0] : right[r0];
-            shelfTopRow[r0] = true;
-            shelves.add(new Shelf(r0 * ROW, side, base, realTip));
-        }
-        // Coves: a few pockets cut into a wall, kept away from shelves and the very top and bottom.
-        int cy = 170 + r.nextInt(60);
-        while (cy < DEPTH - 110) {
-            int r0 = cy / ROW;
-            boolean nearShelf = false;
-            for (int[] sh : plan) if (Math.abs(sh[0] - r0) <= 3) nearShelf = true;
-            int depthPx = (3 + r.nextInt(2)) * STEP;
-            if (!nearShelf && r0 >= 2 && r0 + 3 < rows) {
-                float roomL = Math.min(left[r0], left[r0 + 1]) + edge, roomR = edge - Math.max(right[r0], right[r0 + 1]);
-                int side = roomL >= roomR ? -1 : 1;
-                float room = side < 0 ? roomL : roomR;
-                if (room >= depthPx) {
-                    float mouth = side < 0 ? Math.min(left[r0], left[r0 + 1]) : Math.max(right[r0], right[r0 + 1]);
-                    float back = mouth + side * depthPx;
-                    for (int k = r0; k <= r0 + 1; k++) {
-                        if (side < 0) left[k] = back; else right[k] = back;
-                    }
-                    shelfTopRow[r0 + 2] = true; // the cove's floor gets the pale top
-                    coves.add(new Cove(r0 * ROW, (r0 + 2) * ROW, side, back, mouth));
+            int used = switch (kind) {
+                case CLIFF -> cliff(r, row, side, 4 + r.nextInt(4), 3 + r.nextInt(3), edge);
+                case SHELF -> {
+                    int u = shelf(r, row, side, edge);
+                    if (u > 0) { shelfPlan.add(new int[]{row, side}); nShelf++; }
+                    yield u;
                 }
-            }
-            cy += 100 + r.nextInt(70);
+                case COVE -> {
+                    float[] cv = cove(r, row, side, edge);
+                    if (cv != null) { covePlan.add(cv); nCove++; }
+                    yield cv == null ? 0 : 6;
+                }
+                case OVERHANG -> overhang(r, row, side, edge);
+                case NARROWS -> narrows(r, row, edge);
+            };
+            if (used > 0) {
+                int free = row + used + 1 + (kind == Kind.SHELF ? 1 : 0); // a free row above the next thing
+                if (kind == Kind.NARROWS) { freeL = free; freeR = free; }
+                else if (side < 0) freeL = free; else freeR = free;
+                lastSide = side;
+                row += 1 + r.nextInt(3);
+            } else row++;
         }
+        // Whole blocks, and never shut.
+        for (int i = 0; i < rows; i++) {
+            float l = (float) Math.ceil(left[i] / STEP) * STEP, rr = (float) Math.floor(right[i] / STEP) * STEP;
+            if (rr - l < MIN_GAP) {
+                // widen round the middle, in whole blocks (MIN_GAP is 7 blocks: 3 one side of the middle, 4 the other)
+                float mid = Math.round((l + rr) / 2F / STEP) * STEP;
+                l = mid - 3 * STEP;
+                rr = mid + (MIN_GAP / STEP - 3) * STEP;
+            }
+            left[i] = l;
+            right[i] = rr;
+        }
+        // Records for what rests on the rock, from the final walls.
+        for (int[] sh : shelfPlan) {
+            int r0 = sh[0], side = sh[1];
+            float base = side < 0 ? left[r0 - 1] : right[r0 - 1];
+            float tip = side < 0 ? left[r0] : right[r0];
+            shelfTopRow[r0] = true;
+            shelves.add(new Shelf(r0 * ROW, side, base, tip));
+        }
+        for (float[] cv : covePlan) {
+            int r0 = (int) cv[0], side = (int) cv[1];
+            float back = side < 0 ? left[r0] : right[r0];
+            // the mouth: where the lip and the floor of the bay reach to (the nearer of the two)
+            float mouth = side < 0 ? Math.min(left[r0 - 1], left[r0 + 2]) : Math.max(right[r0 - 1], right[r0 + 2]);
+            shelfTopRow[r0 + 2] = true; // the cove's floor gets the pale top
+            coves.add(new Cove(r0 * ROW, (r0 + 2) * ROW, side, back, mouth));
+        }
+    }
+
+    private static Kind pickKind(Random r, float frac, int shelves, int coves) {
+        float wCliff = 22, wShelf = shelves < 4 ? 28 - shelves * 6 : 0, wCove = coves < 4 ? 28 - coves * 6 : 0;
+        float wOver = 14, wNarrow = frac > 0.3F ? 6 + frac * 8 : 0;
+        float t = r.nextFloat() * (wCliff + wShelf + wCove + wOver + wNarrow);
+        if ((t -= wCliff) < 0) return Kind.CLIFF;
+        if ((t -= wShelf) < 0) return Kind.SHELF;
+        if ((t -= wCove) < 0) return Kind.COVE;
+        if ((t -= wOver) < 0) return Kind.OVERHANG;
+        return Kind.NARROWS;
+    }
+
+    /** The wall's edge on {@code side} at row i (how far toward the middle the rock reaches). */
+    private float wall(int i, int side) {
+        return side < 0 ? left[i] : right[i];
+    }
+
+    /** How far out (in px, toward the middle) the rock on {@code side} may reach over rows r0..r0+h-1. */
+    private float room(int r0, int h, int side) {
+        float m = Float.MAX_VALUE;
+        for (int k = r0; k < r0 + h && k < left.length; k++) m = Math.min(m, right[k] - left[k] - MIN_GAP);
+        return Math.max(0, m);
+    }
+
+    /** The outermost point of the wall on {@code side} over rows r0..r0+h-1: a structure's face starts from here. */
+    private float anchor(int r0, int h, int side) {
+        float a = side < 0 ? -Float.MAX_VALUE : Float.MAX_VALUE;
+        for (int k = r0; k < r0 + h && k < left.length; k++) a = side < 0 ? Math.max(a, left[k]) : Math.min(a, right[k]);
+        return a;
+    }
+
+    /** Pushes the wall on {@code side} out from {@code anchor} by {@code out}, scaled per row by {@code shape} (1 = all of it). */
+    private void push(int r0, int side, float anchor, float out, float[] shape) {
+        for (int i = 0; i < shape.length && r0 + i < left.length; i++) {
+            float reach = Math.round(out * shape[i] / STEP) * STEP;
+            if (side < 0) left[r0 + i] = Math.max(left[r0 + i], anchor + reach);
+            else right[r0 + i] = Math.min(right[r0 + i], anchor - reach);
+        }
+    }
+
+    /** How far out a structure can go from {@code anchor} here, in whole blocks, up to {@code want}; 0 if under {@code min}. */
+    private float reach(int r0, int h, int side, float anchor, int want, int min) {
+        // the face may come no nearer than MIN_GAP to the other wall in any of its rows
+        float other = side < 0 ? Float.MAX_VALUE : -Float.MAX_VALUE;
+        for (int k = r0; k < r0 + h && k < left.length; k++) other = side < 0 ? Math.min(other, right[k]) : Math.max(other, left[k]);
+        float spare = side < 0 ? other - MIN_GAP - anchor : anchor - MIN_GAP - other;
+        int blocks = Math.min(want, (int) Math.floor(spare / STEP));
+        return blocks < min ? 0 : blocks * STEP;
+    }
+
+    private int cliff(Random r, int r0, int side, int h, int out, float edge) {
+        float a = anchor(r0, h, side);
+        float o = reach(r0, h, side, a, out, 2);
+        if (o <= 0) return 0;
+        float[] shape = new float[h];
+        for (int i = 0; i < h; i++) shape[i] = i == 0 || i == h - 1 ? 0.5F : i == 1 || i == h - 2 ? 0.85F : 1F;
+        push(r0, side, a, o, shape);
+        return h;
+    }
+
+    private int shelf(Random r, int r0, int side, float edge) {
+        int h = 2 + r.nextInt(2);
+        float a = anchor(r0 - 1, h + 1, side);
+        float o = reach(r0, h, side, a, 4 + r.nextInt(4), 4); // 4 blocks: room for one thing to rest on it
+        if (o <= 0) return 0;
+        float[] shape = h == 2 ? new float[]{1F, 0.55F} : new float[]{1F, 0.7F, 0.35F};
+        push(r0, side, a, o, shape);
+        return h;
+    }
+
+    /** A cliff six rows tall with a bay in rows 2-3: [top row, side, back, mouth], or null if there's no room. */
+    private float[] cove(Random r, int r0, int side, float edge) {
+        int h = 6;
+        float a = anchor(r0, h, side);
+        float o = reach(r0, h, side, a, 3 + r.nextInt(3), 2);
+        if (o <= 0) return null;
+        push(r0, side, a, o, new float[]{0.6F, 1F, 1F, 1F, 1F, 0.6F});
+        float face = a - side * Math.round(o / STEP) * STEP;
+        // The bay goes through the cliff and 1-2 blocks back into the wall behind it.
+        float back = a + side * (1 + r.nextInt(2)) * STEP;
+        if (side < 0) back = Math.max(back, -edge + STEP);
+        else back = Math.min(back, edge - STEP);
+        if (Math.abs(face - back) < 3 * STEP) back = face + side * 3 * STEP;
+        if (Math.abs(back) > edge) return null;
+        for (int k = r0 + 2; k <= r0 + 3; k++) {
+            if (side < 0) left[k] = back;
+            else right[k] = back;
+        }
+        return new float[]{r0 + 2, side, back, face};
+    }
+
+    private int overhang(Random r, int r0, int side, float edge) {
+        int h = 4;
+        float a = anchor(r0, h, side);
+        float o = reach(r0, h, side, a, 3 + r.nextInt(3), 2);
+        if (o <= 0) return 0;
+        push(r0, side, a, o, new float[]{0.7F, 1F, 0.5F, 0.25F});
+        return h;
+    }
+
+    private int narrows(Random r, int r0, float edge) {
+        int h = 3 + r.nextInt(2);
+        float spare = room(r0, h, -1);
+        int each = Math.min(2 + r.nextInt(2), (int) Math.floor(spare / 2F / STEP));
+        if (each < 1) return 0;
+        float[] shape = new float[h];
+        for (int i = 0; i < h; i++) shape[i] = i == 0 || i == h - 1 ? 0.5F : 1F;
+        push(r0, -1, anchor(r0, h, -1), each * STEP, shape);
+        push(r0, 1, anchor(r0, h, 1), each * STEP, shape);
+        return h;
     }
 
     public java.util.List<Cove> coves() {
