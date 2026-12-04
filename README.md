@@ -29,7 +29,7 @@ datapacks add to it.
   `#salvagefishing:fast_swimmers` swim fast laps instead, and fish in `#salvagefishing:bottom_feeders` rest at the
   back of coves cut into the rock, where you have to jig the hook in to reach them.
 - **Everything else** (junk and treasure) rests on rock shelves jutting from the walls.
-- **The floor** holds one more item, rolled once from its own table (by default one roll of vanilla fishing).
+- **The floor** holds one more item, rolled once from its own table (by default one roll of vanilla fishing treasure).
 - **Deeper is better:** rarer items turn up more often the further down you go. An item with weight *w* at
   depth fraction *d* counts as *w*^(1 − 1.6·*d*).
 - **Lure** packs the swimming fish closer together, so a Lure III rod meets about twice as many fish.
@@ -63,7 +63,8 @@ can have its own look with just colours.
 
 The floor item is rolled from the pool's `floor_loot_table` if it has one, otherwise from
 `<pool namespace>:floor/<pool name>` if a pack adds it, otherwise from `<pool namespace>:floor/<pool name>_default`.
-An empty roll means no floor treasure.
+An empty roll means no floor treasure. The default, `salvagefishing:floor/water_default`, is one roll of
+`minecraft:gameplay/fishing/treasure` (enchanted books, bows, rods, name tags, saddles, nautilus shells).
 
 To change the water floor, add `data/salvagefishing/loot_tables/floor/water.json` in your pack or mod. The mod's
 own table is `floor/water_default`, so yours wins without overriding anything and load order doesn't matter.
