@@ -1,5 +1,8 @@
 {
   "salvagefishing.title": "Dive",
   "salvagefishing.depth": "%s m",
-  "salvagefishing.hint": "A/D or drag: drift · Double-tap: jig · W or drag up: slow · Right-click: reel in"
+  "salvagefishing.hint": "A/D or drag: drift · Double-tap: jig · W or drag up: slow · Right-click: reel in",
+  "salvagefishing.refused.ended": "The dive had already ended, so the catch was lost.",
+  "salvagefishing.refused.invalid": "That catch couldn't be checked, so it was lost.",
+  "salvagefishing.refused.no_rod": "No fishing rod in hand, so the catch was lost."
 }

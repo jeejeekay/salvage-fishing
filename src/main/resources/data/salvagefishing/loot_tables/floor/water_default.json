@@ -4,7 +4,7 @@
     {
       "rolls": 1,
       "entries": [
-        { "type": "minecraft:item", "name": "minecraft:gold_block" }
+        { "type": "minecraft:loot_table", "name": "minecraft:gameplay/fishing" }
       ]
     }
   ]

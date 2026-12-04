@@ -307,18 +307,20 @@ public final class DiveServer {
     public static void onResult(ServerPlayer player, int sessionId, int kind, int index) {
         Session s = SESSIONS.get(player.getUUID());
         if (s == null || s.id != sessionId) {
-            if (kind == 0) refuse(player, s == null ? "the dive had already ended on the server (" + lastEnd.getOrDefault(player.getUUID(), "unknown") + ")"
-                    : "it was for an older dive");
+            if (kind == 0) {
+                if (s == null) refuse(player, "ended", "the dive had already ended on the server (" + lastEnd.getOrDefault(player.getUUID(), "unknown") + ")");
+                else refuse(player, "ended", "it was for an older dive");
+            }
             return;
         }
         SESSIONS.remove(player.getUUID());
         if (kind == 0) {
-            if (index < 0 || index >= s.entries.size()) refuse(player, "no such catch (" + index + ")");
+            if (index < 0 || index >= s.entries.size()) refuse(player, "invalid", "no such catch (" + index + ")");
             else {
                 Entry e = s.entries.get(index);
                 float seconds = (player.level().getGameTime() - s.startTick) / 20F;
                 float earliest = e.y() / DiveCourse.SPEED * 0.3F - 2F; // a loose sanity check only
-                if (seconds < earliest) refuse(player, String.format("too early (%.1f s, needs %.1f s)", seconds, earliest));
+                if (seconds < earliest) refuse(player, "invalid", String.format("too early (%.1f s, needs %.1f s)", seconds, earliest));
                 else award(player, s, e.stack().copy());
             }
         }
@@ -328,17 +330,25 @@ public final class DiveServer {
     /** Why the last dive ended on the server, for the message when a late catch arrives. */
     private static final Map<UUID, String> lastEnd = new HashMap<>();
 
-    /** A catch that didn't pay out: tell the player why (and log it), so problems can be reported. */
-    private static void refuse(ServerPlayer player, String why) {
+    /**
+     * A catch that didn't pay out: a short translatable line for the player ({@code salvagefishing.refused.<reason>})
+     * and the details in the log, so problems can be reported.
+     */
+    private static void refuse(ServerPlayer player, String reason, String why) {
         LOG.warn("Salvage Fishing: {}'s catch was not given: {}", player.getGameProfile().getName(), why);
-        player.displayClientMessage(net.minecraft.network.chat.Component.literal("[Salvage Fishing] Catch not given: " + why)
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("salvagefishing.refused." + reason)
                 .withStyle(net.minecraft.ChatFormatting.GRAY), false);
+    }
+
+    /** Something odd about a catch that was still given: log only. */
+    private static void note(ServerPlayer player, String what) {
+        LOG.warn("Salvage Fishing: {}'s catch: {}", player.getGameProfile().getName(), what);
     }
 
     private static void end(ServerPlayer player, Session s, boolean tell, String why) {
         SESSIONS.remove(player.getUUID());
         lastEnd.put(player.getUUID(), why);
-        LOG.info("Salvage Fishing: {}'s dive ended on the server: {}", player.getGameProfile().getName(), why);
+        LOG.debug("Salvage Fishing: {}'s dive ended on the server: {}", player.getGameProfile().getName(), why);
         if (!s.hook.isRemoved()) s.hook.discard();
         if (tell) DiveNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new EndDivePacket(s.id));
     }
@@ -348,10 +358,10 @@ public final class DiveServer {
         FishingHook hook = s.hook;
         ItemStack rod = rodOf(player);
         if (rod.isEmpty()) {
-            refuse(player, "no fishing rod in hand");
+            refuse(player, "no_rod", "no fishing rod in hand");
             return;
         }
-        if (hook.isRemoved()) refuse(player, "the bobber was already gone (giving the catch anyway)");
+        if (hook.isRemoved()) note(player, "the bobber was already gone (giving the catch anyway)");
         LootParams params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, hook.position())
                 .withParameter(LootContextParams.TOOL, rod)
@@ -364,7 +374,7 @@ public final class DiveServer {
         ItemStack original = stack.copy();
         loot = ForgeHooks.modifyLoot(CATCH_ID, loot, ctx);
         if (loot.stream().allMatch(ItemStack::isEmpty)) {
-            refuse(player, "a loot modifier emptied it (giving the original)");
+            note(player, "a loot modifier emptied it (giving the original)");
             loot = new ObjectArrayList<>();
             loot.add(original);
         }
@@ -372,7 +382,7 @@ public final class DiveServer {
         ItemFishedEvent event = new ItemFishedEvent(loot, 1, hook);
         MinecraftForge.EVENT_BUS.post(event);
         if (event.isCanceled()) {
-            refuse(player, "another mod cancelled the catch");
+            LOG.debug("Salvage Fishing: {}'s catch was cancelled by another mod", player.getGameProfile().getName());
             return;
         }
         CriteriaTriggers.FISHING_ROD_HOOKED.trigger(player, rod, hook, loot);

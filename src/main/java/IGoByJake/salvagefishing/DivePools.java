@@ -28,7 +28,7 @@ import java.util.Map;
  * Floor treasure: one item rests in the middle of the floor, rolled from {@code "floor_loot_table"} if the pool names
  * one, else from {@code <pool namespace>:floor/<pool name>} (e.g. {@code salvagefishing:floor/water}) if a pack adds
  * it, else from {@code <pool namespace>:floor/<pool name>_default}; no table (or an empty roll) means no floor
- * treasure. Salvage Fishing ships only {@code salvagefishing:floor/water_default} (a gold block, a placeholder), so a
+ * treasure. Salvage Fishing ships only {@code salvagefishing:floor/water_default} (one roll of vanilla fishing), so a
  * pack's {@code floor/water} wins without overriding anything: two mods shipping the same file would be decided by
  * load order, which Forge doesn't let a mod control for data.
  * Optional: {@code "hook"} (only bobbers of this entity type, e.g. a mod's lava bobber), {@code "direct": true}
