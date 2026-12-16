@@ -62,7 +62,7 @@ public final class Platform {
     }
 
     static String dimensionId(ServerLevel level) {
-        return level.dimension().location().toString();
+        return level.dimension().identifier().toString();
     }
 
     static ServerLevel level(ServerPlayer player) {
