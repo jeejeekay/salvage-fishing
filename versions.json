@@ -1,0 +1,461 @@
+{
+  "mod": {
+    "mod_id": "salvagefishing",
+    "mod_name": "Salvage Fishing",
+    "mod_license": "MIT",
+    "mod_version": "1.10.0",
+    "mod_group_id": "igobyjake.salvagefishing",
+    "mod_authors": "IGoByJake",
+    "mod_description": "A simple fishing minigame for choosing your catch!"
+  },
+  "versions": {
+    "1.20.1": {
+      "loader": "forge",
+      "build": "legacyforge",
+      "moddev": "2.0.123",
+      "java": 17,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "forge-1.20.1",
+        "data-1.20"
+      ],
+      "loot_dir": "loot_tables",
+      "props": {
+        "minecraft_version": "1.20.1",
+        "minecraft_version_range": "[1.20.1,1.20.2)",
+        "forge_version": "47.4.29",
+        "forge_version_range": "[47,)",
+        "loader_version_range": "[47,)",
+        "mc_label": "1.20.1"
+      }
+    },
+    "1.20.4": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.123",
+      "java": 17,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "neo-base",
+        "data-1.20"
+      ],
+      "loot_dir": "loot_tables",
+      "modstoml": "mods.toml",
+      "props": {
+        "minecraft_version": "1.20.4",
+        "minecraft_version_range": "[1.20.4,1.20.5)",
+        "neo_version": "20.4.253",
+        "neo_version_range": "[20.4.0,)",
+        "loader_version_range": "[2,)",
+        "mc_label": "1.20.4"
+      }
+    },
+    "1.20.6": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.123",
+      "java": 21,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "data-1.20.5",
+        "meta-neoforge-1.20.5"
+      ],
+      "loot_dir": "loot_tables",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "1.20.6",
+        "minecraft_version_range": "[1.20.6,1.21)",
+        "neo_version": "20.6.144",
+        "neo_version_range": "[20.6.0,)",
+        "loader_version_range": "[3,)",
+        "mc_label": "1.20.6"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ]
+    },
+    "1.21.1": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.123",
+      "java": 21,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "data-1.21",
+        "meta-neoforge-1.20.5"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "1.21.1",
+        "minecraft_version_range": "[1.21.1,1.21.2)",
+        "neo_version": "21.1.268",
+        "neo_version_range": "[21.1.0,)",
+        "loader_version_range": "[4,)",
+        "mc_label": "1.21.1"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ]
+    },
+    "1.21.3": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.123",
+      "java": 21,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "data-1.21",
+        "meta-neoforge-1.20.5"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "1.21.3",
+        "minecraft_version_range": "[1.21.3,1.21.4)",
+        "neo_version": "21.3.100",
+        "neo_version_range": "[21.3.0,)",
+        "loader_version_range": "[4,)",
+        "mc_label": "1.21.3"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ]
+    },
+    "1.21.4": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.123",
+      "java": 21,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "neo-1.21.4",
+        "data-1.21",
+        "meta-neoforge-1.20.5"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "1.21.4",
+        "minecraft_version_range": "[1.21.4,1.21.5)",
+        "neo_version": "21.4.161",
+        "neo_version_range": "[21.4.0,)",
+        "loader_version_range": "[4,)",
+        "mc_label": "1.21.4"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ]
+    },
+    "1.21.5": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.123",
+      "java": 21,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "neo-1.21.4",
+        "neo-1.21.5",
+        "data-1.21",
+        "meta-neoforge-1.20.5"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "1.21.5",
+        "minecraft_version_range": "[1.21.5,1.21.6)",
+        "neo_version": "21.5.101",
+        "neo_version_range": "[21.5.0,)",
+        "loader_version_range": "[4,)",
+        "mc_label": "1.21.5"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ]
+    },
+    "1.21.8": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.123",
+      "java": 21,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "neo-1.21.4",
+        "neo-1.21.5",
+        "neo-1.21.8",
+        "data-1.21",
+        "meta-neoforge-1.20.5"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "1.21.8",
+        "minecraft_version_range": "[1.21.8,1.21.9)",
+        "neo_version": "21.8.57",
+        "neo_version_range": "[21.8.0,)",
+        "loader_version_range": "[4,)",
+        "mc_label": "1.21.8"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ]
+    },
+    "1.21.10": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.123",
+      "java": 21,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "neo-1.21.4",
+        "neo-1.21.5",
+        "neo-1.21.8",
+        "neo-1.21.10",
+        "data-1.21",
+        "meta-neoforge-1.20.5"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "1.21.10",
+        "minecraft_version_range": "[1.21.10,1.21.11)",
+        "neo_version": "21.10.64",
+        "neo_version_range": "[21.10.0,)",
+        "loader_version_range": "[4,)",
+        "mc_label": "1.21.10"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ]
+    },
+    "1.21.11": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.123",
+      "java": 21,
+      "ci_java": 21,
+      "gradle": "8.9",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "neo-1.21.4",
+        "neo-1.21.5",
+        "neo-1.21.8",
+        "neo-1.21.10",
+        "data-1.21",
+        "meta-neoforge-1.20.5"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "1.21.11",
+        "minecraft_version_range": "[1.21.11,1.22)",
+        "neo_version": "21.11.48",
+        "neo_version_range": "[21.11.42,)",
+        "loader_version_range": "[4,)",
+        "mc_label": "1.21.11"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ],
+      "replace": [
+        [
+          "ResourceLocation",
+          "Identifier"
+        ]
+      ]
+    },
+    "26.1": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.141",
+      "java": 25,
+      "ci_java": 25,
+      "gradle": "9.2.1",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "neo-1.21.4",
+        "neo-1.21.5",
+        "neo-1.21.8",
+        "neo-1.21.10",
+        "data-1.21",
+        "meta-neoforge-26"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "26.1.2",
+        "minecraft_version_range": "[26.1.2,26.2)",
+        "neo_version": "26.1.2.125",
+        "neo_version_range": "[26.1.2.71,)",
+        "loader_version_range": "[1,)",
+        "mc_label": "26.1"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ],
+      "replace": [
+        [
+          "ResourceLocation",
+          "Identifier"
+        ]
+      ]
+    },
+    "26.2": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.141",
+      "java": 25,
+      "ci_java": 25,
+      "gradle": "9.2.1",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "neo-1.21.4",
+        "neo-1.21.5",
+        "neo-1.21.8",
+        "neo-1.21.10",
+        "data-1.21",
+        "meta-neoforge-26"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "26.2",
+        "minecraft_version_range": "[26.2,26.3)",
+        "neo_version": "26.2.0.66",
+        "neo_version_range": "[26.2.0.0-beta,)",
+        "loader_version_range": "[1,)",
+        "mc_label": "26.2"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ],
+      "replace": [
+        [
+          "ResourceLocation",
+          "Identifier"
+        ]
+      ]
+    },
+    "26.3": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.147",
+      "java": 25,
+      "ci_java": 25,
+      "gradle": "9.7.1",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "neo-1.21.4",
+        "neo-1.21.5",
+        "neo-1.21.8",
+        "neo-1.21.10",
+        "data-1.21",
+        "meta-neoforge-26"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "26.3",
+        "minecraft_version_range": "[26.3,26.4)",
+        "neo_version": "26.3.0.100",
+        "neo_version_range": "[26.3.0.99,)",
+        "loader_version_range": "[1,)",
+        "mc_label": "26.3"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ],
+      "replace": [
+        [
+          "ResourceLocation",
+          "Identifier"
+        ]
+      ]
+    },
+    "26.4": {
+      "loader": "neoforge",
+      "build": "neoforge",
+      "moddev": "2.0.147",
+      "java": 25,
+      "ci_java": 25,
+      "gradle": "9.7.1",
+      "layers": [
+        "neo-base",
+        "neo-1.20.6",
+        "neo-1.21.1",
+        "neo-1.21.3",
+        "neo-1.21.4",
+        "neo-1.21.5",
+        "neo-1.21.8",
+        "neo-1.21.10",
+        "data-1.21",
+        "meta-neoforge-26"
+      ],
+      "loot_dir": "loot_table",
+      "modstoml": "neoforge.mods.toml",
+      "props": {
+        "minecraft_version": "26.4",
+        "minecraft_version_range": "[26.4,26.5)",
+        "neo_version": "26.4.0.31-beta",
+        "neo_version_range": "[26.4.0.31-beta,)",
+        "loader_version_range": "[1,)",
+        "mc_label": "26.4"
+      },
+      "remove": [
+        "src/main/resources/META-INF/mods.toml"
+      ],
+      "replace": [
+        [
+          "ResourceLocation",
+          "Identifier"
+        ]
+      ]
+    }
+  }
+}
