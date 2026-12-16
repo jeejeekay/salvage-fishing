@@ -1,6 +1,0 @@
-javap net.minecraft.client.resources.model.sprite.Material$Baked
-javap net.minecraft.client.resources.model.sprite.Material
-javap net.minecraft.world.entity.Entity ItemOwner|class
-javap net.minecraft.client.player.LocalPlayer class
-javapc net.minecraft.client.gui.GuiGraphicsExtractor blit.net.minecraft.resources.Identifier..int..int..int..int..float..float..float..float
-javapc net.minecraft.client.gui.GuiGraphicsExtractor innerBlit

@@ -23,6 +23,7 @@ final class ItemSprites {
         Minecraft mc = Minecraft.getInstance();
         mc.getItemModelResolver().updateForTopItem(STATE, stack, ItemDisplayContext.GUI, mc.level, mc.player, 0);
         if (STATE.isEmpty() || STATE.usesBlockLight()) return null;
-        return STATE.pickParticleIcon(RANDOM);
+        net.minecraft.client.resources.model.sprite.Material.Baked material = STATE.pickParticleMaterial(RANDOM);
+        return material == null ? null : material.sprite();
     }
 }
