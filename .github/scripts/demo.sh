@@ -25,9 +25,9 @@ export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=
 Xvfb :99 -screen 0 854x480x24 +extension GLX +render -nolisten tcp > /dev/null 2>&1 &
 export DISPLAY=:99
 sleep 2
-( timeout 1200 ./gradlew runDemoClient --console=plain > "$RUNNER_TEMP/demo-run.log" 2>&1; echo $? > "$RUNNER_TEMP/demo.code" ) &
+( timeout 560 ./gradlew runDemoClient --console=plain > "$RUNNER_TEMP/demo-run.log" 2>&1; echo $? > "$RUNNER_TEMP/demo.code" ) &
 n=0; waited=0
-while [ ! -f "$RUNNER_TEMP/demo.code" ] && [ "$waited" -lt 1200 ]; do
+while [ ! -f "$RUNNER_TEMP/demo.code" ] && [ "$waited" -lt 540 ]; do
   sleep 1; waited=$((waited + 1))
   if [ -f run/demo/demo-started.txt ] && [ "$n" -lt 45 ]; then
     # the first picture is the whole window; the rest are cut down to the dive in the middle to keep them small
