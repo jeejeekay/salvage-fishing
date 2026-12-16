@@ -6,7 +6,7 @@ overwrites edits made here.
 
 - `neoforge/` is a normal Gradle project. `gradlew build` makes `neoforge/build/libs/salvagefishing-neoforge-mc1.21.8-<version>.jar`.
 - `neoforge/src/main/java/IGoByJake/salvagefishing/`
-  - `DiveCourse`, `DivePools`, `DiveServer`, `DiveStart`, `SampleHook`, `client/Dive`: the mod. Identical on every Minecraft version.
+  - `DiveCourse`, `DiveLava`, `DivePath`, `DivePools`, `DiveServer`, `DiveStart`, `SampleHook`, `client/Dive`: the mod. Identical on every Minecraft version.
   - `SalvageFishing`, `Platform`, `net/Net`, `client/DiveScreen`, `client/Gfx`, `client/Baked`, `client/ClientDive`:
     the small parts that follow this Minecraft version and loader (events, loot and registry lookups, network,
     screen input, drawing).
