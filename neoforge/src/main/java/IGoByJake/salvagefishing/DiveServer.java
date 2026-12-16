@@ -41,6 +41,10 @@ import java.util.UUID;
  * bobber. Each item's share of those rolls is its weight. At depth fraction d a weight w becomes
  * w^(1 - 1.6 d): normal at the top, all equal a bit past halfway, rare things favoured at the bottom.
  *
+ * <h2>Lava</h2>
+ * A pool with the lava theme is laid out differently ({@link DiveLava}): a wide channel with rocks standing in it,
+ * fish going round loops and dragging a current behind them that pushes the hook.
+ *
  * <h2>Lure</h2>
  * The rod's Lure level packs the swimming fish closer together (more fish per dive); see {@link #start}.
  *
@@ -179,7 +183,7 @@ public final class DiveServer {
     static DiveStart fill(ServerLevel level, long seed, ItemStack rod, SampleHook sample, DivePools.Pool pool,
                           int luck, int lure, int id, List<Entry> entries) {
         Random r = new Random(seed ^ 0x5DEECE66DL);
-        DiveCourse course = new DiveCourse(seed);
+        DiveCourse course = new DiveCourse(seed, DiveCourse.isLava(pool.theme()));
 
         // What's in this water: roll the table many times with a stand-in bobber.
         LootTable table = tableFor(level, pool.table());
@@ -210,6 +214,7 @@ public final class DiveServer {
         List<Group> resting = others;
 
         List<float[]> pos = new ArrayList<>();
+        if (course.lava()) fillLava(course, r, lure, fish, others, bottoms, entries, pos);
         List<Float> taken = new ArrayList<>();
         for (DiveCourse.Cove cv : course.coves()) {
             List<Group> from = bottoms.isEmpty() ? others : bottoms;
@@ -239,7 +244,7 @@ public final class DiveServer {
         float y = 110 + r.nextInt(50) - 12 * Math.min(lure, 3);
         // No swimmers in the last FISH_CLEAR of the dive: the shaft narrows there, and a fish could fill the whole
         // channel above the floor treasure.
-        while (y < DiveCourse.DEPTH - FISH_CLEAR) {
+        while (y < DiveCourse.DEPTH - FISH_CLEAR && !course.lava()) {
             float frac = y / DiveCourse.DEPTH;
             float iy = y;
             ItemStack st = fish.isEmpty() ? ItemStack.EMPTY : pick(fish, frac, r);
@@ -275,6 +280,30 @@ public final class DiveServer {
         List<ItemStack> stacks = new ArrayList<>();
         for (Entry e : entries) stacks.add(e.stack());
         return new DiveStart(id, seed, pool.theme(), pool.colors(), stacks, pos);
+    }
+
+    /**
+     * A lava dive's catches (see {@link DiveLava}): fish swim round loops, dragging a current behind them; everything
+     * else, bottom feeders too, rests on top of the standing rocks (about two rocks in three have something).
+     */
+    private static void fillLava(DiveCourse course, Random r, int lure, List<Group> fish, List<Group> others,
+                                 List<Group> bottoms, List<Entry> entries, List<float[]> pos) {
+        List<Group> resting = new ArrayList<>(others);
+        resting.addAll(bottoms);
+        List<float[]> taken = new ArrayList<>();
+        for (float[] p : DiveLava.resting(course)) {
+            if (resting.isEmpty() || r.nextFloat() < 0.35F) continue;
+            entries.add(new Entry(pick(resting, p[1] / DiveCourse.DEPTH, r), p[0], p[1]));
+            pos.add(p);
+            taken.add(new float[]{p[0] - 13, p[1] - 13, p[0] + 13, p[1] + 13});
+        }
+        if (fish.isEmpty()) return;
+        for (float[] p : DiveLava.loops(course, r, lure, taken, DiveCourse.DEPTH - FISH_CLEAR)) {
+            ItemStack st = pick(fish, p[1] / DiveCourse.DEPTH, r);
+            p[3] *= st.is(FAST_SWIMMERS) ? 70 + r.nextFloat() * 25 : 30 + r.nextFloat() * 22;
+            entries.add(new Entry(st, p[0], p[1]));
+            pos.add(p);
+        }
     }
 
     private static final class Group {
