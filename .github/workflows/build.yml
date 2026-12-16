@@ -24,10 +24,13 @@ jobs:
     defaults:
       run:
         working-directory: forge
-    env:
-      OUT: ${{ runner.temp }}/out
     steps:
       - uses: actions/checkout@v5
+
+      - name: Results folder
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          echo "OUT=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v5
         with:
@@ -38,7 +41,6 @@ jobs:
 
       - name: Build (compile + jar)
         run: |
-          mkdir -p "$OUT"
           chmod +x gradlew
           bash ../.github/scripts/gradle-run.sh build build
 
