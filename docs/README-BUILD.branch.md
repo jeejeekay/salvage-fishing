@@ -6,7 +6,7 @@ overwrites edits made here.
 
 - `@LOADER@/` is a normal Gradle project. `gradlew build` makes `@LOADER@/build/libs/salvagefishing-@LOADER@-mc@MC@-<version>.jar`.
 - `@LOADER@/src/main/java/IGoByJake/salvagefishing/`
-  - `DiveCourse`, `DivePools`, `DiveServer`, `DiveStart`, `SampleHook`, `client/Dive`: the mod. Identical on every Minecraft version.
+  - `DiveCourse`, `DiveLava`, `DivePath`, `DivePools`, `DiveServer`, `DiveStart`, `SampleHook`, `client/Dive`: the mod. Identical on every Minecraft version.
   - `SalvageFishing`, `Platform`, `net/Net`, `client/DiveScreen`, `client/Gfx`, `client/Baked`, `client/ClientDive`:
     the small parts that follow this Minecraft version and loader (events, loot and registry lookups, network,
     screen input, drawing).

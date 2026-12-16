@@ -36,6 +36,20 @@ datapacks add to it.
   depth fraction *d* counts as *w*^(1 − 1.6·*d*).
 - **Lure** packs the swimming fish closer together, so a Lure III rod meets about twice as many fish.
 
+### Lava
+
+Salvage Fishing has no lava pool of its own: a mod or pack adds one (below), usually for a mod's lava bobber. When
+one does, the dive plays differently from water:
+
+- **The channel is wide.** The walls stay back, and **rocks stand in the lava** instead, to be steered round.
+- **Fish swim round loops** (rounded triangles, zig-zags), and **the lava flows round each loop with its fish**,
+  shown as a glowing band with flecks running the way it goes. The band carries the hook along: sideways, down
+  faster, or back up. It pushes hardest in the fish's wake, just behind it.
+- **The hook still sinks by itself.** A current is stronger than drifting, so cross it with a jig, or let it carry
+  you: into the fish you want, past one you don't, or, if you misjudge it, into a rock.
+- **Everything that isn't a fish** rests on top of the standing rocks.
+- Catches go by the same rules as water (deeper is better; Lure means more fish).
+
 ## For modpacks and mod authors
 
 Everything is data-driven; no code is needed to add liquids or change what's caught.
@@ -51,8 +65,8 @@ Everything is data-driven; no code is needed to add liquids or change what's cau
 | Field | Meaning |
 |---|---|
 | `fluid` | A fluid id, or a fluid tag starting with `#` |
-| `loot_table` | The table that fills the shaft. If `<loot_table>/<dimension namespace>/<dimension path>` exists, it is used in that dimension instead |
-| `theme` | `water` or `lava` |
+| `loot_table` *(optional)* | The table that fills the shaft. If `<loot_table>/<dimension namespace>/<dimension path>` exists, it is used in that dimension instead. Left out, the pool uses its theme's base table (below) |
+| `theme` | `water` or `lava`: the look, and how the dive plays (see Lava above) |
 | `hook` *(optional)* | Only bobbers of this entity type dive here (e.g. a mod's lava bobber) |
 | `direct` *(optional)* | `true`: catches go straight to the inventory instead of flying out (for liquids that would burn them) |
 | `colors` *(optional)* | Any of `sky, top, mid, bottom, foam, light, deep, bubble` as `"#RRGGBB"` or `"#AARRGGBB"` |
@@ -60,6 +74,22 @@ Everything is data-driven; no code is needed to add liquids or change what's cau
 
 Salvage Fishing ships one pool, `salvagefishing:water`. Rock is always drawn as a dark silhouette, so any liquid
 can have its own look with just colours.
+
+### Base tables
+
+A pool that names no `loot_table` uses its theme's base table: `minecraft:gameplay/fishing` for `water`, and
+`salvagefishing:fishing/lava` for `lava`, which is cooked cod and cooked salmon (weights 60 and 25, as cod and salmon
+have in vanilla). The smallest lava pool is therefore:
+
+```json
+{ "fluid": "#minecraft:lava", "theme": "lava", "direct": true }
+```
+
+To change what every such lava pool gives, override `data/salvagefishing/@LOOT_DIR@/fishing/lava.json` in your pack.
+A pool applies to the player's fishing bobber once it is in the pool's liquid: vanilla's bobber, or a mod's own
+(a lava bobber, say) as long as it is a normal fishing bobber, built on vanilla's. `hook` limits a pool to one
+bobber type. What is caught always comes from the pool's table, not from the other mod's own fishing code, so point
+`loot_table` at that mod's lava table if it has one.
 
 ### Floor treasure
 

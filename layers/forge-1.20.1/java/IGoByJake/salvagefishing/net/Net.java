@@ -25,7 +25,7 @@ import java.util.function.Supplier;
  * server to client "a dive starts" and "the dive was cut short", client to server "how the dive ended".
  */
 public final class Net {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2"; // 2: lava dives (1.11.0); client and server must lay a dive out the same way
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(Platform.MODID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
 
