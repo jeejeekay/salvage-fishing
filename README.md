@@ -1,10 +1,12 @@
 # Salvage Fishing
 
-A Forge 1.20.1 mod that turns fishing into a dive. Cast into water and, once the bobber settles, the hook drops
+A Minecraft mod that turns fishing into a dive. Cast into water and, once the bobber settles, the hook drops
 down a 2D shaft between rock walls. Steer it past the rock and snag what you want on the way down. Inspired by the
 salvage minigame in *The Legend of Zelda: Phantom Hourglass*.
 
-Needs only Forge (47+). No other mods required. Install on both the client and the server.
+**This branch is the NeoForge version for Minecraft 1.20.4** (the mod is the same on every version; other
+versions are on the other `mc/...` branches). Needs only NeoForge, no other mods. Install on both the client and
+the server.
 
 ## Playing
 
