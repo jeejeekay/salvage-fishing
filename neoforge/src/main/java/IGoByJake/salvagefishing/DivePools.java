@@ -20,6 +20,9 @@ import java.util.List;
 /**
  * Which liquids start a dive, and what's down there: {@code data/<ns>/salvagefishing_pools/<name>.json}
  * <pre>{ "fluid": "#minecraft:water", "loot_table": "minecraft:gameplay/fishing", "theme": "water" }</pre>
+ * {@code "loot_table"} may be left out: the pool then uses its theme's base table ({@link #baseTable}), which for
+ * lava is {@code salvagefishing:fishing/lava} (cooked cod and cooked salmon). Salvage Fishing ships that table but no
+ * lava pool: lava only starts a dive when another mod or a pack adds a pool for it.
  * Floor treasure: one item rests in the middle of the floor, rolled from {@code "floor_loot_table"} if the pool names
  * one, else from {@code <pool namespace>:floor/<pool name>} (e.g. {@code salvagefishing:floor/water}) if a pack adds
  * it, else from {@code <pool namespace>:floor/<pool name>_default}; no table (or an empty roll) means no floor
@@ -29,7 +32,8 @@ import java.util.List;
  * Optional: {@code "hook"} (only bobbers of this entity type, e.g. a mod's lava bobber), {@code "direct": true}
  * (catches go straight to the inventory instead of flying out, for liquids that would burn them).
  * If {@code <loot_table>/<dimension namespace>/<dimension path>} exists it is used in that dimension instead.
- * Themes: {@code water}, {@code lava}. Any theme's colours can be set with {@code "colors"}: an object with any of
+ * Themes: {@code water}, {@code lava}. The theme is also how the dive plays: a lava dive has a wide channel with
+ * rocks standing in it, and fish that drag a current round a loop (see {@link DiveLava}). Any theme's colours can be set with {@code "colors"}: an object with any of
  * {@code sky, top, mid, bottom, foam, light, deep, bubble} as {@code "#RRGGBB"} or {@code "#AARRGGBB"} (top/mid/bottom
  * are the water from surface to floor; foam/light/deep are the waves; the rock is always a dark silhouette).
  *
@@ -117,8 +121,17 @@ public final class DivePools {
         boolean named = o.has("floor_loot_table");
         String floor = named ? full(GsonHelper.getAsString(o, "floor_loot_table")) : ns + ":floor/" + name;
         String floorDefault = named ? null : ns + ":floor/" + name + "_default";
-        return new Pool(tag, fluid, full(GsonHelper.getAsString(o, "loot_table")),
-                GsonHelper.getAsString(o, "theme", "water"), hook, GsonHelper.getAsBoolean(o, "direct", false), colors, floor, floorDefault);
+        String theme = GsonHelper.getAsString(o, "theme", "water");
+        return new Pool(tag, fluid, o.has("loot_table") ? full(GsonHelper.getAsString(o, "loot_table")) : baseTable(theme),
+                theme, hook, GsonHelper.getAsBoolean(o, "direct", false), colors, floor, floorDefault);
+    }
+
+    /**
+     * The table a pool uses when it names none: vanilla fishing for water, {@code salvagefishing:fishing/<theme>} for
+     * any other theme. A pack changes what every such pool gives by overriding that one table.
+     */
+    public static String baseTable(String theme) {
+        return "water".equals(theme) ? "minecraft:gameplay/fishing" : Platform.MODID + ":fishing/" + theme;
     }
 
     /** {@code "water"} -> {@code "minecraft:water"}, as the game reads ids. */
