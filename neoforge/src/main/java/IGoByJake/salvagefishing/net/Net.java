@@ -62,7 +62,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         // the two client handlers only ever run on a client; a dedicated server never loads ClientDive
         registrar.playToClient(Start.TYPE, Start.CODEC, (p, ctx) -> ctx.enqueueWork(() -> IGoByJake.salvagefishing.client.ClientDive.start(p.dive())));
         registrar.playToClient(End.TYPE, End.CODEC, (p, ctx) -> ctx.enqueueWork(() -> IGoByJake.salvagefishing.client.ClientDive.end(p.diveId())));
