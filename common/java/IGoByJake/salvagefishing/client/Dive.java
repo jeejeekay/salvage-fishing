@@ -105,7 +105,11 @@ public final class Dive {
         return this.id;
     }
 
-    /** True once the dive is over and the screen should be gone. */
+    /**
+     * True once the dive is over. The version's screen checks this every tick and closes itself; the dive never
+     * closes the screen in the middle of drawing a frame, because newer Minecraft versions only really draw the
+     * frame afterwards, and by then the painted textures would be gone.
+     */
     public boolean done() {
         return state == State.DONE;
     }
@@ -133,7 +137,6 @@ public final class Dive {
     public void mouseDown(double x, double y, int button) {
         if (button == MOUSE_RIGHT) {
             close();
-            Minecraft.getInstance().setScreen(null);
         } else if (button == MOUSE_LEFT) {
             dragging = true;
             mouseXNow = x;
@@ -252,24 +255,24 @@ public final class Dive {
                 if (canJig()) jig((int) Math.signum(dx));
                 target = Math.signum(dx) * DRIFT_V; // keep drifting toward it between jigs
             } else {
-                target = Mth.clamp(dx / DRAG_RANGE, -1F, 1F) * DRIFT_V;
+                target = clamp(dx / DRAG_RANGE, -1F, 1F) * DRIFT_V;
             }
         }
         boolean fast = Math.abs(vx) > DRIFT_V;
         if (!Float.isNaN(target) && !(fast && Math.signum(vx) == Math.signum(target))) {
             float d = target - vx, max = DRIFT_ACCEL * dt;
-            vx += Mth.clamp(d, -max, max);
+            vx += clamp(d, -max, max);
         }
         if (fast) {
             // Water drag after a jig, but only down to drift speed: the hook carries on rather than stopping dead.
             float slowed = vx * (float) Math.exp(-DRAG * dt);
             vx = Math.abs(slowed) < DRIFT_V ? Math.signum(vx) * DRIFT_V : slowed;
         } else if (Float.isNaN(target)) {
-            vx -= Mth.clamp(vx, -GLIDE * dt, GLIDE * dt);             // no input: a slow glide to a stop
+            vx -= clamp(vx, -GLIDE * dt, GLIDE * dt);             // no input: a slow glide to a stop
         }
         float nx = hookX + vx * dt, edge = DiveCourse.WIDTH / 2F - HOOK_R;
         if (Math.abs(nx) > edge) vx = 0;
-        hookX = Mth.clamp(nx, -edge, edge);
+        hookX = clamp(nx, -edge, edge);
 
         // The line's top end trails the hook on a spring; the bow swings and settles.
         lineTopV += (8F * (hookX - lineTop) - 4F * lineTopV) * dt;
@@ -326,6 +329,7 @@ public final class Dive {
     public void frame(Gfx g, int screenWidth, int screenHeight) {
         this.width = screenWidth;
         this.height = screenHeight;
+        if (state == State.DONE) return; // over: nothing more to show while the screen closes
         if (bakedFor != viewHeight()) bake(viewHeight());
         long now = System.nanoTime();
         float dt = lastNanos < 0 ? 0 : Math.min(0.05F, (now - lastNanos) / 1.0E9F);
@@ -353,8 +357,7 @@ public final class Dive {
         drawFrame(g);
 
         if (state == State.CATCH && animTime > 1.45F || state == State.FAIL && animTime > 1.0F) {
-            state = State.DONE;
-            Minecraft.getInstance().setScreen(null);
+            state = State.DONE; // the screen closes itself on its next tick (see done())
         }
     }
 
@@ -368,7 +371,7 @@ public final class Dive {
         for (int b = firstBand; ; b++) {
             int y0 = sy(b * 4F), y1 = sy(b * 4F + 4F);
             if (y0 >= bottom) break;
-            float f = (float) Math.pow(Mth.clamp(b * 4F / DiveCourse.DEPTH, 0, 1), 0.8);
+            float f = (float) Math.pow(clamp(b * 4F / DiveCourse.DEPTH, 0, 1), 0.8);
             int c = f < 0.5F ? lerp(theme.top, theme.mid, f * 2) : lerp(theme.mid, theme.bottom, (f - 0.5F) * 2);
             g.fill(px0, Math.max(top, y0), px0 + pw, Math.min(bottom, y1), c);
         }
@@ -553,7 +556,7 @@ public final class Dive {
         for (int by = 0; by < farH; by += TILE) {
             float worldY = by / PARALLAX;
             if (worldY < 40) continue; // open water just under the surface
-            float depthFrac = Mth.clamp(worldY / DiveCourse.DEPTH, 0, 1);
+            float depthFrac = clamp(worldY / DiveCourse.DEPTH, 0, 1);
             for (int side = -1; side <= 1; side += 2) {
                 float n = smooth(by / 64F, seed * 3 + side) * 0.6F + smooth(by / 23F, seed * 5 + side) * 0.4F;
                 int reach = Math.round((24 + n * 26 + depthFrac * 10) / TILE) * TILE;
@@ -680,7 +683,7 @@ public final class Dive {
 
     /** Darkness by depth, lighter in two steps round the hook. */
     private void drawDark(Gfx g) {
-        float f = Mth.clamp(depth / DiveCourse.DEPTH, 0, 1);
+        float f = clamp(depth / DiveCourse.DEPTH, 0, 1);
         int a = (int) (Math.pow(f, 1.1) * 190);
         if (a <= 2) return;
         g.push();
@@ -716,7 +719,7 @@ public final class Dive {
         }
         // The hook hangs along the line's last stretch, swinging smoothly.
         float tx = x2 - midX, ty = y2 - midY;
-        float want = Mth.clamp((float) -Math.atan2(tx, Math.max(4F, ty)), -1.0F, 1.0F);
+        float want = clamp((float) -Math.atan2(tx, Math.max(4F, ty)), -1.0F, 1.0F);
         hookAngle += (want - hookAngle) * 0.25F;
         g.push();
         g.move(x2, y2);
@@ -756,7 +759,7 @@ public final class Dive {
             if (dirX != 0) {
                 int c = far ? 0xFFFF5A4A : k < 0.5F ? lerp(0xFF7CFC6A, 0xFFFFE25A, k * 2) : lerp(0xFFFFE25A, 0xFFFF8A4A, (k - 0.5F) * 2);
                 if (fast) {
-                    float dark = Mth.clamp((Math.abs(vx) - DRIFT_V) / (JIG - DRIFT_V), 0F, 1F) * 0.65F;
+                    float dark = clamp((Math.abs(vx) - DRIFT_V) / (JIG - DRIFT_V), 0F, 1F) * 0.65F;
                     c = lerp(c, 0xFF1A1A1E, dark);
                 }
                 float gap = 5F + k * 7F + (far ? 3F : 0F);
@@ -786,14 +789,14 @@ public final class Dive {
         boolean caughtSomething = state == State.CATCH;
         float t = animTime;
         float rise = caughtSomething ? 0.35F : 0.3F, hold = caughtSomething ? 0.85F : 0.5F, out = caughtSomething ? 0.55F : 0.45F;
-        float p = easeOut(Mth.clamp(t / rise, 0, 1));
-        float drop = t > hold ? easeIn(Mth.clamp((t - hold) / out, 0, 1)) * (ph + 90) : 0;
+        float p = easeOut(clamp(t / rise, 0, 1));
+        float drop = t > hold ? easeIn(clamp((t - hold) / out, 0, 1)) * (ph + 90) : 0;
         int waveTop = Math.round(py0 + ph - p * ph * 0.62F + drop);
         g.push();
         g.above(300);
         drawWave(g, waveTop, t);
         if (caughtSomething && caught >= 0) {
-            float ip = easeOutBack(Mth.clamp((t - 0.1F) / 0.45F, 0, 1));
+            float ip = easeOutBack(clamp((t - 0.1F) / 0.45F, 0, 1));
             int targetY = py0 + Math.round(ph * 0.4F);
             int startY = py0 + ph + 40;
             int iy = Math.round(startY + (targetY - startY) * ip + drop + Mth.sin(t * 6) * 2);
@@ -846,7 +849,7 @@ public final class Dive {
         // Depth gauge on the right.
         int gx = x1 + 8;
         g.fill(gx, y0, gx + 4, y1, 0xFF1E1E24);
-        float f = Mth.clamp(depth / DiveCourse.DEPTH, 0, 1);
+        float f = clamp(depth / DiveCourse.DEPTH, 0, 1);
         g.fill(gx, y0, gx + 4, y0 + Math.round(f * ph), theme.light);
         int my = y0 + Math.round(f * ph);
         g.fill(gx - 2, my - 1, gx + 6, my + 1, 0xFFFFFFFF);
@@ -855,6 +858,10 @@ public final class Dive {
     }
 
     // ---- helpers -------------------------------------------------------------------------------------------
+
+    private static float clamp(float v, float lo, float hi) {
+        return v < lo ? lo : Math.min(v, hi);
+    }
 
     private static float easeOut(float t) {
         return 1 - (1 - t) * (1 - t) * (1 - t);
@@ -870,7 +877,7 @@ public final class Dive {
     }
 
     static int lerp(int a, int b, float t) {
-        t = Mth.clamp(t, 0, 1);
+        t = clamp(t, 0, 1);
         int aa = a >>> 24, ar = a >> 16 & 255, ag = a >> 8 & 255, ab = a & 255;
         int ba = b >>> 24, br = b >> 16 & 255, bg = b >> 8 & 255, bb = b & 255;
         return Math.round(aa + (ba - aa) * t) << 24 | Math.round(ar + (br - ar) * t) << 16 | Math.round(ag + (bg - ag) * t) << 8 | Math.round(ab + (bb - ab) * t);

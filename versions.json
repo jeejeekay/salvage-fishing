@@ -298,6 +298,10 @@
         [
           "ResourceLocation",
           "Identifier"
+        ],
+        [
+          ".dimension().location()",
+          ".dimension().identifier()"
         ]
       ]
     },
@@ -317,6 +321,7 @@
         "neo-1.21.5",
         "neo-1.21.8",
         "neo-1.21.10",
+        "neo-26.1",
         "data-1.21",
         "meta-neoforge-26"
       ],
@@ -337,8 +342,13 @@
         [
           "ResourceLocation",
           "Identifier"
+        ],
+        [
+          ".dimension().location()",
+          ".dimension().identifier()"
         ]
-      ]
+      ],
+      "demo": "world"
     },
     "26.2": {
       "loader": "neoforge",
@@ -356,8 +366,9 @@
         "neo-1.21.5",
         "neo-1.21.8",
         "neo-1.21.10",
+        "neo-26.1",
         "data-1.21",
-        "meta-neoforge-26"
+        "meta-neoforge-26.2"
       ],
       "loot_dir": "loot_table",
       "modstoml": "neoforge.mods.toml",
@@ -376,8 +387,29 @@
         [
           "ResourceLocation",
           "Identifier"
+        ],
+        [
+          ".dimension().location()",
+          ".dimension().identifier()"
+        ],
+        [
+          "import net.minecraft.advancements.CriteriaTriggers;",
+          "import net.minecraft.advancements.triggers.CriteriaTriggers;"
+        ],
+        [
+          "EntityType.FISHING_BOBBER",
+          "net.minecraft.world.entity.EntityTypes.FISHING_BOBBER"
+        ],
+        [
+          "Minecraft.getInstance().setScreen(",
+          "Minecraft.getInstance().gui.setScreen("
+        ],
+        [
+          "Minecraft.getInstance().screen instanceof",
+          "Minecraft.getInstance().gui.screen() instanceof"
         ]
-      ]
+      ],
+      "demo": "world"
     },
     "26.3": {
       "loader": "neoforge",
@@ -395,8 +427,9 @@
         "neo-1.21.5",
         "neo-1.21.8",
         "neo-1.21.10",
+        "neo-26.1",
         "data-1.21",
-        "meta-neoforge-26"
+        "meta-neoforge-26.2"
       ],
       "loot_dir": "loot_table",
       "modstoml": "neoforge.mods.toml",
@@ -415,8 +448,29 @@
         [
           "ResourceLocation",
           "Identifier"
+        ],
+        [
+          ".dimension().location()",
+          ".dimension().identifier()"
+        ],
+        [
+          "import net.minecraft.advancements.CriteriaTriggers;",
+          "import net.minecraft.advancements.triggers.CriteriaTriggers;"
+        ],
+        [
+          "EntityType.FISHING_BOBBER",
+          "net.minecraft.world.entity.EntityTypes.FISHING_BOBBER"
+        ],
+        [
+          "Minecraft.getInstance().setScreen(",
+          "Minecraft.getInstance().gui.setScreen("
+        ],
+        [
+          "Minecraft.getInstance().screen instanceof",
+          "Minecraft.getInstance().gui.screen() instanceof"
         ]
-      ]
+      ],
+      "demo": "world"
     },
     "26.4": {
       "loader": "neoforge",
@@ -434,8 +488,9 @@
         "neo-1.21.5",
         "neo-1.21.8",
         "neo-1.21.10",
+        "neo-26.1",
         "data-1.21",
-        "meta-neoforge-26"
+        "meta-neoforge-26.2"
       ],
       "loot_dir": "loot_table",
       "modstoml": "neoforge.mods.toml",
@@ -454,8 +509,29 @@
         [
           "ResourceLocation",
           "Identifier"
+        ],
+        [
+          ".dimension().location()",
+          ".dimension().identifier()"
+        ],
+        [
+          "import net.minecraft.advancements.CriteriaTriggers;",
+          "import net.minecraft.advancements.triggers.CriteriaTriggers;"
+        ],
+        [
+          "EntityType.FISHING_BOBBER",
+          "net.minecraft.world.entity.EntityTypes.FISHING_BOBBER"
+        ],
+        [
+          "Minecraft.getInstance().setScreen(",
+          "Minecraft.getInstance().gui.setScreen("
+        ],
+        [
+          "Minecraft.getInstance().screen instanceof",
+          "Minecraft.getInstance().gui.screen() instanceof"
         ]
-      ]
+      ],
+      "demo": "world"
     }
   }
 }

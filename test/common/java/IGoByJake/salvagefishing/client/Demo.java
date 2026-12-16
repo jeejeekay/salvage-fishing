@@ -16,7 +16,8 @@ import java.util.Random;
 
 /**
  * For the build's screenshots only (never part of the released jar): started with {@code -Dsalvagefishing.demo=true},
- * the client plays a scripted dive on top of the title screen, moving through the views worth looking at (surface,
+ * the client plays a scripted dive (on top of the title screen, or in a test world on versions where items only exist
+ * inside a world), moving through the views worth looking at (surface,
  * mid water, the floor, a catch, a lava dive, a miss), then closes the game. The build photographs the window
  * while it runs.
  */
@@ -29,11 +30,13 @@ public final class Demo {
     private Demo() {
     }
 
-    /** Called at the end of every client tick. */
-    public static void tick() {
-        if (System.getProperty("salvagefishing.demo") == null) return;
+    /**
+     * Called at the end of every client tick. {@code ready}: the game has finished loading (on versions where
+     * items only exist inside a world: the player is in a world).
+     */
+    public static void tick(boolean ready) {
+        if (System.getProperty("salvagefishing.demo") == null || !ready) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getOverlay() != null) return; // still loading
         ticks++;
         try {
             if (hold && screen != null) keepPlaying();
@@ -84,7 +87,7 @@ public final class Demo {
 
     private static void open(Minecraft mc, long seed, String theme) {
         screen = new DiveScreen(start(seed, theme));
-        mc.setScreen(screen);
+        ClientDive.open(screen);
         hold = true;
     }
 

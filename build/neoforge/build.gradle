@@ -40,7 +40,7 @@ neoForge {
         demoClient {
             client()
             gameDirectory = project.file('run/demo')
-            systemProperty 'salvagefishing.demo', 'true'
+            systemProperty 'salvagefishing.demo', 'true'@DEMO_ARGS@
         }
         configureEach {
             logLevel = org.slf4j.event.Level.INFO

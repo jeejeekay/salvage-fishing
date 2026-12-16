@@ -64,6 +64,8 @@ def main():
         'MODSTOML': v.get('modstoml', 'mods.toml'), 'LOOT_DIR': v['loot_dir'],
         'LOADER_NAME': {'forge': 'Forge', 'neoforge': 'NeoForge'}[loader],
         'MOD_VERSION': cfg['mod']['mod_version'],
+        # versions whose screenshot run has to be inside a world open the world named "demo" straight away
+        'DEMO_ARGS': "\n            programArguments.addAll '--quickPlaySingleplayer', 'demo'" if v.get('demo') == 'world' else '',
     }
 
     # sources
@@ -108,6 +110,8 @@ def main():
     write(os.path.join(out, 'README-BUILD.md'), fill(open(os.path.join(ROOT, 'docs/README-BUILD.branch.md')).read(), values))
     shutil.copyfile(os.path.join(ROOT, 'LICENSE'), os.path.join(out, 'LICENSE'))
     write(os.path.join(out, '.gitattributes'), '* text=auto eol=lf\n*.bat text eol=crlf\n*.png binary\n*.jar binary\n')
+    if v.get('demo') == 'world':
+        write(os.path.join(out, '.ci/demo-world'), 'The screenshot run opens a test world first (items only exist inside a world on this version).\n')
     if probe:
         write(os.path.join(out, '.ci/probe.txt'), open(probe).read())
     print('generated', version, '->', out)

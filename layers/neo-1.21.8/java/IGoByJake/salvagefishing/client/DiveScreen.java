@@ -1,12 +1,12 @@
 package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.DiveStart;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * The game's screen for a dive. All it does is pass keys, the mouse and each frame on to {@link Dive}, which is
@@ -30,10 +30,10 @@ public class DiveScreen extends Screen {
     /** Which steering key this is (the movement keys or the arrows), or -1. */
     private static int steer(int key, int scan) {
         Options o = Minecraft.getInstance().options;
-        if (key == GLFW.GLFW_KEY_UP || o.keyUp.matches(key, scan)) return Dive.KEY_UP;
-        if (key == GLFW.GLFW_KEY_DOWN || o.keyDown.matches(key, scan)) return Dive.KEY_DOWN;
-        if (key == GLFW.GLFW_KEY_LEFT || o.keyLeft.matches(key, scan)) return Dive.KEY_LEFT;
-        if (key == GLFW.GLFW_KEY_RIGHT || o.keyRight.matches(key, scan)) return Dive.KEY_RIGHT;
+        if (key == InputConstants.KEY_UP || o.keyUp.matches(key, scan)) return Dive.KEY_UP;
+        if (key == InputConstants.KEY_DOWN || o.keyDown.matches(key, scan)) return Dive.KEY_DOWN;
+        if (key == InputConstants.KEY_LEFT || o.keyLeft.matches(key, scan)) return Dive.KEY_LEFT;
+        if (key == InputConstants.KEY_RIGHT || o.keyRight.matches(key, scan)) return Dive.KEY_RIGHT;
         return -1;
     }
 
@@ -54,7 +54,7 @@ public class DiveScreen extends Screen {
     }
 
     private static int button(int button) {
-        return button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? Dive.MOUSE_LEFT : button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? Dive.MOUSE_RIGHT : -1;
+        return button == InputConstants.MOUSE_BUTTON_LEFT ? Dive.MOUSE_LEFT : button == InputConstants.MOUSE_BUTTON_RIGHT ? Dive.MOUSE_RIGHT : -1;
     }
 
     @Override
@@ -75,6 +75,11 @@ public class DiveScreen extends Screen {
     public boolean mouseReleased(double x, double y, int button) {
         dive.mouseUp(button(button));
         return true;
+    }
+
+    @Override
+    public void tick() {
+        if (dive.done()) Minecraft.getInstance().setScreen(null);
     }
 
     @Override
