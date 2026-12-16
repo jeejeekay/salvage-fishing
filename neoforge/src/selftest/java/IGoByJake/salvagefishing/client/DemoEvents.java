@@ -2,18 +2,18 @@ package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.Platform;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /** Drives {@link Demo}. Build-only. */
-@Mod.EventBusSubscriber(modid = Platform.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Platform.MODID, value = Dist.CLIENT)
 public final class DemoEvents {
     private DemoEvents() {
     }
 
     @SubscribeEvent
-    public static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) Demo.tick();
+    public static void tick(ClientTickEvent.Post event) {
+        Demo.tick();
     }
 }
