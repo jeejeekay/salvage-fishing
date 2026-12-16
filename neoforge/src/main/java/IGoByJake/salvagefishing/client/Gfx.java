@@ -2,7 +2,7 @@ package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.Ids;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -14,10 +14,10 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Gfx {
     private static final Identifier HOOK = Ids.of("salvagefishing:textures/gui/hook.png");
-    private final GuiGraphics g;
+    private final GuiGraphicsExtractor g;
     private final Font font;
 
-    Gfx(GuiGraphics g, Font font) {
+    Gfx(GuiGraphicsExtractor g, Font font) {
         this.g = g;
         this.font = font;
     }
@@ -67,7 +67,7 @@ public final class Gfx {
     }
 
     public void item(ItemStack stack, int x, int y) {
-        g.renderItem(stack, x, y);
+        g.item(stack, x, y);
     }
 
     /** Rows v0..v0+h of a painted texture (all of its width), top left at (x, y). */
@@ -82,6 +82,6 @@ public final class Gfx {
 
     /** Text centred on x, with the usual shadow. */
     public void text(Component text, int centreX, int y, int argb) {
-        g.drawCenteredString(font, text, centreX, y, argb);
+        g.centeredText(font, text, centreX, y, argb);
     }
 }

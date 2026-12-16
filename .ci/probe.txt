@@ -1,21 +1,31 @@
-ls net/minecraft/client/gui/[A-Za-z$]+\.class
-javapall net/minecraft/client/gui/Gui[A-Za-z]*(Graphics|Extract)[A-Za-z]*\.class 4
-javap net.minecraft.client.gui.screens.Screen
-javap net.minecraft.client.gui.components.Renderable
-javap net.minecraft.client.Minecraft Screen|Overlay|gui|Gui
-javapall net/minecraft/advancements/.*FishingRodHookedTrigger\.class 2
-ls net/minecraft/world/item/(ItemInstance|ItemStackTemplate)
-javap net.minecraft.world.item.ItemInstance
-javap net.minecraft.world.level.Level getGameTime|getRandom|GameTime
-javap net.minecraft.world.level.LevelAccessor getRandom|getGameTime|GameTime
-javap net.minecraft.world.level.LevelReader getGameTime|GameTime
-javap net.minecraft.world.level.LevelTimeAccess
-javap net.minecraft.server.level.ServerLevel getGameTime|GameTime|getRandom
-javap net.minecraft.world.entity.Entity getScoreboardName|getRandom|level\(\)|position\(\)
-javap net.minecraft.client.KeyMapping matches
-javap net.minecraft.client.gui.Font
-javap net.minecraft.world.level.storage.loot.LootParams$Builder
-javap net.neoforged.fml.loading.FMLEnvironment
-javap net.neoforged.fml.common.Mod
-javap net.minecraft.client.renderer.texture.DynamicTexture
-javap com.mojang.blaze3d.platform.NativeImage setPixel
+javap net.minecraft.client.gui.Gui screen|Screen|overlay|Overlay
+ls net/minecraft/advancements/.*(CriteriaTriggers|FishingRodHookedTrigger)\.class
+ls net/minecraft/world/entity/EntityTypes?\.class
+javap net.minecraft.world.entity.EntityType FISHING
+javap net.minecraft.world.entity.EntityTypes FISHING
+javap com.mojang.blaze3d.platform.InputConstants KEY_(UP|DOWN|LEFT|RIGHT);|MOUSE_BUTTON
+javap net.minecraft.server.packs.resources.ResourceManager$Selector
+javap net.minecraft.server.packs.resources.ResourceManager
+javap net.minecraft.world.level.material.Fluid isSame|is\(|matches
+javap net.minecraft.world.level.material.FluidState is\(|getType|isEmpty
+ls net/minecraft/client/.*(RenderPipelines|DynamicTexture|AbstractTexture|TextureManager)\.class
+ls com/mojang/blaze3d/.*(RenderPipelines?|DynamicTexture|NativeImage)\.class
+javapall net/minecraft/client/.*/DynamicTexture\.class 2
+javapall .*/RenderPipelines\.class 2
+javap net.minecraft.client.renderer.texture.TextureManager
+javapall net/minecraft/client/gui/GuiGraphicsExtractor\.class 1
+javap net.minecraft.client.gui.screens.Screen extract|tick\(|onClose|removed|isPauseScreen|keyPressed|init\(|update
+javap net.minecraft.client.gui.components.events.GuiEventListener
+javap net.minecraft.util.Mth clamp|sin|Clamp
+ls net/minecraft/util/M[A-Za-z]*\.class
+javap net.minecraft.sounds.SoundEvents FISHING_BOBBER|LAVA_POP| STONE_HIT|GENERIC_SPLASH
+javap net.minecraft.client.resources.sounds.SimpleSoundInstance forUI
+javap net.minecraft.client.sounds.SoundManager play
+javap net.minecraft.world.level.Level playSound
+javap net.minecraft.client.input.KeyEvent
+javap net.minecraft.client.input.MouseButtonEvent
+javap net.minecraft.world.item.ItemStack hurtAndBreak
+javap net.minecraft.server.level.ServerPlayer sendSystemMessage|level\(
+javap net.minecraft.network.RegistryFriendlyByteBuf
+javap net.minecraft.server.MinecraftServer registryAccess|registries|halt
+javap net.minecraft.client.Minecraft stop|getConnection|getTextureManager|getSoundManager|gui|options|player
