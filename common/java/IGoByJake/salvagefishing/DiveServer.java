@@ -70,7 +70,37 @@ public final class DiveServer {
     static final int MIN_SPACING = 32;
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
-    private static final Map<UUID, int[]> PENDING = new HashMap<>(); // bobber id, ticks settled
+    private static final Map<UUID, Settle> PENDING = new HashMap<>();
+
+    /**
+     * Tells a bobber that is floating in a liquid from one that is only falling through it (a rod that can't fish
+     * lava cast into lava, a lava-only bobber cast into water): a pool goes by the liquid and the bobber's type, and
+     * neither says whether this bobber can fish here.
+     *
+     * <p>A floating bobber is pushed back up by the liquid, so its fall stops within a few ticks of landing; one
+     * that sinks keeps falling until it lies on the bottom. So: the bobber has stopped falling at least once since
+     * it entered the liquid, and has then stayed in it, off the bottom, for two ticks (two, because some mods swap
+     * the bobber for another as it lands).
+     */
+    static final class Settle {
+        final int hook;
+        private boolean stoppedFalling;
+        private int ticks;
+
+        Settle(int hook) {
+            this.hook = hook;
+        }
+
+        /** Call once a tick while the bobber is in the pool's liquid. True once it is floating. */
+        boolean floating(FishingHook bobber) {
+            if (bobber.onGround()) {
+                ticks = 0;
+                return false;
+            }
+            if (bobber.getDeltaMovement().y > -0.02D) stoppedFalling = true;
+            return stoppedFalling && ++ticks >= 2;
+        }
+    }
     private static int nextId = 1;
     private static final Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
@@ -119,13 +149,10 @@ public final class DiveServer {
             PENDING.remove(id);
             return;
         }
-        // Wait two ticks in the liquid: some mods swap the bobber for another as it lands.
-        int[] p = PENDING.computeIfAbsent(id, k -> new int[]{hook.getId(), 0});
-        if (p[0] != hook.getId()) {
-            p[0] = hook.getId();
-            p[1] = 0;
-        }
-        if (++p[1] < 2) return;
+        // Wait until it is floating there (see Settle): any normal bobber of any mod starts a dive this way.
+        Settle settle = PENDING.get(id);
+        if (settle == null || settle.hook != hook.getId()) PENDING.put(id, settle = new Settle(hook.getId()));
+        if (!settle.floating(hook)) return;
         PENDING.remove(id);
         start(player, hook, pool);
     }
@@ -149,6 +176,17 @@ public final class DiveServer {
     }
 
     /** The table for this dimension ({@code <table>/<dimension namespace>/<dimension path>}) if a pack has one, else the table itself. */
+    /**
+     * The id of the table a pool fills the shaft from in this dimension: its Nether table in the Nether (see
+     * {@link DivePools}: by dimension id, or by "has a ceiling"), if it names one and that table exists; else its
+     * main table. {@link #tableFor(ServerLevel, String)} then looks for that table's per-dimension variant.
+     */
+    static String tableName(ServerLevel level, DivePools.Pool pool) {
+        if (pool.netherTable() == null) return pool.table();
+        boolean nether = pool.netherByCeiling() ? level.dimensionType().hasCeiling() : "minecraft:the_nether".equals(Platform.dimensionId(level));
+        return nether && tableFor(level, pool.netherTable()) != LootTable.EMPTY ? pool.netherTable() : pool.table();
+    }
+
     static LootTable tableFor(ServerLevel level, String base) {
         String dim = Platform.dimensionId(level);
         LootTable t = Platform.lootTable(level, base + "/" + dim.replace(':', '/'));
@@ -186,7 +224,7 @@ public final class DiveServer {
         DiveCourse course = new DiveCourse(seed, DiveCourse.isLava(pool.theme()));
 
         // What's in this water: roll the table many times with a stand-in bobber.
-        LootTable table = tableFor(level, pool.table());
+        LootTable table = tableFor(level, tableName(level, pool));
         LootParams params = Platform.fishingParams(level, sample.position(), rod, sample, null, luck);
         Map<Item, Group> groups = new LinkedHashMap<>();
         int total = 0;
