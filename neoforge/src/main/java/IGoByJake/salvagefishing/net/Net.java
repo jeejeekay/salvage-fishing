@@ -73,7 +73,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlerEvent event) {
-        IPayloadRegistrar registrar = event.registrar(Platform.MODID).versioned("1");
+        IPayloadRegistrar registrar = event.registrar(Platform.MODID).versioned("2");
         registrar.play(Start.ID, buf -> new Start(readStart(buf)), handler -> handler.client((p, ctx) -> ctx.workHandler().execute(() -> {
             if (FMLEnvironment.dist.isClient()) IGoByJake.salvagefishing.client.ClientDive.start(p.dive());
         })));
