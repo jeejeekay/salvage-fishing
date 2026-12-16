@@ -5,6 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluids;
@@ -55,6 +56,53 @@ public final class SelfTest {
         }
         LINES.forEach(l -> System.out.println("[selftest] " + l));
         server.halt(false);
+    }
+
+    /**
+     * Builds a block of liquid in the air near the stand-in player (nothing in the world ticks while this runs, so
+     * it doesn't flow), drops vanilla bobbers into it by ticking them by hand, and asks {@link DiveServer.Settle}
+     * what it makes of each. The blocks are put back afterwards.
+     */
+    private static void floatTest(ServerLevel level, ServerPlayer angler) {
+        net.minecraft.core.BlockPos spawn = level.getSharedSpawnPos();
+        net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(spawn.getX(), level.getMaxBuildHeight() - 12, spawn.getZ());
+        ItemStack held = angler.getMainHandItem();
+        Vec3 was = angler.position();
+        angler.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
+        angler.setPos(base.getX() + 1.5, base.getY() + 4, base.getZ() + 1.5);
+        double[][] drops = {{0, -0.05, 0}, {0, -0.4, 0}, {0, -1.2, 0}, {0.3, -0.15, 0.1}, {0.05, -0.7, -0.05}};
+        try {
+            for (boolean lava : new boolean[]{false, true}) {
+                net.minecraft.world.level.block.state.BlockState liquid = (lava ? net.minecraft.world.level.block.Blocks.LAVA : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState();
+                for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 3; z++) level.setBlock(base.offset(x, y, z), liquid, 2);
+                int slowest = 0, never = 0, wrongly = 0;
+                for (double[] d : drops) {
+                    FishingHook bobber = new FishingHook(angler, level, 0, 0);
+                    bobber.moveTo(base.getX() + 1.5, base.getY() + 3.6, base.getZ() + 1.5, 0, 0);
+                    bobber.setDeltaMovement(d[0], d[1], d[2]);
+                    DiveServer.Settle settle = new DiveServer.Settle(bobber.getId());
+                    int inLiquid = 0, floatedAt = -1;
+                    for (int t = 0; t < 80 && floatedAt < 0 && !bobber.isRemoved(); t++) {
+                        bobber.tick();
+                        if (level.getFluidState(bobber.blockPosition()).isEmpty()) continue;
+                        inLiquid++;
+                        if (settle.floating(bobber)) floatedAt = inLiquid;
+                    }
+                    bobber.discard();
+                    angler.fishing = null;
+                    if (lava) { if (floatedAt >= 0) wrongly++; }
+                    else if (floatedAt < 0) never++;
+                    else slowest = Math.max(slowest, floatedAt);
+                }
+                if (lava) check("a vanilla bobber sinking through lava is not taken for floating", wrongly == 0, wrongly + " of " + drops.length + " drops");
+                else check("a vanilla bobber in water is seen to float within a second", never == 0 && slowest <= 20, never + " never, slowest " + slowest + " ticks in the water");
+            }
+        } finally {
+            for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 3; z++) level.setBlock(base.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            angler.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+            angler.setPos(was.x, was.y, was.z);
+            angler.fishing = null;
+        }
     }
 
     private static void checks(MinecraftServer server, ServerPlayer angler) throws Exception {
@@ -136,6 +184,28 @@ public final class SelfTest {
                 check("lava start message round trip", lavaSame, lavaStart.stacks().size() + " catches");
             }
         }
+
+        // Nether or not: a pool can name a second table for the Nether, by dimension id or by "has a ceiling".
+        // (Stand-ins for another mod's tables: the vanilla table outside the Nether, our lava table inside.)
+        ServerLevel nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+        String two = "{\"fluid\": \"minecraft:lava\", \"theme\": \"lava\", \"loot_table\": \"minecraft:gameplay/fishing\", \"nether_loot_table\": \"" + lavaTable + "\"";
+        DivePools.Pool byDimension = DivePools.parse("selftest", "a", com.google.gson.JsonParser.parseString(two + "}"));
+        DivePools.Pool byCeiling = DivePools.parse("selftest", "b", com.google.gson.JsonParser.parseString(two + ", \"nether\": \"ceiling\"}"));
+        DivePools.Pool missing = DivePools.parse("selftest", "c", com.google.gson.JsonParser.parseString("{\"fluid\": \"minecraft:lava\", \"loot_table\": \"minecraft:gameplay/fishing\", \"nether_loot_table\": \"selftest:no/such/table\"}"));
+        check("the Overworld uses a pool's main table", "minecraft:gameplay/fishing".equals(DiveServer.tableName(level, byDimension)) && "minecraft:gameplay/fishing".equals(DiveServer.tableName(level, byCeiling)), DiveServer.tableName(level, byDimension));
+        if (nether == null) check("the Nether is loaded", false, "");
+        else {
+            check("the Nether uses a pool's Nether table (by dimension)", lavaTable.equals(DiveServer.tableName(nether, byDimension)), DiveServer.tableName(nether, byDimension));
+            check("the Nether uses a pool's Nether table (by ceiling)", lavaTable.equals(DiveServer.tableName(nether, byCeiling)), DiveServer.tableName(nether, byCeiling));
+            check("a Nether table that doesn't exist falls back to the main one", "minecraft:gameplay/fishing".equals(DiveServer.tableName(nether, missing)), DiveServer.tableName(nether, missing));
+        }
+        int forOthers = 0;
+        for (DivePools.Pool p : DivePools.all()) if (p.hook() != null && p.netherTable() != null) forOthers++;
+        check("pools for other mods' lava bobbers are loaded, and leave a vanilla bobber alone", forOthers >= 2 && DivePools.find(Fluids.LAVA.defaultFluidState(), hook) == null, forOthers + " pool(s)");
+
+        // Floating or sinking: a real vanilla bobber dropped into water must be seen to float within a second,
+        // however it arrives; dropped into lava it sinks, and must never be taken for floating.
+        floatTest(level, angler);
 
         // Handing out a catch: loot modifiers, the fished event, rod wear.
         angler.setPos(at.x, at.y, at.z);
