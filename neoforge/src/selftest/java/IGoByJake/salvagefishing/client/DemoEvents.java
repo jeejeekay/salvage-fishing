@@ -1,6 +1,7 @@
 package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.Platform;
+import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -14,6 +15,6 @@ public final class DemoEvents {
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
-        Demo.tick();
+        Demo.tick(Minecraft.getInstance().player != null);
     }
 }
