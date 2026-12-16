@@ -1,12 +1,12 @@
 package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.DiveStart;
-import IGoByJake.salvagefishing.net.Net;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -20,7 +20,7 @@ public class DiveScreen extends Screen {
     public DiveScreen(DiveStart start) {
         super(Component.translatable("salvagefishing.title"));
         this.dive = new Dive(start, (id, kind, index) -> {
-            if (Minecraft.getInstance().getConnection() != null) Net.sendResult(id, kind, index);
+            if (Minecraft.getInstance().getConnection() != null) ClientNet.sendResult(id, kind, index);
         });
     }
 
@@ -30,52 +30,53 @@ public class DiveScreen extends Screen {
     }
 
     /** Which steering key this is (the movement keys or the arrows), or -1. */
-    private static int steer(int key, int scan) {
+    private static int steer(KeyEvent event) {
         Options o = Minecraft.getInstance().options;
-        if (key == GLFW.GLFW_KEY_UP || o.keyUp.matches(key, scan)) return Dive.KEY_UP;
-        if (key == GLFW.GLFW_KEY_DOWN || o.keyDown.matches(key, scan)) return Dive.KEY_DOWN;
-        if (key == GLFW.GLFW_KEY_LEFT || o.keyLeft.matches(key, scan)) return Dive.KEY_LEFT;
-        if (key == GLFW.GLFW_KEY_RIGHT || o.keyRight.matches(key, scan)) return Dive.KEY_RIGHT;
+        int key = event.key();
+        if (key == GLFW.GLFW_KEY_UP || o.keyUp.matches(event)) return Dive.KEY_UP;
+        if (key == GLFW.GLFW_KEY_DOWN || o.keyDown.matches(event)) return Dive.KEY_DOWN;
+        if (key == GLFW.GLFW_KEY_LEFT || o.keyLeft.matches(event)) return Dive.KEY_LEFT;
+        if (key == GLFW.GLFW_KEY_RIGHT || o.keyRight.matches(event)) return Dive.KEY_RIGHT;
         return -1;
     }
 
     @Override
-    public boolean keyPressed(int key, int scan, int mods) {
-        int k = steer(key, scan);
-        if (k < 0) return super.keyPressed(key, scan, mods);
+    public boolean keyPressed(KeyEvent event) {
+        int k = steer(event);
+        if (k < 0) return super.keyPressed(event);
         dive.key(k, true);
         return true;
     }
 
     @Override
-    public boolean keyReleased(int key, int scan, int mods) {
-        int k = steer(key, scan);
-        if (k < 0) return super.keyReleased(key, scan, mods);
+    public boolean keyReleased(KeyEvent event) {
+        int k = steer(event);
+        if (k < 0) return super.keyReleased(event);
         dive.key(k, false);
         return true;
     }
 
     private static int button(int button) {
-        return button == InputConstants.MOUSE_BUTTON_LEFT ? Dive.MOUSE_LEFT : button == InputConstants.MOUSE_BUTTON_RIGHT ? Dive.MOUSE_RIGHT : -1;
+        return button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? Dive.MOUSE_LEFT : button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? Dive.MOUSE_RIGHT : -1;
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
-        int b = button(button);
-        if (b < 0) return super.mouseClicked(x, y, button);
-        dive.mouseDown(x, y, b);
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int b = button(event.button());
+        if (b < 0) return super.mouseClicked(event, doubleClick);
+        dive.mouseDown(event.x(), event.y(), b);
         return true;
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
-        dive.mouseMoved(x, y);
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        dive.mouseMoved(event.x(), event.y());
         return true;
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int button) {
-        dive.mouseUp(button(button));
+    public boolean mouseReleased(MouseButtonEvent event) {
+        dive.mouseUp(button(event.button()));
         return true;
     }
 
