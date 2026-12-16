@@ -1,10 +1,12 @@
 # Salvage Fishing
 
-A Forge 1.20.1 mod that turns fishing into a dive. Cast into water and, once the bobber settles, the hook drops
+A Minecraft mod that turns fishing into a dive. Cast into water and, once the bobber settles, the hook drops
 down a 2D shaft between rock walls. Steer it past the rock and snag what you want on the way down. Inspired by the
 salvage minigame in *The Legend of Zelda: Phantom Hourglass*.
 
-Needs only Forge (47+). No other mods required. Install on both the client and the server.
+**This branch is the NeoForge version for Minecraft 26.4** (the mod is the same on every version; other
+versions are on the other `mc/...` branches). Needs only NeoForge, no other mods. Install on both the client and
+the server.
 
 ## Playing
 
@@ -66,7 +68,7 @@ The floor item is rolled from the pool's `floor_loot_table` if it has one, other
 An empty roll means no floor treasure. The default, `salvagefishing:floor/water_default`, is one roll of
 `minecraft:gameplay/fishing/treasure` (enchanted books, bows, rods, name tags, saddles, nautilus shells).
 
-To change the water floor, add `data/salvagefishing/loot_tables/floor/water.json` in your pack or mod. The mod's
+To change the water floor, add `data/salvagefishing/loot_table/floor/water.json` in your pack or mod. The mod's
 own table is `floor/water_default`, so yours wins without overriding anything and load order doesn't matter.
 
 ### Tags
