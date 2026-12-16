@@ -5,6 +5,9 @@ import java.util.Random;
 /**
  * The shape of one dive, the same on server and client from the same seed: the rock walls on either side, row by
  * row. Units are GUI pixels of the shaft; x = 0 is the middle, y grows downward from the surface.
+ *
+ * <p>A lava dive ({@link #isLava}) has a different shape: the walls stay back (a wide channel with only small
+ * bulges, no shelves or coves), and rocks stand in the channel itself, to be steered round.
  */
 public final class DiveCourse {
     /** Shaft width. */
@@ -20,10 +23,31 @@ public final class DiveCourse {
     /** Narrowest gap the walls ever leave. */
     public static final int MIN_GAP = 56;
 
+    /** Standing rocks are made of blocks this size. */
+    public static final int BLOCK = 8;
+
     private final float[] left, right;
     private final boolean[] shelfTopRow;
     private final java.util.List<Shelf> shelves = new java.util.ArrayList<>();
     private final java.util.List<Cove> coves = new java.util.ArrayList<>();
+    private final boolean lava;
+    /** Standing rock, one flag per block: [depth / BLOCK][(x + WIDTH / 2) / BLOCK]. Null when there is none. */
+    private boolean[][] rock;
+    private final java.util.List<Rock> rocks = new java.util.ArrayList<>();
+
+    /** Does a pool with this theme dive the lava way? */
+    public static boolean isLava(String theme) {
+        return "lava".equals(theme);
+    }
+
+    /**
+     * A rock standing in the channel (lava dives): its box, in whole blocks. Its corners may be missing, but the
+     * middle of its top is always rock, so something can rest there.
+     */
+    public record Rock(float x0, float top, float x1, float bottom) {
+        public float restX() { return (x0 + x1) / 2F; }
+        public float restY() { return top - 12; }
+    }
 
     /**
      * A cove: a pocket cut sideways into one wall, two rows tall, for a bottom feeder to hide in; the hook has to be
@@ -72,12 +96,22 @@ public final class DiveCourse {
      * each there are so far (2-4 coves and shelves a dive) and on depth (narrows deeper down).
      */
     public DiveCourse(long seed) {
+        this(seed, false);
+    }
+
+    /** {@code lava}: the lava shape (see the class comment). */
+    public DiveCourse(long seed, boolean lava) {
+        this.lava = lava;
         Random r = new Random(seed);
         int rows = DEPTH / ROW + 80;
         left = new float[rows];
         right = new float[rows];
         shelfTopRow = new boolean[rows];
         float edge = WIDTH / 2F - 4F;
+        if (lava) {
+            buildLava(r, rows, edge);
+            return;
+        }
         // Base walls: wide open at the top, narrowing a little with depth, wandering side to side.
         float[] centre = noise(r, rows), width = noise(r, rows);
         for (int i = 0; i < rows; i++) {
@@ -160,6 +194,94 @@ public final class DiveCourse {
             shelfTopRow[r0 + 2] = true; // the cove's floor gets the pale top
             coves.add(new Cove(r0 * ROW, (r0 + 2) * ROW, side, back, mouth));
         }
+    }
+
+    /**
+     * The lava shape. Walls: far apart all the way down, wandering a little, with a small bulge (one or two blocks)
+     * here and there. Rocks: one every 70-130 px of depth from about 150 down, two to four blocks wide and two or
+     * three tall, anywhere across the channel as long as there is a clear way past on both sides.
+     */
+    private void buildLava(Random r, int rows, float edge) {
+        float[] centre = noise(r, rows), width = noise(r, rows);
+        for (int i = 0; i < rows; i++) {
+            float wy = i * ROW;
+            float open = wy < 80 ? (80 - wy) / 80F * 20F : 0F;
+            float half = 68F + width[i] * 5F + open;
+            float c = centre[i] * 5F * Math.min(1F, wy / 120F);
+            left[i] = Math.max(-edge, c - half);
+            right[i] = Math.min(edge, c + half);
+        }
+        int end = DEPTH / ROW - 4;
+        for (int row = 8 + r.nextInt(3); row < end; row += 3 + r.nextInt(5)) {
+            int side = r.nextBoolean() ? -1 : 1, h = 3 + r.nextInt(3);
+            float a = anchor(row, h, side);
+            float o = reach(row, h, side, a, 1 + r.nextInt(2), 1);
+            if (o <= 0) continue;
+            float[] shape = new float[h];
+            for (int i = 0; i < h; i++) shape[i] = i == 0 || i == h - 1 ? 0.5F : 1F;
+            push(row, side, a, o, shape);
+        }
+        for (int i = 0; i < rows; i++) {
+            left[i] = (float) Math.ceil(left[i] / STEP) * STEP;
+            right[i] = (float) Math.floor(right[i] / STEP) * STEP;
+        }
+        rock = new boolean[DEPTH / BLOCK + 1][WIDTH / BLOCK];
+        int y = 144 + r.nextInt(6) * BLOCK;
+        while (y < DEPTH - 110) {
+            int w = 2 + r.nextInt(3), h = 2 + r.nextInt(2);
+            if (w == 4 && r.nextBoolean()) w = 3;
+            float l = leftMax(y, y + h * BLOCK - 1), rr = rightMin(y, y + h * BLOCK - 1);
+            int lo = Math.round(l) + 24, hi = Math.round(rr) - 24 - w * BLOCK;
+            if (hi >= lo) {
+                int x0 = lo + r.nextInt((hi - lo) / BLOCK + 1) * BLOCK;
+                int cx = (x0 + WIDTH / 2) / BLOCK, cy = y / BLOCK;
+                for (int j = 0; j < h; j++)
+                    for (int i = 0; i < w; i++) {
+                        // big rocks lose a corner block or two, so they are not all boxes
+                        boolean corner = (i == 0 || i == w - 1) && (j == 0 || j == h - 1);
+                        if (corner && w >= 3 && h >= 3 && r.nextInt(3) != 0) continue;
+                        if (corner && w == 4 && j == h - 1 && r.nextBoolean()) continue;
+                        rock[cy + j][cx + i] = true;
+                    }
+                rocks.add(new Rock(x0, y, x0 + w * BLOCK, y + h * BLOCK));
+            }
+            y += h * BLOCK + 72 + r.nextInt(8) * BLOCK;
+        }
+    }
+
+    public boolean lava() {
+        return lava;
+    }
+
+    /** Rocks standing in the channel (lava dives; none otherwise). */
+    public java.util.List<Rock> rocks() {
+        return rocks;
+    }
+
+    /** Standing rock at (x, y)? (Not the walls.) */
+    public boolean rockAt(float x, float y) {
+        if (rock == null || y < 0) return false;
+        int j = (int) (y / BLOCK), i = (int) Math.floor((x + WIDTH / 2F) / BLOCK);
+        return j < rock.length && i >= 0 && i < rock[j].length && rock[j][i];
+    }
+
+    /** Does the box touch standing rock? */
+    public boolean rockIn(float x0, float y0, float x1, float y1) {
+        if (rock == null) return false;
+        for (float y = y0; ; y = Math.min(y1, y + BLOCK)) {
+            for (float x = x0; ; x = Math.min(x1, x + BLOCK)) {
+                if (rockAt(x, y)) return true;
+                if (x >= x1) break;
+            }
+            if (y >= y1) break;
+        }
+        return false;
+    }
+
+    /** True if the box is open liquid: inside both walls, above the floor, and clear of standing rock. */
+    public boolean clear(float x0, float y0, float x1, float y1) {
+        if (y0 < 0 || y1 >= DEPTH) return false;
+        return x0 >= leftMax(y0, y1) && x1 <= rightMin(y0, y1) && !rockIn(x0, y0, x1, y1);
     }
 
     private static Kind pickKind(Random r, float frac, int shelves, int coves) {

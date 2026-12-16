@@ -6,7 +6,7 @@ overwrites edits made here.
 
 - `forge/` is a normal Gradle project. `gradlew build` makes `forge/build/libs/salvagefishing-forge-mc1.20.1-<version>.jar`.
 - `forge/src/main/java/IGoByJake/salvagefishing/`
-  - `DiveCourse`, `DivePools`, `DiveServer`, `DiveStart`, `SampleHook`, `client/Dive`: the mod. Identical on every Minecraft version.
+  - `DiveCourse`, `DiveLava`, `DivePath`, `DivePools`, `DiveServer`, `DiveStart`, `SampleHook`, `client/Dive`: the mod. Identical on every Minecraft version.
   - `SalvageFishing`, `Platform`, `net/Net`, `client/DiveScreen`, `client/Gfx`, `client/Baked`, `client/ClientDive`:
     the small parts that follow this Minecraft version and loader (events, loot and registry lookups, network,
     screen input, drawing).

@@ -1,6 +1,7 @@
 package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.DiveCourse;
+import IGoByJake.salvagefishing.DiveLava;
 import IGoByJake.salvagefishing.DiveStart;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Item;
@@ -18,7 +19,7 @@ import java.util.Random;
  * For the build's screenshots only (never part of the released jar): started with {@code -Dsalvagefishing.demo=true},
  * the client plays a scripted dive (on top of the title screen, or in a test world on versions where items only exist
  * inside a world), moving through the views worth looking at (surface,
- * mid water, the floor, a catch, a lava dive, a miss), then closes the game. The build photographs the window
+ * mid water, the floor, a catch, a lava dive at four depths, a miss), then closes the game. The build photographs the window
  * while it runs.
  */
 public final class Demo {
@@ -66,10 +67,13 @@ public final class Demo {
             case 230 -> screen.dive.key(Dive.KEY_LEFT, false);
             case 260 -> jump(630);
             case 320 -> end("CATCH", last());
-            case 370 -> open(mc, 777L, "lava");
-            case 440 -> jump(350);
-            case 500 -> end("FAIL", -1);
-            case 540 -> {
+            case 370 -> open(mc, 11L, "lava");
+            case 430 -> jump(150);
+            case 490 -> jump(290);
+            case 550 -> jump(430);
+            case 610 -> jump(570);
+            case 660 -> end("FAIL", -1);
+            case 700 -> {
                 mark("demo-done.txt", "ok");
                 mc.stop();
             }
@@ -110,11 +114,19 @@ public final class Demo {
         return f;
     }
 
-    /** Puts the hook at this depth, in the middle of the gap between the walls there. */
+    /**
+     * Puts the hook at this depth, in the middle of the gap between the walls there (in lava: the open spot nearest
+     * the middle, since a rock may be standing there).
+     */
     private static void jump(float depth) throws Exception {
         DiveCourse course = (DiveCourse) field("course").get(screen.dive);
         field("depth").setFloat(screen.dive, depth);
-        field("hookX").setFloat(screen.dive, (course.leftMax(depth - 4, depth + 60) + course.rightMin(depth - 4, depth + 60)) / 2F);
+        float x = (course.leftMax(depth - 4, depth + 60) + course.rightMin(depth - 4, depth + 60)) / 2F;
+        for (float off = 0; course.lava() && off <= 64; off += 4) {
+            if (course.clear(x + off - 6, depth - 6, x + off + 6, depth + 40)) { x += off; break; }
+            if (course.clear(x - off - 6, depth - 6, x - off + 6, depth + 40)) { x -= off; break; }
+        }
+        field("hookX").setFloat(screen.dive, x);
         field("vx").setFloat(screen.dive, 0F);
     }
 
@@ -130,6 +142,7 @@ public final class Demo {
 
     /** A shaft filled much as the server fills one, from a fixed list of items. */
     private static DiveStart start(long seed, String theme) {
+        if (DiveCourse.isLava(theme)) return lavaStart(seed);
         DiveCourse course = new DiveCourse(seed);
         Random r = new Random(seed);
         Item[] resting = {Items.NAME_TAG, Items.BOW, Items.SADDLE, Items.NAUTILUS_SHELL, Items.LEATHER_BOOTS, Items.BOWL};
@@ -158,5 +171,29 @@ public final class Demo {
         stacks.add(new ItemStack(Items.ENCHANTED_BOOK));
         pos.add(new float[]{course.floorX(), DiveCourse.DEPTH - 12, 0, 0, 0, 0, 0});
         return new DiveStart(1, seed, theme, new int[8], stacks, pos);
+    }
+
+    /** A lava shaft: something on every standing rock, the base table's fish (and one fast one) on the loops. */
+    private static DiveStart lavaStart(long seed) {
+        DiveCourse course = new DiveCourse(seed, true);
+        Random r = new Random(seed);
+        Item[] resting = {Items.NAME_TAG, Items.BOW, Items.SADDLE, Items.LEATHER_BOOTS, Items.BOWL};
+        List<ItemStack> stacks = new ArrayList<>();
+        List<float[]> pos = new ArrayList<>();
+        List<float[]> taken = new ArrayList<>();
+        for (float[] p : DiveLava.resting(course)) {
+            stacks.add(new ItemStack(resting[r.nextInt(resting.length)]));
+            pos.add(p);
+            taken.add(new float[]{p[0] - 13, p[1] - 13, p[0] + 13, p[1] + 13});
+        }
+        for (float[] p : DiveLava.loops(course, r, 0, taken, DiveCourse.DEPTH - 75)) {
+            boolean fast = r.nextInt(5) == 0;
+            p[3] *= fast ? 80 : 30 + r.nextFloat() * 22;
+            stacks.add(new ItemStack(fast ? Items.TROPICAL_FISH : r.nextInt(3) == 0 ? Items.COOKED_SALMON : Items.COOKED_COD));
+            pos.add(p);
+        }
+        stacks.add(new ItemStack(Items.ENCHANTED_BOOK));
+        pos.add(new float[]{course.floorX(), DiveCourse.DEPTH - 12, 0, 0, 0, 0, 0});
+        return new DiveStart(1, seed, "lava", new int[8], stacks, pos);
     }
 }
