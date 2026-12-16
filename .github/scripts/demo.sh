@@ -20,10 +20,12 @@ sleep 2
 ( timeout 1200 ./gradlew runDemoClient --console=plain > "$RUNNER_TEMP/demo-run.log" 2>&1; echo $? > "$RUNNER_TEMP/demo.code" ) &
 n=0; waited=0
 while [ ! -f "$RUNNER_TEMP/demo.code" ] && [ "$waited" -lt 1200 ]; do
-  sleep 2; waited=$((waited + 2))
-  # the window appears long before the demo starts: one picture of the title screen, then all of the demo
-  if [ -f run/demo/demo-started.txt ] || { [ "$n" -eq 0 ] && xwininfo -root -tree 2>/dev/null | grep -qi minecraft; }; then
-    if [ "$n" -lt 60 ]; then import -window root "$OUT/shots/$(printf '%02d' $n).png" 2>/dev/null && n=$((n + 1)); fi
+  sleep 1; waited=$((waited + 1))
+  if [ -f run/demo/demo-started.txt ] && [ "$n" -lt 45 ]; then
+    # the first picture is the whole window; the rest are cut down to the dive in the middle to keep them small
+    if [ "$n" -eq 0 ]; then import -window root "$OUT/shots/00.png" 2>/dev/null
+    else import -window root -crop 400x480+227+0 +repage "$OUT/shots/$(printf '%02d' $n).png" 2>/dev/null; fi
+    n=$((n + 1))
   fi
 done
 echo "client exit code: $(cat "$RUNNER_TEMP/demo.code" 2>/dev/null || echo 'still running, stopped waiting')  pictures: $n"

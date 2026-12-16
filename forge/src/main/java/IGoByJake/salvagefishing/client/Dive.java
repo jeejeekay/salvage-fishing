@@ -852,7 +852,6 @@ public final class Dive {
         g.fill(gx - 2, my - 1, gx + 6, my + 1, 0xFFFFFFFF);
         int metres = Math.max(0, Math.round(depth / 16F));
         g.text(Component.translatable("salvagefishing.depth", metres), px0 + pw / 2, y0 - 14, 0xFFFFFFFF);
-        g.text(Component.translatable("salvagefishing.hint"), px0 + pw / 2, y1 + 7, 0xFFAAAAAA);
     }
 
     // ---- helpers -------------------------------------------------------------------------------------------

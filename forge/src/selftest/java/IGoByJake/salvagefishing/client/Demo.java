@@ -48,22 +48,22 @@ public final class Demo {
                 mark("demo-started.txt", "ok");
                 open(mc, 12345L, "water");
             }
-            case 150 -> jump(300);
-            case 160 -> screen.dive.key(Dive.KEY_UP, true);     // slow: the chevrons above the hook
-            case 210 -> {
+            case 140 -> {
+                jump(300);
+                screen.dive.key(Dive.KEY_UP, true);             // slow: the chevrons above the hook
+            }
+            case 200 -> {
                 screen.dive.key(Dive.KEY_UP, false);
-                jump(520);
+                jump(500);
                 screen.dive.key(Dive.KEY_LEFT, true);           // drifting: the chevrons beside the hook
             }
-            case 240 -> {
-                screen.dive.key(Dive.KEY_LEFT, false);
-                jump(640);
-            }
-            case 280 -> end("CATCH", last());
-            case 330 -> open(mc, 777L, "lava");
-            case 400 -> jump(350);
-            case 440 -> end("FAIL", -1);
-            case 480 -> {
+            case 230 -> screen.dive.key(Dive.KEY_LEFT, false);
+            case 260 -> jump(630);
+            case 320 -> end("CATCH", last());
+            case 370 -> open(mc, 777L, "lava");
+            case 440 -> jump(350);
+            case 500 -> end("FAIL", -1);
+            case 540 -> {
                 mark("demo-done.txt", "ok");
                 mc.stop();
             }
