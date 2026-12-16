@@ -3,7 +3,7 @@ package IGoByJake.salvagefishing.client;
 import IGoByJake.salvagefishing.DiveStart;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -81,6 +81,11 @@ public class DiveScreen extends Screen {
     }
 
     @Override
+    public void tick() {
+        if (dive.done()) Minecraft.getInstance().setScreen(null);
+    }
+
+    @Override
     public void onClose() {
         dive.close();
         super.onClose();
@@ -93,12 +98,12 @@ public class DiveScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         // nothing behind the dive: the world stays in view round it
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial) {
         dive.frame(new Gfx(g, this.font), this.width, this.height);
     }
 }
