@@ -198,8 +198,9 @@ public final class DiveCourse {
 
     /**
      * The lava shape. Walls: far apart all the way down, wandering a little, with a small bulge (one or two blocks)
-     * here and there. Rocks: one every 70-130 px of depth from about 150 down, two to four blocks wide and two or
-     * three tall, anywhere across the channel as long as there is a clear way past on both sides.
+     * here and there. Rocks: one every 65-110 px of depth from about 140 down, big enough to have to be worked
+     * round (five to eight blocks wide, three to six tall, lumpy: 40-64 px by 24-48 px in a channel about 130 px
+     * wide), anywhere across the channel as long as there is a way past on both sides.
      */
     private void buildLava(Random r, int rows, float edge) {
         float[] centre = noise(r, rows), width = noise(r, rows);
@@ -226,26 +227,28 @@ public final class DiveCourse {
             right[i] = (float) Math.floor(right[i] / STEP) * STEP;
         }
         rock = new boolean[DEPTH / BLOCK + 1][WIDTH / BLOCK];
-        int y = 144 + r.nextInt(6) * BLOCK;
-        while (y < DEPTH - 110) {
-            int w = 2 + r.nextInt(3), h = 2 + r.nextInt(2);
-            if (w == 4 && r.nextBoolean()) w = 3;
+        int y = 136 + r.nextInt(6) * BLOCK;
+        while (y < DEPTH - 120) {
+            int w = 5 + r.nextInt(4), h = 3 + r.nextInt(4);
             float l = leftMax(y, y + h * BLOCK - 1), rr = rightMin(y, y + h * BLOCK - 1);
+            // a way past on both sides (24 px at least), and 64 px of open lava in all, so one side is roomy
+            while (w > 3 && rr - l < w * BLOCK + 64) w--;
             int lo = Math.round(l) + 24, hi = Math.round(rr) - 24 - w * BLOCK;
             if (hi >= lo) {
                 int x0 = lo + r.nextInt((hi - lo) / BLOCK + 1) * BLOCK;
                 int cx = (x0 + WIDTH / 2) / BLOCK, cy = y / BLOCK;
-                for (int j = 0; j < h; j++)
-                    for (int i = 0; i < w; i++) {
-                        // big rocks lose a corner block or two, so they are not all boxes
-                        boolean corner = (i == 0 || i == w - 1) && (j == 0 || j == h - 1);
-                        if (corner && w >= 3 && h >= 3 && r.nextInt(3) != 0) continue;
-                        if (corner && w == 4 && j == h - 1 && r.nextBoolean()) continue;
-                        rock[cy + j][cx + i] = true;
-                    }
+                // A lump, not a box: the top and bottom rows are cut in up to two blocks from each end (and on a
+                // tall rock the rows next to them may be cut in one), never so far that the middle goes.
+                int most = (w - 2) / 2;
+                for (int j = 0; j < h; j++) {
+                    int fromEnd = Math.min(j, h - 1 - j);
+                    int cutL = fromEnd == 0 ? r.nextInt(3) : fromEnd == 1 && h >= 5 ? r.nextInt(2) : 0;
+                    int cutR = fromEnd == 0 ? r.nextInt(3) : fromEnd == 1 && h >= 5 ? r.nextInt(2) : 0;
+                    for (int i = Math.min(most, cutL); i < w - Math.min(most, cutR); i++) rock[cy + j][cx + i] = true;
+                }
                 rocks.add(new Rock(x0, y, x0 + w * BLOCK, y + h * BLOCK));
             }
-            y += h * BLOCK + 72 + r.nextInt(8) * BLOCK;
+            y += h * BLOCK + 64 + r.nextInt(7) * BLOCK;
         }
     }
 
