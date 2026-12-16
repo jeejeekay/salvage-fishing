@@ -1,0 +1,84 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.123'
+}
+
+version = mod_version
+group = mod_group_id
+
+// The jar is named salvagefishing-neoforge-mc<Minecraft version>-<mod version>.jar
+base {
+    archivesName = "${mod_id}-neoforge-mc${mc_label}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// src/selftest: checks the build runs on a real server and client (see README-BUILD.md). Never in the released jar.
+sourceSets {
+    selftest
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo sourceSets.selftest   // must come after "version"
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        selftestServer {
+            server()
+            programArgument '--nogui'
+            gameDirectory = project.file('run/selftest')
+            systemProperty 'salvagefishing.selftest', 'true'
+        }
+        demoClient {
+            client()
+            gameDirectory = project.file('run/demo')
+            systemProperty 'salvagefishing.demo', 'true'
+        }
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(sourceSets.selftest)
+        }
+    }
+}
+
+dependencies {
+    selftestImplementation sourceSets.main.output
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/neoforge.mods.toml']) {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

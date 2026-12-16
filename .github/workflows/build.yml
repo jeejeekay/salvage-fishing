@@ -1,0 +1,80 @@
+# Builds this branch's jar on every push and tests it. Results: GitHub repo -> "Actions" tab.
+# This file is generated (see the "source" branch); every Minecraft branch has its own copy.
+#
+#   1. Build        compiles the mod and makes the jar
+#   2. Self-test    starts a real dedicated server with the mod, runs the checks in src/selftest, stops it
+#   3. Screenshots  starts a real client on a virtual screen and plays a scripted dive, taking pictures
+#
+# The logs, the self-test report and the pictures are pushed to the branch "ci-out/<this branch>".
+name: build
+
+on:
+  push:
+    branches: ['mc/**', 'wip/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write   # only to push the results branch
+
+jobs:
+  build:
+    name: neoforge 1.21.10
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: neoforge
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Results folder
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          echo "OUT=$RUNNER_TEMP/out" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4   # caches Minecraft + dependencies between runs
+
+      - name: Build (compile + jar)
+        run: |
+          chmod +x gradlew
+          bash ../.github/scripts/gradle-run.sh build build
+
+      - name: Probe
+        if: always() && hashFiles('.ci/probe.txt') != ''
+        run: bash ../.github/scripts/probe.sh
+
+      - name: Tests are not in the released jar
+        run: |
+          ls -la build/libs
+          for j in build/libs/*.jar; do
+            if unzip -l "$j" | grep -iE 'SelfTest|Demo|NetTest'; then echo "::error::$j contains build-only test classes"; exit 1; fi
+            echo "$j: no test classes"
+          done
+          unzip -l build/libs/*.jar > "$OUT/jar-contents.txt"
+
+      - name: Self-test on a dedicated server
+        run: bash ../.github/scripts/selftest.sh
+
+      - name: Screenshots from a real client
+        if: always()
+        continue-on-error: true
+        run: bash ../.github/scripts/demo.sh
+
+      - name: Push results to ci-out
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ../.github/scripts/push-results.sh
+
+      - name: Upload jar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: salvagefishing-neoforge-mc1.21.10
+          path: neoforge/build/libs/*.jar
+          if-no-files-found: ignore
