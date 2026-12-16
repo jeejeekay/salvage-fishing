@@ -41,7 +41,7 @@ datapacks add to it.
 Salvage Fishing has no lava pool of its own: a mod or pack adds one (below), usually for a mod's lava bobber. When
 one does, the dive plays differently from water:
 
-- **The channel is wide.** The walls stay back, and **rocks stand in the lava** instead, to be steered round.
+- **The channel is wide.** The walls stay back, and **big rocks stand in the lava** instead: each takes up a third to a half of the channel and has to be worked round.
 - **Fish swim round loops** (rounded triangles, zig-zags), and **the lava flows round each loop with its fish**,
   shown as a glowing band with flecks running the way it goes. The band carries the hook along: sideways, down
   faster, or back up. It pushes hardest in the fish's wake, just behind it.
