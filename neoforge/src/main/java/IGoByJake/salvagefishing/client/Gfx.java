@@ -1,9 +1,10 @@
 package IGoByJake.salvagefishing.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import IGoByJake.salvagefishing.Ids;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
  * draws through this class, so it doesn't change when Minecraft's drawing code does. Colours are 0xAARRGGBB.
  */
 public final class Gfx {
-    private static final ResourceLocation HOOK = new ResourceLocation("salvagefishing", "textures/gui/hook.png");
+    private static final ResourceLocation HOOK = Ids.of("salvagefishing:textures/gui/hook.png");
     private final GuiGraphics g;
     private final Font font;
 
@@ -74,15 +75,12 @@ public final class Gfx {
 
     /** Rows v0..v0+h of a painted texture (all of its width), top left at (x, y). */
     public void baked(Baked tex, int x, int y, int v0, int w, int h) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        g.blit(tex.id(), x, y, 0F, (float) v0, w, h, tex.width(), tex.height());
-        RenderSystem.disableBlend();
+        g.blit(RenderType::guiTextured, tex.id(), x, y, 0F, (float) v0, w, h, tex.width(), tex.height());
     }
 
     /** The 16x16 hook sprite at the current position. */
     public void hook() {
-        g.blit(HOOK, 0, 0, 0F, 0F, 16, 16, 16, 16);
+        g.blit(RenderType::guiTextured, HOOK, 0, 0, 0F, 0F, 16, 16, 16, 16);
     }
 
     /** Text centred on x, with the usual shadow. */
