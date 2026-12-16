@@ -63,7 +63,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToClient(Start.TYPE, Start.CODEC);
         registrar.playToClient(End.TYPE, End.CODEC);
         registrar.playToServer(Result.TYPE, Result.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {
