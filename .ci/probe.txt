@@ -1,14 +1,6 @@
-javap net.minecraft.client.renderer.item.ItemModelResolver
-javap net.minecraft.client.renderer.item.ItemStackRenderState
-javap net.minecraft.client.renderer.item.TrackingItemStackRenderState
-javap net.minecraft.client.renderer.texture.TextureAtlasSprite
-javap net.minecraft.client.Minecraft getItemModelResolver|getAtlasManager|getTextureAtlas|getModelManager
-javap net.minecraft.client.gui.GuiGraphics blit|renderItem|pose
-javap net.minecraft.client.gui.GuiGraphicsExtractor blit|item|pose
-javap net.minecraft.util.RandomSource static
-javap net.minecraft.world.item.ItemDisplayContext GUI
-javapc net.minecraft.client.gui.GuiGraphics blit\(net.minecraft.resources
-javapc net.minecraft.client.gui.GuiGraphicsExtractor blit\(net.minecraft.resources
-javap net.minecraft.client.renderer.RenderPipelines GUI
-javap net.minecraft.client.renderer.pipeline.RenderPipelines GUI
-javapc net.minecraft.client.renderer.RenderPipelines <clinit>
+javap net.minecraft.client.resources.model.sprite.Material$Baked
+javap net.minecraft.client.resources.model.sprite.Material
+javap net.minecraft.world.entity.Entity ItemOwner|class
+javap net.minecraft.client.player.LocalPlayer class
+javapc net.minecraft.client.gui.GuiGraphicsExtractor blit.net.minecraft.resources.Identifier..int..int..int..int..float..float..float..float
+javapc net.minecraft.client.gui.GuiGraphicsExtractor innerBlit
