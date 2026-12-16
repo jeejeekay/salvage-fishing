@@ -79,6 +79,11 @@ public class DiveScreen extends Screen {
     }
 
     @Override
+    public void tick() {
+        if (dive.done()) Minecraft.getInstance().setScreen(null);
+    }
+
+    @Override
     public void onClose() {
         dive.close();
         super.onClose();
