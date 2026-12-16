@@ -2,6 +2,7 @@ package IGoByJake.salvagefishing.net;
 
 import IGoByJake.salvagefishing.DiveServer;
 import IGoByJake.salvagefishing.DiveStart;
+import IGoByJake.salvagefishing.Ids;
 import IGoByJake.salvagefishing.Platform;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -26,7 +27,7 @@ public final class Net {
 
     /** Server to client: a dive starts. */
     record Start(DiveStart dive) implements CustomPacketPayload {
-        static final ResourceLocation ID = new ResourceLocation(Platform.MODID, "start");
+        static final ResourceLocation ID = Ids.of(Platform.MODID + ":start");
 
         @Override
         public void write(FriendlyByteBuf buf) {
@@ -41,7 +42,7 @@ public final class Net {
 
     /** Server to client: the dive was cut short (bobber gone, rod put away, too far away). */
     record End(int diveId) implements CustomPacketPayload {
-        static final ResourceLocation ID = new ResourceLocation(Platform.MODID, "end");
+        static final ResourceLocation ID = Ids.of(Platform.MODID + ":end");
 
         @Override
         public void write(FriendlyByteBuf buf) {
@@ -56,7 +57,7 @@ public final class Net {
 
     /** Client to server: how the dive ended (see the kinds in {@code Dive}). */
     record Result(int diveId, int kind, int index) implements CustomPacketPayload {
-        static final ResourceLocation ID = new ResourceLocation(Platform.MODID, "result");
+        static final ResourceLocation ID = Ids.of(Platform.MODID + ":result");
 
         @Override
         public void write(FriendlyByteBuf buf) {
