@@ -7,8 +7,7 @@ version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://github.com/jeejeekay/salvage-fishing"
 authors="${mod_authors}"
-logoFile="salvagefishing_logo.png"
-logoBlur=false
+iconFile="salvagefishing_logo.png"
 description='''${mod_description}'''
 
 [[dependencies.${mod_id}]]
