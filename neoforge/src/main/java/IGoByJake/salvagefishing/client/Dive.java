@@ -1,6 +1,7 @@
 package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.DiveCourse;
+import IGoByJake.salvagefishing.DivePath;
 import IGoByJake.salvagefishing.DiveStart;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -29,6 +30,13 @@ import java.util.Random;
  * It gets darker the deeper you go, with a little light round the hook. When the floor comes into view the view
  * stops and the hook sinks on to it. Rock is drawn as dark silhouettes over the pool's colours, so any liquid can
  * have its own look with no textures.
+ *
+ * <h2>Lava</h2>
+ * A pool with the lava theme plays differently. The walls stay back and rocks stand in the channel instead. Fish
+ * swim round loops (rounded triangles, zig-zags: {@link DivePath}), and the lava flows round each loop with its fish,
+ * hardest in the fish's wake, carrying the hook along with it. The hook still sinks by itself; the currents are
+ * extra: one going up holds the hook back or lifts it, one going down hurries it, one going sideways shoves it
+ * across, into the fish if it is ridden well, or into a rock. A jig is stronger than a current; drifting is not.
  *
  * <p>This class is the same on every Minecraft version. It never touches the game's screen or drawing classes
  * directly: the version's {@code DiveScreen} passes input in and hands it a {@link Gfx} to draw with, and
@@ -61,6 +69,8 @@ public final class Dive {
      *  plus 40% (a buffer of full drift). */
     private static final float DRAG_RANGE = 25F, JIG_RANGE = DRAG_RANGE * 1.4F;
     private static final float HOOK_R = 2.5F, ITEM_R = 11F;
+    /** Lava: the most all the currents at one spot push together, px per second. */
+    private static final float FLOW_MAX = 130F;
     private static final float START_DEPTH = -40F;
 
     private enum State { PLAY, CATCH, FAIL, DONE }
@@ -71,6 +81,11 @@ public final class Dive {
     private final List<ItemStack> stacks;
     private final List<float[]> pos;
     private final long seed;
+    /** Lava: the loop each entry swims round (null for one that doesn't), and the box each loop's current fits in. */
+    private final DivePath[] paths;
+    private final float[][] pathBox;
+    /** Lava: the current at the hook, px per second (eased, so the hook isn't jerked at a current's edge). */
+    private float flowX, flowY;
 
     private State state = State.PLAY;
     private float hookX, vx, depth = START_DEPTH, time;
@@ -95,10 +110,17 @@ public final class Dive {
         this.sender = sender;
         this.id = p.id();
         this.seed = p.seed();
-        this.course = new DiveCourse(p.seed());
+        this.course = new DiveCourse(p.seed(), DiveCourse.isLava(p.theme()));
         this.theme = Theme.of(p.theme(), p.colors());
         this.stacks = p.stacks();
         this.pos = p.pos();
+        this.paths = new DivePath[pos.size()];
+        this.pathBox = new float[pos.size()][];
+        for (int i = 0; i < paths.length; i++) {
+            if (!course.lava() || !DivePath.loops(pos.get(i))) continue;
+            paths[i] = DivePath.of(pos.get(i));
+            pathBox[i] = paths[i].bounds();
+        }
     }
 
     public int id() {
@@ -183,9 +205,16 @@ public final class Dive {
      * Where entry i is at time t, and which way it faces: [x, y, heading]. Heading 0 = left (how item sprites are
      * drawn), 1 = right, 2 = down, 3 = up. Back-and-forth swimmers cross their stretch at a steady speed; fast
      * swimmers lap a square (right along the top, down, left along the bottom, up), turning 90 degrees at each corner.
+     * A lava fish on its loop: heading 4, and a fourth number, the angle it is swimming at (0 = right, clockwise).
      */
     private float[] motion(int i, float t) {
         float[] p = pos.get(i);
+        if (paths[i] != null) {
+            float[] at = new float[4];
+            paths[i].at(DivePath.where(p, paths[i], t), at);
+            float dir = p[3] < 0 ? -1 : 1;
+            return new float[]{at[0], at[1], 4, (float) Math.atan2(at[3] * dir, at[2] * dir)};
+        }
         float rx = p[2], speed = p[3], ry = p.length > 6 ? p[6] : 0;
         if (p[5] == 0 || rx <= 0 || speed <= 0) return new float[]{p[0], p[1], p[5] == 0 && ry == 1 ? 1 : 0}; // still: a 1 here means it faces right
         if (p[5] == 2 && ry > 0) {
@@ -255,24 +284,38 @@ public final class Dive {
                 if (canJig()) jig((int) Math.signum(dx));
                 target = Math.signum(dx) * DRIFT_V; // keep drifting toward it between jigs
             } else {
-                target = Mth.clamp(dx / DRAG_RANGE, -1F, 1F) * DRIFT_V;
+                target = clamp(dx / DRAG_RANGE, -1F, 1F) * DRIFT_V;
             }
         }
         boolean fast = Math.abs(vx) > DRIFT_V;
         if (!Float.isNaN(target) && !(fast && Math.signum(vx) == Math.signum(target))) {
             float d = target - vx, max = DRIFT_ACCEL * dt;
-            vx += Mth.clamp(d, -max, max);
+            vx += clamp(d, -max, max);
         }
         if (fast) {
             // Water drag after a jig, but only down to drift speed: the hook carries on rather than stopping dead.
             float slowed = vx * (float) Math.exp(-DRAG * dt);
             vx = Math.abs(slowed) < DRIFT_V ? Math.signum(vx) * DRIFT_V : slowed;
         } else if (Float.isNaN(target)) {
-            vx -= Mth.clamp(vx, -GLIDE * dt, GLIDE * dt);             // no input: a slow glide to a stop
+            vx -= clamp(vx, -GLIDE * dt, GLIDE * dt);             // no input: a slow glide to a stop
         }
-        float nx = hookX + vx * dt, edge = DiveCourse.WIDTH / 2F - HOOK_R;
+        // Lava: the currents the fish drag behind them carry the hook along (on top of its own steering and sinking).
+        float fx = 0, fy = 0;
+        if (course.lava() && depth > 0) {
+            float[] f = new float[2];
+            for (int i = 0; i < paths.length; i++) if (paths[i] != null && i != caught) paths[i].flow(pos.get(i), time, hookX, depth, f);
+            float m = (float) Math.sqrt(f[0] * f[0] + f[1] * f[1]);
+            if (m > FLOW_MAX) { f[0] *= FLOW_MAX / m; f[1] *= FLOW_MAX / m; }
+            fx = f[0];
+            fy = f[1];
+        }
+        float ease = Math.min(1F, dt * 14F);
+        flowX += (fx - flowX) * ease;
+        flowY += (fy - flowY) * ease;
+        bendV += flowX * 1.5F * dt; // the line bows with the current
+        float nx = hookX + (vx + flowX) * dt, edge = DiveCourse.WIDTH / 2F - HOOK_R;
         if (Math.abs(nx) > edge) vx = 0;
-        hookX = Mth.clamp(nx, -edge, edge);
+        hookX = clamp(nx, -edge, edge);
 
         // The line's top end trails the hook on a spring; the bow swings and settles.
         lineTopV += (8F * (hookX - lineTop) - 4F * lineTopV) * dt;
@@ -282,12 +325,13 @@ public final class Dive {
         // Slow: W, or the mouse dragged more than SLOW_REACH above the hook. (No fast mode.)
         boolean slow = up || dragging && mouseYNow - hookScreenY < -SLOW_REACH;
         sink = slow ? SLOW : 1F;
-        depth += DiveCourse.SPEED * sink * dt;
+        depth += (DiveCourse.SPEED * sink + flowY) * dt;
 
         if (depth + HOOK_R >= DiveCourse.DEPTH) { fail(); return; }
         if (depth > 0) {
             float l = course.leftMax(depth - HOOK_R, depth + HOOK_R), r = course.rightMin(depth - HOOK_R, depth + HOOK_R);
             if (hookX - HOOK_R < l || hookX + HOOK_R > r) { fail(); return; }
+            if (course.rockIn(hookX - HOOK_R, depth - HOOK_R, hookX + HOOK_R, depth + HOOK_R)) { fail(); return; }
         }
         for (int i = 0; i < stacks.size(); i++) {
             float[] m = motion(i, time);
@@ -349,6 +393,7 @@ public final class Dive {
         drawBackdrop(g);
         drawWalls(g);
         drawWeeds(g);
+        drawFlows(g);
         drawItems(g);
         drawDark(g);
         drawHook(g);
@@ -371,7 +416,7 @@ public final class Dive {
         for (int b = firstBand; ; b++) {
             int y0 = sy(b * 4F), y1 = sy(b * 4F + 4F);
             if (y0 >= bottom) break;
-            float f = (float) Math.pow(Mth.clamp(b * 4F / DiveCourse.DEPTH, 0, 1), 0.8);
+            float f = (float) Math.pow(clamp(b * 4F / DiveCourse.DEPTH, 0, 1), 0.8);
             int c = f < 0.5F ? lerp(theme.top, theme.mid, f * 2) : lerp(theme.mid, theme.bottom, (f - 0.5F) * 2);
             g.fill(px0, Math.max(top, y0), px0 + pw, Math.min(bottom, y1), c);
         }
@@ -469,7 +514,7 @@ public final class Dive {
         if (y < 0) return false;
         if (x < -DiveCourse.WIDTH / 2F || x >= DiveCourse.WIDTH / 2F) return true;
         if (y >= DiveCourse.DEPTH) return true;
-        return x < course.left(y) || x >= course.right(y);
+        return x < course.left(y) || x >= course.right(y) || course.rockAt(x, y);
     }
 
     /** How deep into the rock the block at (x, y) is: 1 next to water, 2 a block in, 3 deeper. */
@@ -556,7 +601,7 @@ public final class Dive {
         for (int by = 0; by < farH; by += TILE) {
             float worldY = by / PARALLAX;
             if (worldY < 40) continue; // open water just under the surface
-            float depthFrac = Mth.clamp(worldY / DiveCourse.DEPTH, 0, 1);
+            float depthFrac = clamp(worldY / DiveCourse.DEPTH, 0, 1);
             for (int side = -1; side <= 1; side += 2) {
                 float n = smooth(by / 64F, seed * 3 + side) * 0.6F + smooth(by / 23F, seed * 5 + side) * 0.4F;
                 int reach = Math.round((24 + n * 26 + depthFrac * 10) / TILE) * TILE;
@@ -659,6 +704,48 @@ public final class Dive {
         }
     }
 
+    /**
+     * Lava: the current round each fish's loop, as a glowing band (wider and brighter in the wake behind the fish)
+     * with bright flecks running along it the way it pushes.
+     */
+    private void drawFlows(Gfx g) {
+        if (!course.lava()) return;
+        float[] at = new float[4];
+        int glow = theme.light & 0x00FFFFFF | 0x26000000;
+        for (int i = 0; i < paths.length; i++) {
+            DivePath path = paths[i];
+            if (path == null || i == caught) continue;
+            if (pathBox[i][3] < camTop - 24 || pathBox[i][1] > camTop + ph + 24) continue;
+            float[] p = pos.get(i);
+            float dir = p[3] < 0 ? -1 : 1, head = DivePath.where(p, path, time), len = path.length(), push = DivePath.push(p);
+            // from the far end of the loop up to the fish, so the wake is drawn over the rest
+            for (float b = len - 3F; b >= 0; b -= 3F) {
+                if (!path.latest(path.mirror(head, dir, b), b)) continue;
+                float wake = (path.strength(b) - DivePath.BASE) / (1F - DivePath.BASE);
+                path.at(head - dir * b, at);
+                int half = Math.round(3F + wake * 6F);
+                int x = sx(at[0]), y = sy(at[1]);
+                g.fill(x - half, y - half, x + half, y + half, glow);
+            }
+            for (float b = len - 2F; b >= 0; b -= 2F) {
+                if (!path.latest(path.mirror(head, dir, b), b)) continue;
+                float s = head - dir * b;
+                // flecks are carried by the lava: they run round the loop the way it pushes
+                float u = ((dir * s - time * push * 0.6F) % 16F + 16F) % 16F;
+                if (u >= 5F) continue;
+                float wake = (path.strength(b) - DivePath.BASE) / (1F - DivePath.BASE);
+                path.at(s, at);
+                int c = lerp(theme.light, theme.foam, wake) & 0x00FFFFFF | Math.round(70 + wake * 150) << 24;
+                for (int lane = -1; lane <= 1; lane++) {
+                    if (lane != 0 && wake < 0.25F) continue;
+                    float off = lane * (2F + wake * 4F);
+                    int x = sx(at[0] - at[3] * off), y = sy(at[1] + at[2] * off);
+                    g.fill(x, y, x + 2, y + 2, c);
+                }
+            }
+        }
+    }
+
     private void drawItems(Gfx g) {
         for (int i = 0; i < stacks.size(); i++) {
             if (i == caught) continue;
@@ -668,7 +755,13 @@ public final class Dive {
             int x = sx(m[0]);
             g.push();
             g.move(x, y);
-            if (m[2] >= 2) {
+            if (m[2] == 4) {
+                // Round a loop: turned to the way it is going. Going right, the sprite is mirrored first, so the
+                // fish is never on its back.
+                boolean rightward = Math.cos(m[3]) >= 0;
+                g.turn(rightward ? m[3] : m[3] + (float) Math.PI);
+                if (rightward) g.flip();
+            } else if (m[2] >= 2) {
                 // Swimming down or up: the left-facing sprite turned a quarter so its head leads.
                 g.turn((float) Math.toRadians(m[2] == 2 ? -90 : 90));
             } else if (m[2] == 1) {
@@ -683,7 +776,7 @@ public final class Dive {
 
     /** Darkness by depth, lighter in two steps round the hook. */
     private void drawDark(Gfx g) {
-        float f = Mth.clamp(depth / DiveCourse.DEPTH, 0, 1);
+        float f = clamp(depth / DiveCourse.DEPTH, 0, 1);
         int a = (int) (Math.pow(f, 1.1) * 190);
         if (a <= 2) return;
         g.push();
@@ -708,18 +801,23 @@ public final class Dive {
         g.push();
         g.above(250);
         int hx = sx(hookX), hy = hookScreenY;
-        // The line: a loose curve from the top of the view to the hook's eye, drawn in single pixels.
+        // The line: a loose curve from the top of the view to the hook's eye, one unbroken run of pixels. It is
+        // sampled more finely than a pixel, so every pixel it passes through is drawn and none are skipped.
         float x0 = sx(lineTop), y0 = py0, x2 = hx, y2 = hy - 7;
         float midX = (x0 + x2) / 2F + bend - vx * 0.25F, midY = (y0 + y2) / 2F;
-        int steps = Math.max(24, (int) ((y2 - y0) / 2));
+        int steps = Math.max(24, (int) ((Math.abs(y2 - y0) + Math.abs(midX - x0) + Math.abs(x2 - midX)) * 1.5F));
+        int lastX = Integer.MIN_VALUE, lastY = Integer.MIN_VALUE;
         for (int i = 0; i <= steps; i++) {
             float t = i / (float) steps, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
             int lx = Math.round(a * x0 + b * midX + c * x2), ly = Math.round(a * y0 + b * midY + c * y2);
+            if (lx == lastX && ly == lastY) continue;
             g.fill(lx, ly, lx + 1, ly + 1, 0xCCDDDDDD);
+            lastX = lx;
+            lastY = ly;
         }
         // The hook hangs along the line's last stretch, swinging smoothly.
         float tx = x2 - midX, ty = y2 - midY;
-        float want = Mth.clamp((float) -Math.atan2(tx, Math.max(4F, ty)), -1.0F, 1.0F);
+        float want = clamp((float) -Math.atan2(tx, Math.max(4F, ty)), -1.0F, 1.0F);
         hookAngle += (want - hookAngle) * 0.25F;
         g.push();
         g.move(x2, y2);
@@ -759,7 +857,7 @@ public final class Dive {
             if (dirX != 0) {
                 int c = far ? 0xFFFF5A4A : k < 0.5F ? lerp(0xFF7CFC6A, 0xFFFFE25A, k * 2) : lerp(0xFFFFE25A, 0xFFFF8A4A, (k - 0.5F) * 2);
                 if (fast) {
-                    float dark = Mth.clamp((Math.abs(vx) - DRIFT_V) / (JIG - DRIFT_V), 0F, 1F) * 0.65F;
+                    float dark = clamp((Math.abs(vx) - DRIFT_V) / (JIG - DRIFT_V), 0F, 1F) * 0.65F;
                     c = lerp(c, 0xFF1A1A1E, dark);
                 }
                 float gap = 5F + k * 7F + (far ? 3F : 0F);
@@ -789,14 +887,14 @@ public final class Dive {
         boolean caughtSomething = state == State.CATCH;
         float t = animTime;
         float rise = caughtSomething ? 0.35F : 0.3F, hold = caughtSomething ? 0.85F : 0.5F, out = caughtSomething ? 0.55F : 0.45F;
-        float p = easeOut(Mth.clamp(t / rise, 0, 1));
-        float drop = t > hold ? easeIn(Mth.clamp((t - hold) / out, 0, 1)) * (ph + 90) : 0;
+        float p = easeOut(clamp(t / rise, 0, 1));
+        float drop = t > hold ? easeIn(clamp((t - hold) / out, 0, 1)) * (ph + 90) : 0;
         int waveTop = Math.round(py0 + ph - p * ph * 0.62F + drop);
         g.push();
         g.above(300);
         drawWave(g, waveTop, t);
         if (caughtSomething && caught >= 0) {
-            float ip = easeOutBack(Mth.clamp((t - 0.1F) / 0.45F, 0, 1));
+            float ip = easeOutBack(clamp((t - 0.1F) / 0.45F, 0, 1));
             int targetY = py0 + Math.round(ph * 0.4F);
             int startY = py0 + ph + 40;
             int iy = Math.round(startY + (targetY - startY) * ip + drop + Mth.sin(t * 6) * 2);
@@ -849,7 +947,7 @@ public final class Dive {
         // Depth gauge on the right.
         int gx = x1 + 8;
         g.fill(gx, y0, gx + 4, y1, 0xFF1E1E24);
-        float f = Mth.clamp(depth / DiveCourse.DEPTH, 0, 1);
+        float f = clamp(depth / DiveCourse.DEPTH, 0, 1);
         g.fill(gx, y0, gx + 4, y0 + Math.round(f * ph), theme.light);
         int my = y0 + Math.round(f * ph);
         g.fill(gx - 2, my - 1, gx + 6, my + 1, 0xFFFFFFFF);
@@ -858,6 +956,10 @@ public final class Dive {
     }
 
     // ---- helpers -------------------------------------------------------------------------------------------
+
+    private static float clamp(float v, float lo, float hi) {
+        return v < lo ? lo : Math.min(v, hi);
+    }
 
     private static float easeOut(float t) {
         return 1 - (1 - t) * (1 - t) * (1 - t);
@@ -873,7 +975,7 @@ public final class Dive {
     }
 
     static int lerp(int a, int b, float t) {
-        t = Mth.clamp(t, 0, 1);
+        t = clamp(t, 0, 1);
         int aa = a >>> 24, ar = a >> 16 & 255, ag = a >> 8 & 255, ab = a & 255;
         int ba = b >>> 24, br = b >> 16 & 255, bg = b >> 8 & 255, bb = b & 255;
         return Math.round(aa + (ba - aa) * t) << 24 | Math.round(ar + (br - ar) * t) << 16 | Math.round(ag + (bg - ag) * t) << 8 | Math.round(ab + (bb - ab) * t);

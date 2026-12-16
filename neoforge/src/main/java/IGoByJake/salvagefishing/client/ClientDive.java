@@ -9,9 +9,11 @@ public final class ClientDive {
     }
 
     public static void start(DiveStart start) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
-        mc.setScreen(new DiveScreen(start));
+        if (Minecraft.getInstance().player != null) open(new DiveScreen(start));
+    }
+
+    static void open(DiveScreen screen) {
+        Minecraft.getInstance().setScreen(screen);
     }
 
     public static void end(int id) {
