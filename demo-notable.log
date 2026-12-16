@@ -1,0 +1,78 @@
+13:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Baked.java:6: error: cannot find symbol
+18:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Baked.java:15: error: cannot find symbol
+23:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:11: error: package org.lwjgl.glfw does not exist
+26:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Gfx.java:6: error: cannot find symbol
+31:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/DiveServer.java:5: error: cannot find symbol
+36:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/SampleHook.java:21: error: cannot find symbol
+41:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/DivePools.java:50: error: cannot find symbol
+46:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Baked.java:24: error: cannot find symbol
+47:        this.texture = new DynamicTexture("salvagefishing " + name, width, height, true);
+51:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/ClientDive.java:14: error: cannot find symbol
+56:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/ClientDive.java:18: error: cannot find symbol
+61:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:36: error: cannot find symbol
+66:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:37: error: cannot find symbol
+71:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:38: error: cannot find symbol
+76:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:39: error: cannot find symbol
+81:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:60: error: cannot find symbol
+86:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:60: error: cannot find symbol
+91:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:85: error: cannot find symbol
+96:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:100: error: method does not override or implement a method from a supertype
+99:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:105: error: method does not override or implement a method from a supertype
+102:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:177: error: no suitable method found for forUI(SoundEvent,float)
+109:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:258: error: cannot find symbol
+114:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:264: error: cannot find symbol
+119:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:271: error: cannot find symbol
+124:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:275: error: cannot find symbol
+129:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:310: error: cannot find symbol
+134:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:374: error: cannot find symbol
+139:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:559: error: cannot find symbol
+144:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:686: error: cannot find symbol
+149:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:722: error: cannot find symbol
+154:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:762: error: cannot find symbol
+159:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:792: error: cannot find symbol
+164:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:793: error: cannot find symbol
+169:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:799: error: cannot find symbol
+174:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:852: error: cannot find symbol
+179:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:876: error: cannot find symbol
+184:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Gfx.java:75: error: cannot find symbol
+189:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Gfx.java:80: error: cannot find symbol
+194:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/DiveServer.java:380: error: package CriteriaTriggers does not exist
+207:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:177: error: no suitable method found for forUI(SoundEvent,float)
+214:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Baked.java:6: error: cannot find symbol
+219:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Baked.java:15: error: cannot find symbol
+224:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Gfx.java:6: error: cannot find symbol
+229:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/DiveServer.java:5: error: cannot find symbol
+234:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/SampleHook.java:21: error: cannot find symbol
+239:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Baked.java:24: error: cannot find symbol
+240:          this.texture = new DynamicTexture("salvagefishing " + name, width, height, true);
+244:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/ClientDive.java:18: error: cannot find symbol
+249:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:36: error: cannot find symbol
+254:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:37: error: cannot find symbol
+259:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:38: error: cannot find symbol
+264:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:39: error: cannot find symbol
+269:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:60: error: cannot find symbol
+274:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:60: error: cannot find symbol
+279:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:310: error: cannot find symbol
+284:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Gfx.java:75: error: cannot find symbol
+289:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Gfx.java:80: error: cannot find symbol
+294:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:100: error: method does not override or implement a method from a supertype
+297:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:105: error: method does not override or implement a method from a supertype
+300:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/DivePools.java:50: error: cannot find symbol
+305:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/ClientDive.java:14: error: cannot find symbol
+310:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:85: error: cannot find symbol
+315:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:258: error: cannot find symbol
+320:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:264: error: cannot find symbol
+325:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:271: error: cannot find symbol
+330:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:275: error: cannot find symbol
+335:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:374: error: cannot find symbol
+340:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:559: error: cannot find symbol
+345:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:686: error: cannot find symbol
+350:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:722: error: cannot find symbol
+355:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:762: error: cannot find symbol
+360:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:792: error: cannot find symbol
+365:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:793: error: cannot find symbol
+370:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:799: error: cannot find symbol
+375:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:852: error: cannot find symbol
+380:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/Dive.java:876: error: cannot find symbol
+385:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/client/DiveScreen.java:11: error: package org.lwjgl.glfw does not exist
+388:  /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/main/java/IGoByJake/salvagefishing/DiveServer.java:380: error: package CriteriaTriggers does not exist
