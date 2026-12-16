@@ -160,7 +160,7 @@ public final class DiveServer {
         ItemStack rod = rodOf(player);
         if (rod.isEmpty()) return;
         List<Entry> entries = new ArrayList<>();
-        DiveStart start = fill(level, level.random.nextLong(), rod, new SampleHook(hook), pool,
+        DiveStart start = fill(level, level.getRandom().nextLong(), rod, new SampleHook(hook), pool,
                 luck(player, rod), Math.max(0, Platform.lure(player, rod)), nextId, entries);
         if (start == null) return; // nothing down there: leave it as normal fishing
         nextId++;
@@ -183,7 +183,7 @@ public final class DiveServer {
 
         // What's in this water: roll the table many times with a stand-in bobber.
         LootTable table = tableFor(level, pool.table());
-        LootParams params = Platform.fishingParams(level, sample.position(), rod, sample, luck);
+        LootParams params = Platform.fishingParams(level, sample.position(), rod, sample, null, luck);
         Map<Item, Group> groups = new LinkedHashMap<>();
         int total = 0;
         for (int i = 0; i < SAMPLES; i++) {
@@ -360,7 +360,7 @@ public final class DiveServer {
             return;
         }
         if (hook.isRemoved()) note(player, "the bobber was already gone (giving the catch anyway)");
-        LootParams params = Platform.fishingParams(level, hook.position(), rod, hook, luck(player, rod));
+        LootParams params = Platform.fishingParams(level, hook.position(), rod, hook, player, luck(player, rod));
         ObjectArrayList<ItemStack> loot = new ObjectArrayList<>();
         loot.add(stack);
         ItemStack original = stack.copy();
@@ -392,7 +392,7 @@ public final class DiveServer {
                 item.setDeltaMovement(dx * 0.1D, dy * 0.1D + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08D, dz * 0.1D);
                 level.addFreshEntity(item);
             }
-            level.addFreshEntity(new ExperienceOrb(level, player.getX(), player.getY() + 0.5D, player.getZ() + 0.5D, level.random.nextInt(6) + 1));
+            level.addFreshEntity(new ExperienceOrb(level, player.getX(), player.getY() + 0.5D, player.getZ() + 0.5D, level.getRandom().nextInt(6) + 1));
             if (st.is(ItemTags.FISHES)) player.awardStat(Stats.FISH_CAUGHT, 1);
         }
         InteractionHand hand = handOf(player);
