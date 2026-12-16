@@ -105,7 +105,11 @@ public final class Dive {
         return this.id;
     }
 
-    /** True once the dive is over and the screen should be gone. */
+    /**
+     * True once the dive is over. The version's screen checks this every tick and closes itself; the dive never
+     * closes the screen in the middle of drawing a frame, because newer Minecraft versions only really draw the
+     * frame afterwards, and by then the painted textures would be gone.
+     */
     public boolean done() {
         return state == State.DONE;
     }
@@ -133,7 +137,6 @@ public final class Dive {
     public void mouseDown(double x, double y, int button) {
         if (button == MOUSE_RIGHT) {
             close();
-            Minecraft.getInstance().setScreen(null);
         } else if (button == MOUSE_LEFT) {
             dragging = true;
             mouseXNow = x;
@@ -326,6 +329,7 @@ public final class Dive {
     public void frame(Gfx g, int screenWidth, int screenHeight) {
         this.width = screenWidth;
         this.height = screenHeight;
+        if (state == State.DONE) return; // over: nothing more to show while the screen closes
         if (bakedFor != viewHeight()) bake(viewHeight());
         long now = System.nanoTime();
         float dt = lastNanos < 0 ? 0 : Math.min(0.05F, (now - lastNanos) / 1.0E9F);
@@ -353,8 +357,7 @@ public final class Dive {
         drawFrame(g);
 
         if (state == State.CATCH && animTime > 1.45F || state == State.FAIL && animTime > 1.0F) {
-            state = State.DONE;
-            Minecraft.getInstance().setScreen(null);
+            state = State.DONE; // the screen closes itself on its next tick (see done())
         }
     }
 
