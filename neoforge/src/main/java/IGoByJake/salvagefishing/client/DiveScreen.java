@@ -2,7 +2,6 @@ package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.DiveStart;
 import IGoByJake.salvagefishing.net.Net;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -56,7 +55,7 @@ public class DiveScreen extends Screen {
     }
 
     private static int button(int button) {
-        return button == InputConstants.MOUSE_BUTTON_LEFT ? Dive.MOUSE_LEFT : button == InputConstants.MOUSE_BUTTON_RIGHT ? Dive.MOUSE_RIGHT : -1;
+        return button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? Dive.MOUSE_LEFT : button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? Dive.MOUSE_RIGHT : -1;
     }
 
     @Override
