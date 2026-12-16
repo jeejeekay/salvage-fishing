@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Development aid for porting: prints the signatures of the Minecraft / loader classes listed in .ci/probe.txt
 # (as this version names them) into $OUT/probe.txt. Lines:  javap <class> [grep-pattern]   |   ls <pattern>
-jars=$(find build/moddev/artifacts ~/.gradle/caches -name '*.jar' 2>/dev/null | grep -E 'moddev/artifacts|neoforge-[0-9][^/]*-(universal|merged)|minecraft-patched' | grep -v sources | head -20)
 merged=$(find build/moddev/artifacts -name '*.jar' 2>/dev/null | grep -v sources | tr '\n' ':')
+# the loader's own jars (NeoForge / FML / event bus) from Gradle's cache
+merged="$merged$(find ~/.gradle/caches/modules-2/files-2.1 -path '*net.neoforged*' -name '*.jar' 2>/dev/null | grep -vE 'sources|javadoc|installer|userdev' | tr '\n' ':')"
 {
   echo "jars:"; find build/moddev/artifacts -type f 2>/dev/null
   while read -r cmd a b; do

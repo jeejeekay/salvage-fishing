@@ -1,5 +1,6 @@
 package IGoByJake.salvagefishing.client;
 
+import IGoByJake.salvagefishing.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.Font;
@@ -13,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
  * draws through this class, so it doesn't change when Minecraft's drawing code does. Colours are 0xAARRGGBB.
  */
 public final class Gfx {
-    private static final ResourceLocation HOOK = new ResourceLocation("salvagefishing", "textures/gui/hook.png");
+    private static final ResourceLocation HOOK = Ids.of("salvagefishing:textures/gui/hook.png");
     private final GuiGraphics g;
     private final Font font;
 

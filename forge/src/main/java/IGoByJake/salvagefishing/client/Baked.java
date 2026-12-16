@@ -1,5 +1,6 @@
 package IGoByJake.salvagefishing.client;
 
+import IGoByJake.salvagefishing.Ids;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
@@ -17,7 +18,7 @@ public final class Baked {
 
     /** A fully transparent picture. {@code name} only has to be unique among live pictures. */
     Baked(String name, int width, int height) {
-        this.id = new ResourceLocation("salvagefishing", name);
+        this.id = Ids.of("salvagefishing:" + name);
         this.width = width;
         this.height = height;
         this.texture = new DynamicTexture(width, height, true);
