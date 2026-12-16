@@ -102,6 +102,41 @@ public final class SelfTest {
         }
         check("start message round trip", same, start.stacks().size() + " catches");
 
+        // Lava: no pool of our own, but a base table, and a pool that names no table (as another mod or a pack adds
+        // one) uses it. A lava dive is laid out differently: loops for the fish, rocks standing in the channel.
+        String lavaTable = DivePools.baseTable("lava");
+        check("lava base table exists", DiveServer.tableFor(level, lavaTable) != LootTable.EMPTY, lavaTable);
+        DivePools.Pool lava = DivePools.parse("selftest", "lava", com.google.gson.JsonParser.parseString("{\"fluid\": \"minecraft:lava\", \"theme\": \"lava\"}"));
+        check("a lava pool with no table uses the base table", lava != null && lavaTable.equals(lava.table()), lava == null ? "no pool" : lava.table());
+        if (lava != null) {
+            int fewest = 99, loops = 0, wrong = 0, blocked = 0;
+            DiveStart lavaStart = null;
+            for (int seed = 1; seed <= 20; seed++) {
+                List<DiveServer.Entry> entries = new ArrayList<>();
+                DiveStart s = DiveServer.fill(level, seed, rod, hook, lava, 0, 0, seed, entries);
+                if (s == null) continue;
+                if (lavaStart == null) lavaStart = s;
+                fewest = Math.min(fewest, entries.size());
+                DiveCourse course = new DiveCourse(seed, true);
+                for (int i = 0; i < s.pos().size(); i++) {
+                    net.minecraft.world.item.Item item = s.stacks().get(i).getItem();
+                    if (item != Items.COOKED_COD && item != Items.COOKED_SALMON) wrong++;
+                    if (!DivePath.loops(s.pos().get(i))) continue;
+                    loops++;
+                    float[] box = DivePath.of(s.pos().get(i)).bounds();
+                    if (!course.clear(box[0] - 11, box[1] - 11, box[2] + 11, box[3] + 11)) blocked++;
+                }
+            }
+            check("lava shafts fill from the base table", lavaStart != null && fewest >= 2 && wrong == 0, "fewest catches in a dive: " + fewest + ", not cooked cod or salmon: " + wrong);
+            check("lava fish swim loops clear of rock", loops > 0 && blocked == 0, loops + " loops, " + blocked + " through rock");
+            if (lavaStart != null) {
+                DiveStart lavaBack = NetTest.roundTrip(lavaStart, server);
+                boolean lavaSame = lavaBack.theme().equals("lava") && lavaBack.stacks().size() == lavaStart.stacks().size();
+                for (int i = 0; lavaSame && i < lavaStart.stacks().size(); i++) lavaSame = java.util.Arrays.equals(lavaBack.pos().get(i), lavaStart.pos().get(i));
+                check("lava start message round trip", lavaSame, lavaStart.stacks().size() + " catches");
+            }
+        }
+
         // Handing out a catch: loot modifiers, the fished event, rod wear.
         angler.setPos(at.x, at.y, at.z);
         angler.setItemInHand(InteractionHand.MAIN_HAND, rod);
