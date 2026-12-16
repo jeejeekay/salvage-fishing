@@ -39,14 +39,22 @@ public final class DiveLava {
      */
     public static List<float[]> loops(DiveCourse course, Random r, int lure, List<float[]> taken, float bottom) {
         List<float[]> out = new ArrayList<>();
+        // The standing rocks leave some shafts short of room: with fewer than four loops, go down the shaft again
+        // with smaller ones, which fit in the gaps the first pass left.
+        for (float size = 1F; size > 0.6F && (size == 1F || out.size() < 4); size -= 0.2F) pass(course, r, lure, taken, bottom, size, out);
+        out.sort((a, b) -> Float.compare(a[1], b[1]));
+        return out;
+    }
+
+    private static void pass(DiveCourse course, Random r, int lure, List<float[]> taken, float bottom, float size, List<float[]> out) {
         int gapRoll = Math.max(6, 60 - 16 * lure);
-        float tight = 1F - 0.08F * Math.min(lure, 3);
+        float tight = (1F - 0.08F * Math.min(lure, 3)) * size;
         float y = 112 + r.nextInt(40) - 10 * Math.min(lure, 3);
         while (y < bottom) {
             float used = 0;
-            for (int attempt = 0; attempt < 12 && used == 0; attempt++) {
+            for (int attempt = 0; attempt < 14 && used == 0; attempt++) {
                 boolean zig = r.nextFloat() < 0.4F;
-                float shrink = (1F - attempt * 0.03F) * tight;
+                float shrink = (1F - attempt * 0.04F) * tight; // later tries are smaller, to fit beside a rock
                 float rx = (zig ? 28 + r.nextFloat() * 22 : 21 + r.nextFloat() * 14) * shrink;
                 float ry = (zig ? 8 + r.nextFloat() * 6 : 18 + r.nextFloat() * 12) * shrink;
                 float cy = y + ry;
@@ -63,9 +71,8 @@ public final class DiveLava {
                 taken.add(box);
                 used = ry;
             }
-            y += used == 0 ? 8 : 14 + used + r.nextInt(gapRoll);
+            y += used == 0 ? 6 : 12 + used + r.nextInt(gapRoll);
         }
-        return out;
     }
 
     static boolean overlaps(float[] box, List<float[]> taken) {
