@@ -708,14 +708,19 @@ public final class Dive {
         g.push();
         g.above(250);
         int hx = sx(hookX), hy = hookScreenY;
-        // The line: a loose curve from the top of the view to the hook's eye, drawn in single pixels.
+        // The line: a loose curve from the top of the view to the hook's eye, one unbroken run of pixels. It is
+        // sampled more finely than a pixel, so every pixel it passes through is drawn and none are skipped.
         float x0 = sx(lineTop), y0 = py0, x2 = hx, y2 = hy - 7;
         float midX = (x0 + x2) / 2F + bend - vx * 0.25F, midY = (y0 + y2) / 2F;
-        int steps = Math.max(24, (int) ((y2 - y0) / 2));
+        int steps = Math.max(24, (int) ((Math.abs(y2 - y0) + Math.abs(midX - x0) + Math.abs(x2 - midX)) * 1.5F));
+        int lastX = Integer.MIN_VALUE, lastY = Integer.MIN_VALUE;
         for (int i = 0; i <= steps; i++) {
             float t = i / (float) steps, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
             int lx = Math.round(a * x0 + b * midX + c * x2), ly = Math.round(a * y0 + b * midY + c * y2);
+            if (lx == lastX && ly == lastY) continue;
             g.fill(lx, ly, lx + 1, ly + 1, 0xCCDDDDDD);
+            lastX = lx;
+            lastY = ly;
         }
         // The hook hangs along the line's last stretch, swinging smoothly.
         float tx = x2 - midX, ty = y2 - midY;
