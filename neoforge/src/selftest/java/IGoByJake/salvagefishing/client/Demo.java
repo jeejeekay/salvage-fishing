@@ -23,6 +23,8 @@ import java.util.Random;
 public final class Demo {
     private static int ticks;
     private static DiveScreen screen;
+    /** While set, a dive that ended (the hook was put somewhere it touches a fish or the rock) is set going again. */
+    private static boolean hold;
 
     private Demo() {
     }
@@ -34,6 +36,7 @@ public final class Demo {
         if (mc.getOverlay() != null) return; // still loading
         ticks++;
         try {
+            if (hold && screen != null) keepPlaying();
             script(mc);
         } catch (Throwable t) {
             t.printStackTrace();
@@ -82,6 +85,16 @@ public final class Demo {
     private static void open(Minecraft mc, long seed, String theme) {
         screen = new DiveScreen(start(seed, theme));
         mc.setScreen(screen);
+        hold = true;
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void keepPlaying() throws Exception {
+        Field s = field("state");
+        if (!"PLAY".equals(String.valueOf(s.get(screen.dive)))) {
+            s.set(screen.dive, Enum.valueOf((Class<Enum>) s.getType(), "PLAY"));
+            field("caught").setInt(screen.dive, -1);
+        }
     }
 
     private static int last() throws Exception {
@@ -105,6 +118,7 @@ public final class Demo {
     /** Starts the catch or the miss ending. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void end(String state, int caught) throws Exception {
+        hold = false;
         Field s = field("state");
         s.set(screen.dive, Enum.valueOf((Class<Enum>) s.getType(), state));
         field("caught").setInt(screen.dive, caught);

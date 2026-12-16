@@ -3,10 +3,10 @@ package IGoByJake.salvagefishing;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.common.EventBusSubscriber;
 
 /** Runs {@link SelfTest} once the server is up. Build-only. */
-@Mod.EventBusSubscriber(modid = Platform.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = Platform.MODID)
 public final class SelfTestEvents {
     private SelfTestEvents() {
     }
