@@ -1,0 +1,6 @@
+javapc net.minecraft.client.gui.render.state.GuiItemRenderState
+javapc net.minecraft.client.gui.navigation.ScreenRectangle transform|intersection|intersects|overlaps
+javapc net.minecraft.client.gui.render.state.GuiRenderState submitItem|findAppropriateNode|nextStratum|up
+javapc net.minecraft.client.gui.GuiGraphics renderItem|nextStratum
+javapc net.minecraft.client.gui.render.GuiRenderer submitBlitFromItemAtlas
+javap net.minecraft.client.gui.render.state.BlitRenderState
