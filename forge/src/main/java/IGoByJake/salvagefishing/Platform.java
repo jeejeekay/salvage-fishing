@@ -1,0 +1,134 @@
+package IGoByJake.salvagefishing;
+
+import IGoByJake.salvagefishing.net.Net;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.ToolActions;
+import net.minecraftforge.event.entity.player.ItemFishedEvent;
+
+import java.util.List;
+
+/**
+ * Everything the server side needs that Minecraft or the mod loader spells differently from version to version.
+ * The rest of the mod calls these instead of the game directly, so it stays the same on every version.
+ * (Forge 1.20.1.)
+ */
+public final class Platform {
+    public static final String MODID = "salvagefishing";
+
+    private Platform() {
+    }
+
+    static ResourceLocation id(String id) {
+        return new ResourceLocation(id);
+    }
+
+    // ---- ids and registries ----
+
+    static TagKey<Item> itemTag(String id) {
+        return TagKey.create(Registries.ITEM, id(id));
+    }
+
+    static TagKey<Fluid> fluidTag(String id) {
+        return TagKey.create(Registries.FLUID, id(id));
+    }
+
+    /** The fluid with this id, or null. */
+    static Fluid fluid(String id) {
+        Fluid f = BuiltInRegistries.FLUID.get(id(id));
+        return f == Fluids.EMPTY ? null : f;
+    }
+
+    static String entityTypeId(Entity entity) {
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+    }
+
+    static String dimensionId(ServerLevel level) {
+        return level.dimension().location().toString();
+    }
+
+    static ServerLevel level(ServerPlayer player) {
+        return player.serverLevel();
+    }
+
+    // ---- fishing ----
+
+    /** Is this something that casts like a fishing rod (vanilla's, or a mod's)? */
+    static boolean isRod(ItemStack stack) {
+        return stack.canPerformAction(ToolActions.FISHING_ROD_CAST);
+    }
+
+    /** Luck of the Sea level. */
+    static int luck(ServerPlayer player, ItemStack rod) {
+        return EnchantmentHelper.getFishingLuckBonus(rod);
+    }
+
+    /** Lure level. */
+    static int lure(ServerPlayer player, ItemStack rod) {
+        return EnchantmentHelper.getFishingSpeedBonus(rod);
+    }
+
+    // ---- loot ----
+
+    /** The loot table with this id, or {@link LootTable#EMPTY}. */
+    static LootTable lootTable(ServerLevel level, String id) {
+        return level.getServer().getLootData().getLootTable(id(id));
+    }
+
+    static LootParams fishingParams(ServerLevel level, Vec3 origin, ItemStack rod, Entity hook, int luck) {
+        return new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, origin)
+                .withParameter(LootContextParams.TOOL, rod)
+                .withParameter(LootContextParams.THIS_ENTITY, hook)
+                .withLuck(luck)
+                .create(LootContextParamSets.FISHING);
+    }
+
+    /** Runs the loader's global loot modifiers over {@code loot} as if it had come from table {@code tableId}. */
+    static ObjectArrayList<ItemStack> modifyLoot(String tableId, ObjectArrayList<ItemStack> loot, LootParams params) {
+        LootContext ctx = new LootContext.Builder(params).create(null);
+        return ForgeHooks.modifyLoot(id(tableId), loot, ctx);
+    }
+
+    /** Fires the loader's "item fished" event. Returns the rod damage it asks for, or -1 if a mod cancelled the catch. */
+    static int fished(List<ItemStack> loot, FishingHook hook) {
+        ItemFishedEvent event = new ItemFishedEvent(loot, 1, hook);
+        MinecraftForge.EVENT_BUS.post(event);
+        return event.isCanceled() ? -1 : event.getRodDamage();
+    }
+
+    static void wearRod(ServerPlayer player, ItemStack rod, InteractionHand hand, int amount) {
+        rod.hurtAndBreak(amount, player, p -> p.broadcastBreakEvent(hand));
+    }
+
+    // ---- network ----
+
+    static void sendStart(ServerPlayer player, DiveStart start) {
+        Net.sendStart(player, start);
+    }
+
+    static void sendEnd(ServerPlayer player, int id) {
+        Net.sendEnd(player, id);
+    }
+}

@@ -1,0 +1,145 @@
+package IGoByJake.salvagefishing.client;
+
+import IGoByJake.salvagefishing.DiveCourse;
+import IGoByJake.salvagefishing.DiveStart;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * For the build's screenshots only (never part of the released jar): started with {@code -Dsalvagefishing.demo=true},
+ * the client plays a scripted dive on top of the title screen, moving through the views worth looking at (surface,
+ * mid water, the floor, a catch, a lava dive, a miss), then closes the game. The build photographs the window
+ * while it runs.
+ */
+public final class Demo {
+    private static int ticks;
+    private static DiveScreen screen;
+
+    private Demo() {
+    }
+
+    /** Called at the end of every client tick. */
+    public static void tick() {
+        if (System.getProperty("salvagefishing.demo") == null) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.getOverlay() != null) return; // still loading
+        ticks++;
+        try {
+            script(mc);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            mark("demo-failed.txt", t.toString());
+            mc.stop();
+        }
+    }
+
+    private static void script(Minecraft mc) throws Exception {
+        switch (ticks) {
+            case 60 -> {
+                mark("demo-started.txt", "ok");
+                open(mc, 12345L, "water");
+            }
+            case 150 -> jump(300);
+            case 160 -> screen.dive.key(Dive.KEY_UP, true);     // slow: the chevrons above the hook
+            case 210 -> {
+                screen.dive.key(Dive.KEY_UP, false);
+                jump(520);
+                screen.dive.key(Dive.KEY_LEFT, true);           // drifting: the chevrons beside the hook
+            }
+            case 240 -> {
+                screen.dive.key(Dive.KEY_LEFT, false);
+                jump(640);
+            }
+            case 280 -> end("CATCH", last());
+            case 330 -> open(mc, 777L, "lava");
+            case 400 -> jump(350);
+            case 440 -> end("FAIL", -1);
+            case 480 -> {
+                mark("demo-done.txt", "ok");
+                mc.stop();
+            }
+            default -> { }
+        }
+    }
+
+    private static void mark(String file, String text) {
+        try {
+            Files.writeString(Path.of(file), text);
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static void open(Minecraft mc, long seed, String theme) {
+        screen = new DiveScreen(start(seed, theme));
+        mc.setScreen(screen);
+    }
+
+    private static int last() throws Exception {
+        return ((List<?>) field("stacks").get(screen.dive)).size() - 1;
+    }
+
+    private static Field field(String name) throws Exception {
+        Field f = Dive.class.getDeclaredField(name);
+        f.setAccessible(true);
+        return f;
+    }
+
+    /** Puts the hook at this depth, in the middle of the gap between the walls there. */
+    private static void jump(float depth) throws Exception {
+        DiveCourse course = (DiveCourse) field("course").get(screen.dive);
+        field("depth").setFloat(screen.dive, depth);
+        field("hookX").setFloat(screen.dive, (course.leftMax(depth - 4, depth + 60) + course.rightMin(depth - 4, depth + 60)) / 2F);
+        field("vx").setFloat(screen.dive, 0F);
+    }
+
+    /** Starts the catch or the miss ending. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void end(String state, int caught) throws Exception {
+        Field s = field("state");
+        s.set(screen.dive, Enum.valueOf((Class<Enum>) s.getType(), state));
+        field("caught").setInt(screen.dive, caught);
+        field("animTime").setFloat(screen.dive, 0F);
+    }
+
+    /** A shaft filled much as the server fills one, from a fixed list of items. */
+    private static DiveStart start(long seed, String theme) {
+        DiveCourse course = new DiveCourse(seed);
+        Random r = new Random(seed);
+        Item[] resting = {Items.NAME_TAG, Items.BOW, Items.SADDLE, Items.NAUTILUS_SHELL, Items.LEATHER_BOOTS, Items.BOWL};
+        Item[] swimming = {Items.COD, Items.SALMON, Items.TROPICAL_FISH};
+        List<ItemStack> stacks = new ArrayList<>();
+        List<float[]> pos = new ArrayList<>();
+        for (DiveCourse.Cove cv : course.coves()) {
+            stacks.add(new ItemStack(Items.PUFFERFISH));
+            pos.add(new float[]{cv.restX(), cv.restY(), 0, 0, 0, 0, cv.side() < 0 ? 1 : 0});
+        }
+        for (DiveCourse.Shelf sh : course.shelves()) {
+            if (sh.room() == 0) continue;
+            float lo = Math.min(sh.base(), sh.tip()) + 12, hi = Math.max(sh.base(), sh.tip()) - 12;
+            stacks.add(new ItemStack(resting[r.nextInt(resting.length)]));
+            pos.add(new float[]{lo + r.nextFloat() * (hi - lo), sh.top() - 12, 0, 0, 0, 0, 0});
+        }
+        for (float y = 110; y < DiveCourse.DEPTH - 75; y += 60) {
+            boolean fast = r.nextInt(3) == 0;
+            float ry = fast ? 14 : 0;
+            float lo = course.leftMax(y - ry - 14, y + ry + 14) + 14, hi = course.rightMin(y - ry - 14, y + ry + 14) - 14;
+            if (hi <= lo) continue;
+            float range = Math.min((hi - lo) / 2F, fast ? 24 : 30);
+            stacks.add(new ItemStack(fast ? Items.TROPICAL_FISH : swimming[r.nextInt(2)]));
+            pos.add(new float[]{(lo + hi) / 2F, y, range, fast ? 70 : 25, r.nextFloat(), fast ? 2 : 1, ry});
+        }
+        stacks.add(new ItemStack(Items.ENCHANTED_BOOK));
+        pos.add(new float[]{course.floorX(), DiveCourse.DEPTH - 12, 0, 0, 0, 0, 0});
+        return new DiveStart(1, seed, theme, new int[8], stacks, pos);
+    }
+}
