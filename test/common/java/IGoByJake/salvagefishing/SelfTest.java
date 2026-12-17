@@ -238,7 +238,56 @@ public final class SelfTest {
                 "luck " + a + " / " + b + ", lure " + c + " / " + d);
         cast.discard();
         plain.discard();
+
+        // Another mod's tackle, read by reflection (stand-ins shaped like Aquaculture's bobber and hooks).
+        FishingHook vanilla = new FishingHook(angler, level, 0, 0);
+        Gear none = HookExtras.gear(vanilla);
+        check("a plain bobber has no tackle effects", none.equals(Gear.NONE) && HookExtras.doubleChance(vanilla) == 0 && HookExtras.catchSound(vanilla) == null, String.valueOf(none));
+        vanilla.discard();
+        AquaLike heavy = new AquaLike(level, new AquaLike.Hook(new Vec3(0.6, 0.15, 0.6), 0, 0, 0.10, null), new ItemStack(Items.LEATHER_HELMET));
+        AquaLike light = new AquaLike(level, new AquaLike.Hook(new Vec3(1.5, 1.0, 1.5), 35, 70, 0, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value()), ItemStack.EMPTY);
+        Gear h = HookExtras.gear(heavy), l = HookExtras.gear(light);
+        boolean heavyOk = Math.abs(h.sink() - 1.3F) < 0.01F && Math.abs(h.steer() - 0.85F) < 0.01F && Math.abs(h.flow() - 0.6F) < 0.01F
+                && h.reach() == 1F && h.lineColor() == (0xCC000000 | 0xA06540);
+        boolean lightOk = l.sink() == 1F && Math.abs(l.steer() - 1.3F) < 0.01F && Math.abs(l.flow() - 1.3F) < 0.01F
+                && Math.abs(l.reach() - (float) Math.sqrt(52.5 / 30)) < 0.01F && l.lineColor() == 0;
+        check("hook weight, bite window and line colour become dive effects", heavyOk && lightOk, h + " / " + l);
+        check("double catch chance and catch sound are read", HookExtras.doubleChance(heavy) == 0.10 && HookExtras.doubleChance(light) == 0
+                && HookExtras.catchSound(light) == net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value() && HookExtras.catchSound(heavy) == null, "");
+        DiveStart geared = new DiveStart(5, 7L, "water", new int[8], List.of(), List.of(), h);
+        check("tackle effects survive the network", h.equals(NetTest.roundTrip(geared, server).gear()), String.valueOf(NetTest.roundTrip(geared, server).gear()));
+        heavy.discard();
+        light.discard();
         out.discard();
         angler.fishing = null;
+    }
+
+    /** A stand-in shaped like Aquaculture's bobber (public getHook / hasHook / getFishingLine), for the reflection checks. */
+    public static final class AquaLike extends FishingHook {
+        private final Hook hook;
+        private final ItemStack line;
+
+        AquaLike(ServerLevel level, Hook hook, ItemStack line) {
+            super(net.minecraft.world.entity.EntityType.FISHING_BOBBER, level);
+            this.hook = hook;
+            this.line = line;
+        }
+
+        public Hook getHook() {
+            return hook;
+        }
+
+        public boolean hasHook() {
+            return hook != null;
+        }
+
+        public ItemStack getFishingLine() {
+            return line;
+        }
+
+        /** Like Aquaculture's {@code Hook}. */
+        public record Hook(Vec3 getWeight, int getMinCatchable, int getMaxCatchable, double getDoubleCatchChance,
+                           net.minecraft.sounds.SoundEvent getCatchSound) {
+        }
     }
 }
