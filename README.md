@@ -38,10 +38,12 @@ datapacks add to it.
 
 ### Lava
 
-Salvage Fishing has no lava pool of its own: a mod or pack adds one (below), usually for a mod's lava bobber. When
-one does, the dive plays differently from water:
+Salvage Fishing has no pool for plain lava: a rod has to be able to fish lava first. It ships pools for the lava
+bobbers of **Nether Depths Upgrade** and **Aquaculture 2** (with a lava hook, such as the ones the Lava Fishing
+add-on adds), using each mod's own lava and Nether tables; a mod or pack adds any other (below). In lava the dive
+plays differently from water:
 
-- **The channel is wide.** The walls stay back, and **rocks stand in the lava** instead, to be steered round.
+- **The channel is wide.** The walls stay back, and **big rocks stand in the lava** instead: each takes up a third to a half of the channel and has to be worked round.
 - **Fish swim round loops** (rounded triangles, zig-zags), and **the lava flows round each loop with its fish**,
   shown as a glowing band with flecks running the way it goes. The band carries the hook along: sideways, down
   faster, or back up. It pushes hardest in the fish's wake, just behind it.
@@ -66,14 +68,22 @@ Everything is data-driven; no code is needed to add liquids or change what's cau
 |---|---|
 | `fluid` | A fluid id, or a fluid tag starting with `#` |
 | `loot_table` *(optional)* | The table that fills the shaft. If `<loot_table>/<dimension namespace>/<dimension path>` exists, it is used in that dimension instead. Left out, the pool uses its theme's base table (below) |
+| `nether_loot_table` *(optional)* | A second table, used in the Nether in place of `loot_table` (if it exists). The per-dimension rule then applies to whichever was picked |
+| `nether` *(optional)* | What counts as the Nether for `nether_loot_table`: `dimension` (default: the dimension `minecraft:the_nether`) or `ceiling` (any dimension with a ceiling) |
 | `theme` | `water` or `lava`: the look, and how the dive plays (see Lava above) |
 | `hook` *(optional)* | Only bobbers of this entity type dive here (e.g. a mod's lava bobber) |
 | `direct` *(optional)* | `true`: catches go straight to the inventory instead of flying out (for liquids that would burn them) |
 | `colors` *(optional)* | Any of `sky, top, mid, bottom, foam, light, deep, bubble` as `"#RRGGBB"` or `"#AARRGGBB"` |
 | `floor_loot_table` *(optional)* | The floor treasure's table (see below) |
 
-Salvage Fishing ships one pool, `salvagefishing:water`. Rock is always drawn as a dark silhouette, so any liquid
-can have its own look with just colours.
+Salvage Fishing ships `salvagefishing:water` (any bobber, vanilla's fishing table) and two lava pools for other
+mods' bobbers, `salvagefishing:nether_depths_upgrade` and `salvagefishing:aquaculture`; a pool for a bobber type
+that isn't installed never matches anything. Rock is always drawn as a dark silhouette, so any liquid can have its
+own look with just colours.
+
+A dive starts once the bobber is **floating** in a pool's liquid: it has stopped falling there, and is not lying
+on the bottom. A bobber that sinks through a liquid it can't fish (a plain rod cast into lava, a lava-only bobber
+cast into water) starts nothing.
 
 ### Base tables
 
@@ -86,7 +96,9 @@ have in vanilla). The smallest lava pool is therefore:
 ```
 
 To change what every such lava pool gives, override `data/salvagefishing/loot_tables/fishing/lava.json` in your pack.
-A pool applies to the player's fishing bobber once it is in the pool's liquid: vanilla's bobber, or a mod's own
+
+`salvagefishing:fishing/void` also exists but is empty: a placeholder for a void theme that isn't built yet.
+A pool applies to the player's fishing bobber once it floats in the pool's liquid: vanilla's bobber, or a mod's own
 (a lava bobber, say) as long as it is a normal fishing bobber, built on vanilla's. `hook` limits a pool to one
 bobber type. What is caught always comes from the pool's table, not from the other mod's own fishing code, so point
 `loot_table` at that mod's lava table if it has one.

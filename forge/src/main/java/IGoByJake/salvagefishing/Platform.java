@@ -84,6 +84,65 @@ public final class Platform {
         return EnchantmentHelper.getFishingSpeedBonus(rod);
     }
 
+    // The luck and Lure level a bobber was cast with: private fields of FishingHook, found by their SRG names
+    // (luck = f_37096_, lureSpeed = f_37097_; in 1.20.1 lureSpeed holds the Lure level).
+    private static final java.lang.reflect.Field HOOK_LUCK = hookField("f_37096_"), HOOK_LURE = hookField("f_37097_");
+
+    private static java.lang.reflect.Field hookField(String srg) {
+        try {
+            return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findField(FishingHook.class, srg);
+        } catch (RuntimeException e) {
+            com.mojang.logging.LogUtils.getLogger().warn("Salvage Fishing: can't read a bobber's {} (luck / lure come from the rod's enchantments only)", srg);
+            return null;
+        }
+    }
+
+    /** The luck the bobber was cast with, or -1 if it can't be read. */
+    static int hookLuck(FishingHook hook) {
+        return readInt(HOOK_LUCK, hook);
+    }
+
+    /** The Lure level the bobber was cast with, or -1 if it can't be read. */
+    static int hookLure(FishingHook hook) {
+        return readInt(HOOK_LURE, hook);
+    }
+
+    private static int readInt(java.lang.reflect.Field field, FishingHook hook) {
+        if (field == null || hook == null) return -1;
+        try {
+            return field.getInt(hook);
+        } catch (IllegalAccessException | RuntimeException e) {
+            return -1;
+        }
+    }
+
+    /**
+     * Aquaculture keeps its bait in slot 1 of the rod's own inventory and uses one (or one durability) per catch,
+     * in its bobber's reel-in code, which a dive skips; so it is done here, the same way. Only for Aquaculture's
+     * rods (found by their namespace; no compile dependency), and not in creative.
+     */
+    static void useBait(ServerPlayer player, ItemStack rod) {
+        if (player.isCreative() || rod.isEmpty()) return;
+        net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(rod.getItem());
+        if (id == null || !"aquaculture".equals(id.getNamespace())) return;
+        rod.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER).ifPresent(handler -> {
+            if (!(handler instanceof net.minecraftforge.items.ItemStackHandler items) || items.getSlots() < 2) return;
+            net.minecraft.nbt.CompoundTag tag = rod.getTag();
+            if (tag != null && tag.contains("Inventory")) items.deserializeNBT(tag.getCompound("Inventory"));
+            ItemStack bait = items.getStackInSlot(1).copy();
+            if (bait.isEmpty()) return;
+            if (bait.getItem().canBeDepleted()) {
+                if (bait.hurt(1, player.getRandom(), null)) {
+                    bait.setDamageValue(0);
+                    bait.shrink(1);
+                }
+            } else {
+                bait.shrink(1);
+            }
+            items.setStackInSlot(1, bait);
+        });
+    }
+
     // ---- loot ----
 
     /** The loot table with this id, or {@link LootTable#EMPTY}. */
@@ -112,11 +171,11 @@ public final class Platform {
         return ForgeHooks.modifyLoot(Ids.of(tableId), loot, ctx);
     }
 
-    /** Fires the loader's "item fished" event. Returns the rod damage it asks for, or -1 if a mod cancelled the catch. */
+    /** Fires the loader's "item fished" event. Returns the rod damage it asks for; if a mod cancelled the catch, -1 minus that damage. */
     static int fished(List<ItemStack> loot, FishingHook hook) {
         ItemFishedEvent event = new ItemFishedEvent(loot, 1, hook);
         MinecraftForge.EVENT_BUS.post(event);
-        return event.isCanceled() ? -1 : event.getRodDamage();
+        return event.isCanceled() ? -1 - Math.max(0, event.getRodDamage()) : event.getRodDamage();
     }
 
     static void wearRod(ServerPlayer player, ItemStack rod, InteractionHand hand, int amount) {
