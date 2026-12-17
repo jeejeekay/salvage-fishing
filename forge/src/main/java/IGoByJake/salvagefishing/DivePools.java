@@ -50,13 +50,22 @@ public final class DivePools {
     private static final Logger LOG = LogUtils.getLogger();
     static final String FOLDER = "salvagefishing_pools";
 
-    /** {@code tag} or {@code fluid} is set, never both. {@code hook} and {@code floorDefault} may be null. */
+    /**
+     * {@code tag} or {@code fluid} is set, never both; neither for a pool with no liquid ({@link #air()}: one bobber
+     * type hanging in the air, such as Ore Fish Farm's over the void). {@code hook} and {@code floorDefault} may be null.
+     */
     public record Pool(TagKey<Fluid> tag, Fluid fluid, String table, String theme,
                        String hook, boolean direct, int[] colors, String floorTable,
                        String floorDefault, String netherTable, boolean netherByCeiling) {
+        /** No liquid: for a bobber of its {@code hook} type that is in no liquid at all. */
+        public boolean air() {
+            return tag == null && fluid == null;
+        }
+
         boolean matches(FluidState state, FishingHook entity) {
-            if (state.isEmpty()) return false;
             if (hook != null && !hook.equals(Platform.entityTypeId(entity))) return false;
+            if (air()) return state.isEmpty();
+            if (state.isEmpty()) return false;
             return tag != null ? state.is(tag) : state.getType().isSame(fluid);
         }
     }
@@ -107,13 +116,17 @@ public final class DivePools {
     /** One pool file. Null when its fluid doesn't exist (a pool for a mod that isn't installed). */
     static Pool parse(String ns, String name, JsonElement json) {
         JsonObject o = json.getAsJsonObject();
-        String f = GsonHelper.getAsString(o, "fluid");
+        String hook = o.has("hook") ? full(GsonHelper.getAsString(o, "hook")) : null;
         TagKey<Fluid> tag = null;
         Fluid fluid = null;
-        if (f.startsWith("#")) tag = Platform.fluidTag(full(f.substring(1)));
-        else fluid = Platform.fluid(full(f));
-        if (tag == null && fluid == null) return null;
-        String hook = o.has("hook") ? full(GsonHelper.getAsString(o, "hook")) : null;
+        if (o.has("fluid")) {
+            String f = GsonHelper.getAsString(o, "fluid");
+            if (f.startsWith("#")) tag = Platform.fluidTag(full(f.substring(1)));
+            else fluid = Platform.fluid(full(f));
+            if (tag == null && fluid == null) return null;
+        } else if (hook == null) {
+            throw new IllegalArgumentException("needs a \"fluid\", or a \"hook\" (a bobber type that fishes outside any liquid)");
+        }
         int[] colors = new int[COLOR_KEYS.length]; // 0 = theme's own
         if (o.has("colors")) {
             JsonObject c = GsonHelper.getAsJsonObject(o, "colors");

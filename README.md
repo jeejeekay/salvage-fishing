@@ -44,13 +44,27 @@ add-on adds), using each mod's own lava and Nether tables; a mod or pack adds an
 plays differently from water:
 
 - **The channel is wide.** The walls stay back, and **big rocks stand in the lava** instead: each takes up a third to a half of the channel and has to be worked round.
-- **Fish swim round loops** (rounded triangles, zig-zags), and **the lava flows round each loop with its fish**,
-  shown as a glowing band with flecks running the way it goes. The band carries the hook along: sideways, down
-  faster, or back up. It pushes hardest in the fish's wake, just behind it.
-- **The hook still sinks by itself.** A current is stronger than drifting, so cross it with a jig, or let it carry
-  you: into the fish you want, past one you don't, or, if you misjudge it, into a rock.
-- **Everything that isn't a fish** rests on top of the standing rocks.
+- **Fish swim big patterns** as wide as the lava allows: triangles, long zig-zags, meandering loops, and laps
+  round a standing rock, each leaving a faint trail.
+- **The lava sways.** The whole lava swings slowly left and then right like a pendulum, shown as a wall of light
+  streaks moving together. It nudges the hook sideways, gently (weaker than drifting), with a rhythm you can use.
+- **The hook still sinks by itself.**
+- **Everything that isn't a fish** rests on top of a standing rock that has no fish circling it.
 - Catches go by the same rules as water (deeper is better; Lure means more fish).
+
+### Void
+
+A pool with the `void` theme is a different game: an open starfield under the void's "surface", the camera on the
+hook. Salvage Fishing ships one for **Ore Fish Farm's** bobber hanging over the void, with Ore Fish Farm's void tables.
+
+- **The hook always flies forward**, faster than in water. A and D turn it (it keeps its momentum, so it swings
+  round rather than snapping); W slows it; a double tap on A or D dashes sideways. Holding the left mouse button turns
+  it toward the cursor.
+- **The line runs out as you fly** (the bar on the right; dashing uses it faster), and then the dive ends with
+  nothing. So does flying back up into the surface, or hitting an **asteroid**.
+- Things that aren't fish **drift and spin**. **Fish have to be chased**: some dart off, some bolt when the hook comes
+  close and then tire, some circle, some skitter, some streak across. Each leaves a glowing trail that **drags the
+  hook** the way the fish went.
 
 ## For modpacks and mod authors
 
@@ -66,18 +80,20 @@ Everything is data-driven; no code is needed to add liquids or change what's cau
 
 | Field | Meaning |
 |---|---|
-| `fluid` | A fluid id, or a fluid tag starting with `#` |
+| `fluid` | A fluid id, or a fluid tag starting with `#`. Left out (only together with `hook`): a bobber of that type hanging still in the air over open void (nothing under it for 512 blocks) |
 | `loot_table` *(optional)* | The table that fills the shaft. If `<loot_table>/<dimension namespace>/<dimension path>` exists, it is used in that dimension instead. Left out, the pool uses its theme's base table (below) |
 | `nether_loot_table` *(optional)* | A second table, used in the Nether in place of `loot_table` (if it exists). The per-dimension rule then applies to whichever was picked |
 | `nether` *(optional)* | What counts as the Nether for `nether_loot_table`: `dimension` (default: the dimension `minecraft:the_nether`) or `ceiling` (any dimension with a ceiling) |
-| `theme` | `water` or `lava`: the look, and how the dive plays (see Lava above) |
+| `theme` | `water`, `lava` or `void`: the look, and how the dive plays (see Lava and Void above) |
 | `hook` *(optional)* | Only bobbers of this entity type dive here (e.g. a mod's lava bobber) |
 | `direct` *(optional)* | `true`: catches go straight to the inventory instead of flying out (for liquids that would burn them) |
 | `colors` *(optional)* | Any of `sky, top, mid, bottom, foam, light, deep, bubble` as `"#RRGGBB"` or `"#AARRGGBB"` |
 | `floor_loot_table` *(optional)* | The floor treasure's table (see below) |
 
-Salvage Fishing ships `salvagefishing:water` (any bobber, vanilla's fishing table) and two lava pools for other
-mods' bobbers, `salvagefishing:nether_depths_upgrade` and `salvagefishing:aquaculture`; a pool for a bobber type
+Salvage Fishing ships `salvagefishing:water` (any bobber, vanilla's fishing table), two lava pools for other
+mods' bobbers, `salvagefishing:nether_depths_upgrade` and `salvagefishing:aquaculture`, and a void pool for Ore Fish
+Farm's, `salvagefishing:ore_fish_farm_void` (its tables `orefishfarm:gameplay/void_fishing`, and that table's
+`minecraft/the_end` version in the End); a pool for a bobber type
 that isn't installed never matches anything. Rock is always drawn as a dark silhouette, so any liquid can have its
 own look with just colours.
 

@@ -73,7 +73,18 @@ public final class Demo {
             case 550 -> jump(430);
             case 610 -> jump(570);
             case 660 -> end("FAIL", -1);
-            case 700 -> {
+            case 700 -> open(mc, 21L, "void");                  // the void: start, just under the surface
+            case 750 -> set("hy", 260F);                        // a little way down: stars, drifting things, asteroids
+            case 770 -> screen.dive.key(Dive.KEY_LEFT, true);   // turning
+            case 795 -> screen.dive.key(Dive.KEY_LEFT, false);
+            case 830 -> behindFish();                           // following a fish: its trail
+            case 880 -> {                                       // heading back up to the surface
+                set("hx", 0F);
+                set("hy", 70F);
+                set("heading", -1.4F);
+            }
+            case 920 -> end("CATCH", 0);
+            case 980 -> {
                 mark("demo-done.txt", "ok");
                 mc.stop();
             }
@@ -98,20 +109,47 @@ public final class Demo {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void keepPlaying() throws Exception {
         Field s = field("state");
-        if (!"PLAY".equals(String.valueOf(s.get(screen.dive)))) {
-            s.set(screen.dive, Enum.valueOf((Class<Enum>) s.getType(), "PLAY"));
-            field("caught").setInt(screen.dive, -1);
+        if (!"PLAY".equals(String.valueOf(s.get(target())))) {
+            s.set(target(), Enum.valueOf((Class<Enum>) s.getType(), "PLAY"));
+            field("caught").setInt(target(), -1);
         }
     }
 
     private static int last() throws Exception {
-        return ((List<?>) field("stacks").get(screen.dive)).size() - 1;
+        return ((List<?>) field("stacks").get(target())).size() - 1;
+    }
+
+    /** The dive, or, for a void dive, the space dive it hands everything to. */
+    private static Object target() throws Exception {
+        Field f = Dive.class.getDeclaredField("space");
+        f.setAccessible(true);
+        Object space = f.get(screen.dive);
+        return space != null ? space : screen.dive;
     }
 
     private static Field field(String name) throws Exception {
-        Field f = Dive.class.getDeclaredField(name);
+        Field f = target().getClass().getDeclaredField(name);
         f.setAccessible(true);
         return f;
+    }
+
+    private static void set(String name, float v) throws Exception {
+        field(name).setFloat(target(), v);
+    }
+
+    /** Void: puts the hook a little behind the first fish, going the same way, so its trail shows. */
+    private static void behindFish() throws Exception {
+        Object[] fish = (Object[]) field("fish").get(target());
+        for (Object f : fish) {
+            if (f == null) continue;
+            Field fx = f.getClass().getDeclaredField("x"), fy = f.getClass().getDeclaredField("y");
+            fx.setAccessible(true);
+            fy.setAccessible(true);
+            set("hx", fx.getFloat(f) - 40F);
+            set("hy", Math.max(60F, fy.getFloat(f) - 20F));
+            set("heading", 0.4F);
+            return;
+        }
     }
 
     /**
@@ -143,6 +181,7 @@ public final class Demo {
     /** A shaft filled much as the server fills one, from a fixed list of items. */
     private static DiveStart start(long seed, String theme) {
         if (DiveCourse.isLava(theme)) return lavaStart(seed);
+        if (IGoByJake.salvagefishing.DiveSpace.isVoid(theme)) return voidStart(seed);
         DiveCourse course = new DiveCourse(seed);
         Random r = new Random(seed);
         Item[] resting = {Items.NAME_TAG, Items.BOW, Items.SADDLE, Items.NAUTILUS_SHELL, Items.LEATHER_BOOTS, Items.BOWL};
@@ -171,6 +210,23 @@ public final class Demo {
         stacks.add(new ItemStack(Items.ENCHANTED_BOOK));
         pos.add(new float[]{course.floorX(), DiveCourse.DEPTH - 12, 0, 0, 0, 0, 0});
         return new DiveStart(1, seed, theme, new int[8], stacks, pos);
+    }
+
+    /** A void field laid out as the server lays one out: fish (one of each kind of motion) and drifting End things. */
+    private static DiveStart voidStart(long seed) {
+        Random r = new Random(seed);
+        Item[] swimming = {Items.COD, Items.TROPICAL_FISH, Items.SALMON};
+        Item[] drifting = {Items.ENDER_PEARL, Items.CHORUS_FRUIT, Items.END_STONE, Items.SHULKER_SHELL, Items.POPPED_CHORUS_FRUIT};
+        List<ItemStack> stacks = new ArrayList<>();
+        List<float[]> pos = new ArrayList<>();
+        int kind = IGoByJake.salvagefishing.DiveSpace.DART;
+        for (IGoByJake.salvagefishing.DiveSpace.Spot s : IGoByJake.salvagefishing.DiveSpace.layout(r, 0, true, true)) {
+            float[] p = s.p();
+            if (s.swims()) p[5] = kind <= IGoByJake.salvagefishing.DiveSpace.COMET ? kind++ : p[5];
+            stacks.add(new ItemStack(s.swims() ? swimming[r.nextInt(swimming.length)] : drifting[r.nextInt(drifting.length)]));
+            pos.add(p);
+        }
+        return new DiveStart(1, seed, "void", new int[8], stacks, pos);
     }
 
     /** A lava shaft: something on every standing rock, the base table's fish (and one fast one) on the loops. */

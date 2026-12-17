@@ -33,10 +33,13 @@ import java.util.Random;
  *
  * <h2>Lava</h2>
  * A pool with the lava theme plays differently. The walls stay back and rocks stand in the channel instead. Fish
- * swim round loops (rounded triangles, zig-zags: {@link DivePath}), and the lava flows round each loop with its fish,
- * hardest in the fish's wake, carrying the hook along with it. The hook still sinks by itself; the currents are
- * extra: one going up holds the hook back or lifts it, one going down hurries it, one going sideways shoves it
- * across, into the fish if it is ridden well, or into a rock. A jig is stronger than a current; drifting is not.
+ * swim big patterns (triangles, zig-zags, meandering loops, laps round a rock: {@link DivePath}), each leaving a faint
+ * trail. The whole lava sways from side to side like a pendulum ({@link #lavaFlow}), shown as a wall of light streaks
+ * swinging left and right together; it nudges the hook sideways, gently (weaker than drifting), with a rhythm to
+ * learn. The hook still sinks by itself.
+ *
+ * <h2>Void</h2>
+ * A pool with the void theme gets a different game altogether: {@link SpaceDive}.
  *
  * <p>This class is the same on every Minecraft version. It never touches the game's screen or drawing classes
  * directly: the version's {@code DiveScreen} passes input in and hands it a {@link Gfx} to draw with, and
@@ -69,8 +72,9 @@ public final class Dive {
      *  plus 40% (a buffer of full drift). */
     private static final float DRAG_RANGE = 25F, JIG_RANGE = DRAG_RANGE * 1.4F;
     private static final float HOOK_R = 2.5F, ITEM_R = 11F;
-    /** Lava: the most all the currents at one spot push together, px per second. */
-    private static final float FLOW_MAX = 130F;
+    /** Lava: the sway's top speed (px per second; drifting is 38), its period (s), and how much later it reaches
+     *  each pixel deeper (radians per px), so the wall of streaks leans a little as it swings. */
+    private static final float SWAY_V = 22F, SWAY_PERIOD = 4.2F, SWAY_LEAN = 0.004F;
     private static final float START_DEPTH = -40F;
 
     private enum State { PLAY, CATCH, FAIL, DONE }
@@ -108,12 +112,15 @@ public final class Dive {
 
     /** How the player's tackle changes the dive (weight, bite window, line colour). */
     private final IGoByJake.salvagefishing.Gear gear;
+    /** A void (space) dive: everything is handed to this (see {@link SpaceDive}); null for water and lava. */
+    private final SpaceDive space;
 
     public Dive(DiveStart p, Sender sender) {
+        this.space = IGoByJake.salvagefishing.DiveSpace.isVoid(p.theme()) ? new SpaceDive(p, sender) : null;
         this.sender = sender;
         this.id = p.id();
         this.seed = p.seed();
-        this.course = new DiveCourse(p.seed(), DiveCourse.isLava(p.theme()));
+        this.course = new DiveCourse(space != null ? 0L : p.seed(), DiveCourse.isLava(p.theme()));
         this.theme = Theme.of(p.theme(), p.colors());
         this.stacks = p.stacks();
         this.pos = p.pos();
@@ -137,6 +144,7 @@ public final class Dive {
      * frame afterwards, and by then the painted textures would be gone.
      */
     public boolean done() {
+        if (space != null) return space.done();
         return state == State.DONE;
     }
 
@@ -144,6 +152,7 @@ public final class Dive {
 
     /** A steering key went down or up. */
     public void key(int which, boolean pressed) {
+        if (space != null) { space.key(which, pressed); return; }
         switch (which) {
             case KEY_UP -> up = pressed;
             case KEY_DOWN -> down = pressed;
@@ -161,6 +170,7 @@ public final class Dive {
 
     /** A mouse button went down at (x, y). Right-click reels in. */
     public void mouseDown(double x, double y, int button) {
+        if (space != null) { space.mouseDown(x, y, button); return; }
         if (button == MOUSE_RIGHT) {
             close();
         } else if (button == MOUSE_LEFT) {
@@ -171,6 +181,7 @@ public final class Dive {
     }
 
     public void mouseMoved(double x, double y) {
+        if (space != null) { space.mouseMoved(x, y); return; }
         if (dragging) {
             mouseXNow = x;
             mouseYNow = y;
@@ -178,17 +189,20 @@ public final class Dive {
     }
 
     public void mouseUp(int button) {
+        if (space != null) { space.mouseUp(button); return; }
         if (button == MOUSE_LEFT) dragging = false;
     }
 
     /** The screen is closing (Esc, or anything else that closes it): a dive still going is reeled in. */
     public void close() {
+        if (space != null) { space.close(); return; }
         if (state == State.PLAY) send(ABORT, -1);
         state = State.DONE;
     }
 
     /** The server cut the dive short. */
     public void serverEnded() {
+        if (space != null) { space.serverEnded(); return; }
         if (state == State.PLAY) {
             state = State.FAIL;
             animTime = 0;
@@ -303,16 +317,9 @@ public final class Dive {
         } else if (Float.isNaN(target)) {
             vx -= clamp(vx, -GLIDE * dt, GLIDE * dt);             // no input: a slow glide to a stop
         }
-        // Lava: the currents the fish drag behind them carry the hook along (on top of its own steering and sinking).
+        // Lava: the whole lava sways from side to side and carries the hook a little (on top of its own steering).
         float fx = 0, fy = 0;
-        if (course.lava() && depth > 0) {
-            float[] f = new float[2];
-            for (int i = 0; i < paths.length; i++) if (paths[i] != null && i != caught) paths[i].flow(pos.get(i), time, hookX, depth, f);
-            float m = (float) Math.sqrt(f[0] * f[0] + f[1] * f[1]);
-            if (m > FLOW_MAX) { f[0] *= FLOW_MAX / m; f[1] *= FLOW_MAX / m; }
-            fx = f[0];
-            fy = f[1];
-        }
+        if (course.lava() && depth > 0) fx = lavaFlow(depth, time);
         float ease = Math.min(1F, dt * 14F);
         flowX += (fx - flowX) * ease;
         flowY += (fy - flowY) * ease;
@@ -331,17 +338,15 @@ public final class Dive {
         sink = slow ? SLOW : 1F;
         depth += (DiveCourse.SPEED * sink * gear.sink() + flowY * gear.flow()) * dt;
 
-        if (depth + HOOK_R >= DiveCourse.DEPTH) { fail(); return; }
-        if (depth > 0) {
-            float l = course.leftMax(depth - HOOK_R, depth + HOOK_R), r = course.rightMin(depth - HOOK_R, depth + HOOK_R);
-            if (hookX - HOOK_R < l || hookX + HOOK_R > r) { fail(); return; }
-            if (course.rockIn(hookX - HOOK_R, depth - HOOK_R, hookX + HOOK_R, depth + HOOK_R)) { fail(); return; }
-        }
+        // The hook's body is where it is drawn: it hangs from the line's end and swings with the line (see drawHook),
+        // so it touches things where the player sees it, not at the unswung spot.
+        float bx = hookX - 7F * (float) Math.sin(hookAngle), by = depth + 7F * ((float) Math.cos(hookAngle) - 1F);
+        // A catch first: touching a catch in the same moment as rock still counts.
         for (int i = 0; i < stacks.size(); i++) {
             float[] m = motion(i, time);
             float reach = ITEM_R * gear.reach() + HOOK_R;
-            if (Math.abs(m[1] - depth) > reach) continue;
-            if (Math.abs(m[0] - hookX) <= reach) {
+            if (Math.abs(m[1] - by) > reach) continue;
+            if (Math.abs(m[0] - bx) <= reach) {
                 caught = i;
                 state = State.CATCH;
                 animTime = 0;
@@ -350,6 +355,17 @@ public final class Dive {
                 return;
             }
         }
+        if (depth + HOOK_R >= DiveCourse.DEPTH) { fail(); return; }
+        if (by > 0) {
+            float l = course.leftMax(by - HOOK_R, by + HOOK_R), r = course.rightMin(by - HOOK_R, by + HOOK_R);
+            if (bx - HOOK_R < l || bx + HOOK_R > r) { fail(); return; }
+            if (course.rockIn(bx - HOOK_R, by - HOOK_R, bx + HOOK_R, by + HOOK_R)) { fail(); return; }
+        }
+    }
+
+    /** Lava's sway at depth y, time t: sideways speed, px per second (a hook is carried by its gear's share of it). */
+    private float lavaFlow(float y, float t) {
+        return SWAY_V * Mth.sin((float) (2 * Math.PI) * t / SWAY_PERIOD - y * SWAY_LEAN);
     }
 
     private void fail() {
@@ -376,6 +392,7 @@ public final class Dive {
 
     /** One frame: moves the dive on by the time since the last frame, then draws it. */
     public void frame(Gfx g, int screenWidth, int screenHeight) {
+        if (space != null) { space.frame(g, screenWidth, screenHeight); return; }
         this.width = screenWidth;
         this.height = screenHeight;
         if (state == State.DONE) return; // over: nothing more to show while the screen closes
@@ -478,6 +495,7 @@ public final class Dive {
 
     /** Frees the painted textures (the screen was removed). They are painted again if another frame is drawn. */
     public void release() {
+        if (space != null) { space.release(); return; }
         if (rockTex != null) rockTex.release();
         if (farTex != null) farTex.release();
         if (shaftTex != null) shaftTex.release();
@@ -710,43 +728,43 @@ public final class Dive {
     }
 
     /**
-     * Lava: the current round each fish's loop, as a glowing band (wider and brighter in the wake behind the fish)
-     * with bright flecks running along it the way it pushes.
+     * Lava: the sway as a wall of light streaks all through the lava, swinging left and right together (each streak
+     * trails behind the way it is going, longer and brighter the faster the lava moves, fading as it turns), and a
+     * faint trail behind each fish along its pattern.
      */
     private void drawFlows(Gfx g) {
         if (!course.lava()) return;
+        float twoPi = (float) (2 * Math.PI), swing = SWAY_V * SWAY_PERIOD / twoPi;
+        Random r = new Random(seed * 7 + 3);
+        for (int k = 0; k < 420; k++) {
+            float bx = -DiveCourse.WIDTH / 2F + r.nextFloat() * DiveCourse.WIDTH, by = r.nextFloat() * DiveCourse.DEPTH;
+            float own = r.nextFloat();
+            if (by < camTop - 4 || by > camTop + ph + 4) continue;
+            float phase = twoPi * time / SWAY_PERIOD - by * SWAY_LEAN;
+            float v = SWAY_V * Mth.sin(phase);
+            float x = bx - swing * Mth.cos(phase) + Mth.sin(time * 0.7F + own * 9F) * 1.5F;
+            if (solid(x, by)) continue;
+            float speed = Math.abs(v) / SWAY_V;
+            int len = Math.round(3 + speed * 10);
+            int a = Math.round(45 + speed * 120);
+            int xs = sx(x), ys = sy(by);
+            int tail = v > 0 ? xs - len : xs + len;
+            int c = (own < 0.3F ? theme.foam : theme.light) & 0x00FFFFFF | a << 24;
+            g.fill(Math.min(xs, tail), ys, Math.max(xs, tail) + 1, ys + 1, c);
+        }
         float[] at = new float[4];
-        int glow = theme.light & 0x00FFFFFF | 0x26000000;
         for (int i = 0; i < paths.length; i++) {
             DivePath path = paths[i];
             if (path == null || i == caught) continue;
             if (pathBox[i][3] < camTop - 24 || pathBox[i][1] > camTop + ph + 24) continue;
             float[] p = pos.get(i);
-            float dir = p[3] < 0 ? -1 : 1, head = DivePath.where(p, path, time), len = path.length(), push = DivePath.push(p);
-            // from the far end of the loop up to the fish, so the wake is drawn over the rest
-            for (float b = len - 3F; b >= 0; b -= 3F) {
-                if (!path.latest(path.mirror(head, dir, b), b)) continue;
-                float wake = (path.strength(b) - DivePath.BASE) / (1F - DivePath.BASE);
+            float dir = p[3] < 0 ? -1 : 1, head = DivePath.where(p, path, time);
+            for (float b = 4F; b <= 52F; b += 3F) {
                 path.at(head - dir * b, at);
-                int half = Math.round(3F + wake * 6F);
+                float k = 1 - b / 52F;
+                int c = lerp(theme.light, theme.foam, k) & 0x00FFFFFF | Math.round(20 + k * 90) << 24;
                 int x = sx(at[0]), y = sy(at[1]);
-                g.fill(x - half, y - half, x + half, y + half, glow);
-            }
-            for (float b = len - 2F; b >= 0; b -= 2F) {
-                if (!path.latest(path.mirror(head, dir, b), b)) continue;
-                float s = head - dir * b;
-                // flecks are carried by the lava: they run round the loop the way it pushes
-                float u = ((dir * s - time * push * 0.6F) % 16F + 16F) % 16F;
-                if (u >= 5F) continue;
-                float wake = (path.strength(b) - DivePath.BASE) / (1F - DivePath.BASE);
-                path.at(s, at);
-                int c = lerp(theme.light, theme.foam, wake) & 0x00FFFFFF | Math.round(70 + wake * 150) << 24;
-                for (int lane = -1; lane <= 1; lane++) {
-                    if (lane != 0 && wake < 0.25F) continue;
-                    float off = lane * (2F + wake * 4F);
-                    int x = sx(at[0] - at[3] * off), y = sy(at[1] + at[2] * off);
-                    g.fill(x, y, x + 2, y + 2, c);
-                }
+                g.fill(x - 1, y - 1, x + 1, y + 1, c);
             }
         }
     }
