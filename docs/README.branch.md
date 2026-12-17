@@ -96,6 +96,8 @@ have in vanilla). The smallest lava pool is therefore:
 ```
 
 To change what every such lava pool gives, override `data/salvagefishing/@LOOT_DIR@/fishing/lava.json` in your pack.
+
+`salvagefishing:fishing/void` also exists but is empty: a placeholder for a void theme that isn't built yet.
 A pool applies to the player's fishing bobber once it floats in the pool's liquid: vanilla's bobber, or a mod's own
 (a lava bobber, say) as long as it is a normal fishing bobber, built on vanilla's. `hook` limits a pool to one
 bobber type. What is caught always comes from the pool's table, not from the other mod's own fishing code, so point
