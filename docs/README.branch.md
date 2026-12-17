@@ -122,7 +122,20 @@ own table is `floor/water_default`, so yours wins without overriding anything an
 
 When a catch is given, it goes through global loot modifiers once more under the table id
 `salvagefishing:catch`, with the real bobber and player, so modifiers that act on the player still work.
-`ItemFishedEvent` is fired just as for normal fishing.
+`ItemFishedEvent` is fired just as for normal fishing. If a mod cancels it (Nether Depths Upgrade does, to hand its
+fish out as live mobs), Salvage Fishing gives nothing itself but the rod still wears by what the event asks, as in
+vanilla.
+
+### Rods, luck and lure
+
+- **Luck** (what the table is rolled with) is the higher of the rod's Luck of the Sea and the luck the bobber was
+  cast with, plus the player's own luck. A mod's rod can add to the bobber's luck (an Aquaculture gold or glowstone
+  hook adds 1); taking the higher of the two means the enchantment is never counted twice.
+- **Lure** (how many fish a dive has) works the same way: Aquaculture's bait and Neptunium rods add to it (up to 5).
+- **Rod wear**: after a catch the rod reels in through its own code, so each rod wears the way it normally does.
+  Aquaculture's rods never break (a worn-out one keeps its hook, bait, line and bobber) and its iron, diamond and
+  nether star hooks can save the wear. A rod whose code doesn't reel in is worn the vanilla way.
+- **Aquaculture's bait** is used up per catch, as with its own fishing.
 
 ## Licence
 
