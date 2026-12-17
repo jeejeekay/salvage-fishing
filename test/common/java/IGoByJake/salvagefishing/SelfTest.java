@@ -219,6 +219,9 @@ public final class SelfTest {
         DiveServer.award(angler, session, new ItemStack(Items.COD));
         check("a catch wears the rod by 1 (the rod reels itself in)", rod.getDamageValue() == 1, "damage " + rod.getDamageValue());
         check("the angler's bobber is put back after the rod reels in", angler.fishing == out, String.valueOf(angler.fishing));
+        boolean reeled = DiveServer.reelIn(angler, level, InteractionHand.MAIN_HAND, rod, 2);
+        check("a vanilla rod reels in through its own code (not the fallback)", reeled && rod.getDamageValue() == 3 && angler.fishing == out,
+                "reeled " + reeled + ", damage " + rod.getDamageValue());
 
         // The bobber's own luck and lure (what the rod cast it with: Aquaculture's hooks and bait add to them),
         // counted as the higher of that and the rod's enchantments.
