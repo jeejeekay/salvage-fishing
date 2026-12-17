@@ -173,8 +173,7 @@ public final class SelfTest {
                     if (item != Items.COOKED_COD && item != Items.COOKED_SALMON) wrong++;
                     if (!DivePath.loops(s.pos().get(i))) continue;
                     loops++;
-                    float[] box = DivePath.of(s.pos().get(i)).bounds();
-                    if (!course.clear(box[0] - 11, box[1] - 11, box[2] + 11, box[3] + 11)) blocked++;
+                    if (!DiveLava.pathClear(course, DivePath.of(s.pos().get(i)), DiveLava.FISH_R)) blocked++;
                 }
             }
             check("lava shafts fill from the base table", lavaStart != null && fewest >= 2 && wrong == 0, "fewest catches in a dive: " + fewest + ", not cooked cod or salmon: " + wrong);

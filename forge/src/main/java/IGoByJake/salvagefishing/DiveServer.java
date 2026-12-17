@@ -341,17 +341,10 @@ public final class DiveServer {
                                  List<Group> bottoms, List<Entry> entries, List<float[]> pos) {
         List<Group> resting = new ArrayList<>(others);
         resting.addAll(bottoms);
-        List<float[]> taken = new ArrayList<>();
-        for (float[] p : DiveLava.resting(course)) {
-            if (resting.isEmpty() || r.nextFloat() < 0.35F) continue;
-            entries.add(new Entry(pick(resting, p[1] / DiveCourse.DEPTH, r), p[0], p[1]));
-            pos.add(p);
-            taken.add(new float[]{p[0] - 13, p[1] - 13, p[0] + 13, p[1] + 13});
-        }
-        if (fish.isEmpty()) return;
-        for (float[] p : DiveLava.loops(course, r, lure, taken, DiveCourse.DEPTH - FISH_CLEAR)) {
-            ItemStack st = pick(fish, p[1] / DiveCourse.DEPTH, r);
-            p[3] *= st.is(FAST_SWIMMERS) ? 70 + r.nextFloat() * 25 : 30 + r.nextFloat() * 22;
+        for (DiveLava.Spot spot : DiveLava.layout(course, r, lure, !fish.isEmpty(), !resting.isEmpty(), DiveCourse.DEPTH - FISH_CLEAR)) {
+            float[] p = spot.p();
+            ItemStack st = pick(spot.swims() ? fish : resting, p[1] / DiveCourse.DEPTH, r);
+            if (spot.swims()) p[3] *= st.is(FAST_SWIMMERS) ? 70 + r.nextFloat() * 25 : 30 + r.nextFloat() * 22;
             entries.add(new Entry(st, p[0], p[1]));
             pos.add(p);
         }

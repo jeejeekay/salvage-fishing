@@ -13,7 +13,8 @@ import java.util.List;
  * sitting still: 1 = it faces right).
  *
  * <p>In a lava dive (the theme is {@code lava}: the theme also says how the dive is laid out and played) fish move
- * the kinds in {@link DivePath}: 3 round a rounded triangle, 4 along a zig-zag and back. For those the swim range
+ * the kinds in {@link DivePath}: 3 round a rounded triangle, 4 along a zig-zag and back, 5 round a standing rock,
+ * 6 round a meandering loop (made from the entry's own numbers). For those the swim range
  * and half height are the loop's half width and half height (a negative half height turns a triangle point down),
  * and a negative speed means the other way round.
  *

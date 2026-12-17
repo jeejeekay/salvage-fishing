@@ -44,12 +44,13 @@ add-on adds), using each mod's own lava and Nether tables; a mod or pack adds an
 plays differently from water:
 
 - **The channel is wide.** The walls stay back, and **big rocks stand in the lava** instead: each takes up a third to a half of the channel and has to be worked round.
-- **Fish swim round loops** (rounded triangles, zig-zags), and **the lava flows round each loop with its fish**,
+- **Fish swim big patterns** as wide as the lava allows: triangles, long zig-zags, meandering loops, and laps
+  round a standing rock. **The lava flows round each pattern with its fish**,
   shown as a glowing band with flecks running the way it goes. The band carries the hook along: sideways, down
   faster, or back up. It pushes hardest in the fish's wake, just behind it.
 - **The hook still sinks by itself.** A current is stronger than drifting, so cross it with a jig, or let it carry
   you: into the fish you want, past one you don't, or, if you misjudge it, into a rock.
-- **Everything that isn't a fish** rests on top of the standing rocks.
+- **Everything that isn't a fish** rests on top of a standing rock that has no fish circling it.
 - Catches go by the same rules as water (deeper is better; Lure means more fish).
 
 ## For modpacks and mod authors
