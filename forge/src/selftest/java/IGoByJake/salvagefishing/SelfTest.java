@@ -154,6 +154,8 @@ public final class SelfTest {
         // one) uses it. A lava dive is laid out differently: loops for the fish, rocks standing in the channel.
         String lavaTable = DivePools.baseTable("lava");
         check("lava base table exists", DiveServer.tableFor(level, lavaTable) != LootTable.EMPTY, lavaTable);
+        String voidTable = DivePools.baseTable("void");
+        check("void base table exists (an empty placeholder)", DiveServer.tableFor(level, voidTable) != LootTable.EMPTY, voidTable);
         DivePools.Pool lava = DivePools.parse("selftest", "lava", com.google.gson.JsonParser.parseString("{\"fluid\": \"minecraft:lava\", \"theme\": \"lava\"}"));
         check("a lava pool with no table uses the base table", lava != null && lavaTable.equals(lava.table()), lava == null ? "no pool" : lava.table());
         if (lava != null) {
