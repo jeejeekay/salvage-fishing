@@ -736,7 +736,7 @@ public final class Dive {
         if (!course.lava()) return;
         float twoPi = (float) (2 * Math.PI), swing = SWAY_V * SWAY_PERIOD / twoPi;
         Random r = new Random(seed * 7 + 3);
-        for (int k = 0; k < 420; k++) {
+        for (int k = 0; k < 320; k++) {
             float bx = -DiveCourse.WIDTH / 2F + r.nextFloat() * DiveCourse.WIDTH, by = r.nextFloat() * DiveCourse.DEPTH;
             float own = r.nextFloat();
             if (by < camTop - 4 || by > camTop + ph + 4) continue;
@@ -746,7 +746,7 @@ public final class Dive {
             if (solid(x, by)) continue;
             float speed = Math.abs(v) / SWAY_V;
             int len = Math.round(3 + speed * 10);
-            int a = Math.round(45 + speed * 120);
+            int a = Math.round(30 + speed * 85);
             int xs = sx(x), ys = sy(by);
             int tail = v > 0 ? xs - len : xs + len;
             int c = (own < 0.3F ? theme.foam : theme.light) & 0x00FFFFFF | a << 24;

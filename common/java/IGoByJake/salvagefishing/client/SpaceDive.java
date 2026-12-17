@@ -571,7 +571,7 @@ final class SpaceDive {
 
     private void drawRocks(Gfx g) {
         float[] at = new float[3];
-        int rim = Dive.lerp(pal.light, 0xFF4A4458, 0.55F), body = 0xFF2C2834, pit = 0xFF1C1922;
+        int rim = Dive.lerp(pal.light, 0xFF6A6278, 0.45F), body = 0xFF4A4358, pit = 0xFF332D3E;
         for (int i = 0; i < rocks.size(); i++) {
             DiveSpace.Asteroid a = rocks.get(i);
             a.at(time, at);

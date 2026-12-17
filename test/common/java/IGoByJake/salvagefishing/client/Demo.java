@@ -158,7 +158,7 @@ public final class Demo {
      */
     private static void jump(float depth) throws Exception {
         DiveCourse course = (DiveCourse) field("course").get(screen.dive);
-        field("depth").setFloat(screen.dive, depth);
+        field("depth").setFloat(target(), depth);
         float x = (course.leftMax(depth - 4, depth + 60) + course.rightMin(depth - 4, depth + 60)) / 2F;
         for (float off = 0; course.lava() && off <= 64; off += 4) {
             if (course.clear(x + off - 6, depth - 6, x + off + 6, depth + 40)) { x += off; break; }
@@ -173,9 +173,9 @@ public final class Demo {
     private static void end(String state, int caught) throws Exception {
         hold = false;
         Field s = field("state");
-        s.set(screen.dive, Enum.valueOf((Class<Enum>) s.getType(), state));
-        field("caught").setInt(screen.dive, caught);
-        field("animTime").setFloat(screen.dive, 0F);
+        s.set(target(), Enum.valueOf((Class<Enum>) s.getType(), state));
+        field("caught").setInt(target(), caught);
+        field("animTime").setFloat(target(), 0F);
     }
 
     /** A shaft filled much as the server fills one, from a fixed list of items. */
