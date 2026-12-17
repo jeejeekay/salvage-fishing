@@ -258,6 +258,59 @@ public final class SelfTest {
         heavy.discard();
         light.discard();
         out.discard();
+
+        // Void: a pool with no liquid, for one bobber type hanging in the air over open void (as Ore Fish Farm's does).
+        DivePools.Pool voidPool = DivePools.parse("selftest", "v", com.google.gson.JsonParser.parseString(
+                "{\"hook\": \"minecraft:fishing_bobber\", \"theme\": \"void\", \"loot_table\": \"minecraft:gameplay/fishing\"}"));
+        check("a pool with no liquid matches its bobber only out of any liquid", voidPool.air()
+                && voidPool.matches(Fluids.EMPTY.defaultFluidState(), hook) && !voidPool.matches(Fluids.WATER.defaultFluidState(), hook)
+                && !pool.air(), "");
+        boolean shipped = false;
+        for (DivePools.Pool p : DivePools.all()) if (p.air() && "void".equals(p.theme()) && "orefishfarm:fishing_hook".equals(p.hook())) shipped = true;
+        check("the void pool for Ore Fish Farm's bobber is loaded", shipped, "");
+        ServerLevel end = server.getLevel(net.minecraft.world.level.Level.END);
+        if (end == null) check("the End is loaded", false, "");
+        else {
+            SampleHook hang = new SampleHook(end, new Vec3(500.5, 64, 500.5), true);
+            hang.setDeltaMovement(Vec3.ZERO);
+            DiveServer.Settle still = new DiveServer.Settle(hang.getId());
+            boolean early = still.hovering(hang), hovered = false;
+            for (int n = 0; n < 8 && !hovered; n++) hovered = still.hovering(hang);
+            SampleHook falling = new SampleHook(end, new Vec3(500.5, 64, 500.5), true);
+            falling.setDeltaMovement(0, -0.3, 0);
+            DiveServer.Settle fall = new DiveServer.Settle(falling.getId());
+            boolean fallHover = false;
+            for (int n = 0; n < 8; n++) fallHover |= fall.hovering(falling);
+            net.minecraft.core.BlockPos spawn = level.getSharedSpawnPos();
+            SampleHook overGround = new SampleHook(level, new Vec3(spawn.getX() + 0.5, spawn.getY() + 4, spawn.getZ() + 0.5), true);
+            overGround.setDeltaMovement(Vec3.ZERO);
+            DiveServer.Settle ground = new DiveServer.Settle(overGround.getId());
+            boolean groundHover = false;
+            for (int n = 0; n < 8; n++) groundHover |= ground.hovering(overGround);
+            check("a bobber hanging still over open void hovers (not at once, not falling, not over ground)",
+                    !early && hovered && !fallHover && !groundHover, "early " + early + ", hovered " + hovered + ", falling " + fallHover + ", over ground " + groundHover);
+        }
+        List<DiveServer.Entry> voidEntries = new ArrayList<>();
+        DiveStart voidStart = DiveServer.fill(level, 99L, rod, hook, voidPool, 0, 0, 77, voidEntries);
+        int outside = 0, wrongKind = 0, swimmers = 0;
+        if (voidStart != null) {
+            for (int i = 0; i < voidStart.pos().size(); i++) {
+                float[] p = voidStart.pos().get(i);
+                if (Math.abs(p[0]) > DiveSpace.FIELD_W / 2F || p[1] < 0 || p[1] > DiveSpace.FIELD_H) outside++;
+                boolean isFish = voidStart.stacks().get(i).is(net.minecraft.tags.ItemTags.FISHES);
+                if (DiveSpace.swims(p)) swimmers++;
+                if (isFish != DiveSpace.swims(p) || !isFish && p[5] != DiveSpace.DRIFT) wrongKind++;
+            }
+        }
+        check("void dives fill the field: fish swim, the rest drift", voidStart != null && "void".equals(voidStart.theme())
+                && voidStart.pos().size() >= 6 && outside == 0 && wrongKind == 0 && swimmers > 0,
+                voidStart == null ? "nothing" : voidStart.pos().size() + " catches, " + swimmers + " swimming, " + outside + " outside, " + wrongKind + " wrong kind");
+        if (voidStart != null) {
+            DiveStart voidBack = NetTest.roundTrip(voidStart, server);
+            boolean same = "void".equals(voidBack.theme()) && voidBack.pos().size() == voidStart.pos().size();
+            for (int i = 0; same && i < voidStart.pos().size(); i++) same = java.util.Arrays.equals(voidBack.pos().get(i), voidStart.pos().get(i));
+            check("void start message round trip", same, "");
+        }
         angler.fishing = null;
     }
 

@@ -92,6 +92,25 @@ public final class DiveServer {
         }
 
         /** Call once a tick while the bobber is in the pool's liquid. True once it is floating. */
+        /**
+         * In the air: still (hardly moving) for five ticks running, not on anything, and nothing at all under it for
+         * 512 blocks (open void). Ore Fish Farm's void bobber drops a little and then hangs like that.
+         */
+        boolean hovering(FishingHook bobber) {
+            if (bobber.onGround() || bobber.getDeltaMovement().lengthSqr() > 0.0004D) {
+                ticks = 0;
+                return false;
+            }
+            return ++ticks >= 5 && overVoid(bobber);
+        }
+
+        static boolean overVoid(FishingHook bobber) {
+            net.minecraft.core.BlockPos.MutableBlockPos p = bobber.blockPosition().mutable();
+            int y0 = p.getY();
+            for (int y = y0 - 1; y > y0 - 512; y--) if (!bobber.level().isEmptyBlock(p.setY(y))) return false;
+            return true;
+        }
+
         boolean floating(FishingHook bobber) {
             if (bobber.onGround()) {
                 ticks = 0;
@@ -149,10 +168,11 @@ public final class DiveServer {
             PENDING.remove(id);
             return;
         }
-        // Wait until it is floating there (see Settle): any normal bobber of any mod starts a dive this way.
+        // Wait until it is floating there (see Settle): any normal bobber of any mod starts a dive this way. A pool
+        // with no liquid waits for its bobber to hang still in the air over open void instead.
         Settle settle = PENDING.get(id);
         if (settle == null || settle.hook != hook.getId()) PENDING.put(id, settle = new Settle(hook.getId()));
-        if (!settle.floating(hook)) return;
+        if (pool.air() ? !settle.hovering(hook) : !settle.floating(hook)) return;
         PENDING.remove(id);
         start(player, hook, pool);
     }
@@ -265,6 +285,7 @@ public final class DiveServer {
         List<Group> resting = others;
 
         List<float[]> pos = new ArrayList<>();
+        if (DiveSpace.isVoid(pool.theme())) return fillVoid(id, seed, pool, r, lure, fish, others, bottoms, entries, pos);
         if (course.lava()) fillLava(course, r, lure, fish, others, bottoms, entries, pos);
         List<Float> taken = new ArrayList<>();
         for (DiveCourse.Cove cv : course.coves()) {
@@ -328,6 +349,26 @@ public final class DiveServer {
             }
         }
 
+        List<ItemStack> stacks = new ArrayList<>();
+        for (Entry e : entries) stacks.add(e.stack());
+        return new DiveStart(id, seed, pool.theme(), pool.colors(), stacks, pos);
+    }
+
+    /**
+     * A void dive's catches (see {@link DiveSpace}): fish dart about the field and leave trails; everything else
+     * (bottom feeders too) drifts and spins. No floor treasure: the void has no floor.
+     */
+    private static DiveStart fillVoid(int id, long seed, DivePools.Pool pool, Random r, int lure, List<Group> fish,
+                                      List<Group> others, List<Group> bottoms, List<Entry> entries, List<float[]> pos) {
+        List<Group> drifting = new ArrayList<>(others);
+        drifting.addAll(bottoms);
+        for (DiveSpace.Spot spot : DiveSpace.layout(r, lure, !fish.isEmpty(), !drifting.isEmpty())) {
+            float[] p = spot.p();
+            ItemStack st = pick(spot.swims() ? fish : drifting, p[1] / DiveSpace.FIELD_H, r);
+            if (spot.swims() && st.is(FAST_SWIMMERS)) p[3] *= 1.3F;
+            entries.add(new Entry(st, p[0], p[1]));
+            pos.add(p);
+        }
         List<ItemStack> stacks = new ArrayList<>();
         for (Entry e : entries) stacks.add(e.stack());
         return new DiveStart(id, seed, pool.theme(), pool.colors(), stacks, pos);
