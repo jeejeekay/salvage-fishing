@@ -112,11 +112,24 @@ public final class Platform {
         return CommonHooks.modifyLoot(Ids.of(tableId), loot, ctx);
     }
 
-    /** Fires the loader's "item fished" event. Returns the rod damage it asks for, or -1 if a mod cancelled the catch. */
+    /** Fires the loader's "item fished" event. Returns the rod damage it asks for; if a mod cancelled the catch, -1 minus that damage. */
     static int fished(List<ItemStack> loot, FishingHook hook) {
         ItemFishedEvent event = new ItemFishedEvent(loot, 1, hook);
         NeoForge.EVENT_BUS.post(event);
-        return event.isCanceled() ? -1 : event.getRodDamage();
+        return event.isCanceled() ? -1 - Math.max(0, event.getRodDamage()) : event.getRodDamage();
+    }
+
+    // Not done on this version yet (Salvage Fishing is dialled in on 1.20.1 first): the bobber's own luck and lure
+    // are not read (the rod's enchantments are used), and Aquaculture's bait is not used up.
+    static int hookLuck(FishingHook hook) {
+        return -1;
+    }
+
+    static int hookLure(FishingHook hook) {
+        return -1;
+    }
+
+    static void useBait(ServerPlayer player, ItemStack rod) {
     }
 
     static void wearRod(ServerPlayer player, ItemStack rod, InteractionHand hand, int amount) {
