@@ -217,6 +217,7 @@ public final class DiveServer {
         DiveStart start = fill(level, level.getRandom().nextLong(), rod, new SampleHook(hook), pool,
                 luck(player, rod, hook), lure(player, rod, hook), nextId, entries);
         if (start == null) return; // nothing down there: leave it as normal fishing
+        start = start.withGear(HookExtras.gear(hook));
         nextId++;
         SESSIONS.put(player.getUUID(), new Session(start.id(), hook, pool, entries, level.getGameTime()));
         Platform.sendStart(player, start);
@@ -465,25 +466,44 @@ public final class DiveServer {
         CriteriaTriggers.FISHING_ROD_HOOKED.trigger(player, rod, hook, loot);
         for (ItemStack st : loot) {
             if (st.isEmpty()) continue;
-            if (s.pool.direct()) {
-                if (!player.getInventory().add(st)) {
-                    ItemEntity drop = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), st);
-                    drop.setNoPickUpDelay();
-                    level.addFreshEntity(drop);
-                }
-            } else {
-                ItemEntity item = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), st);
-                double dx = player.getX() - hook.getX(), dy = player.getY() - hook.getY(), dz = player.getZ() - hook.getZ();
-                item.setDeltaMovement(dx * 0.1D, dy * 0.1D + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08D, dz * 0.1D);
-                level.addFreshEntity(item);
-            }
+            give(player, level, s, hook, st);
             level.addFreshEntity(new ExperienceOrb(level, player.getX(), player.getY() + 0.5D, player.getZ() + 0.5D, level.getRandom().nextInt(6) + 1));
             if (st.is(ItemTags.FISHES)) player.awardStat(Stats.FISH_CAUGHT, 1);
+        }
+        // The hook's own catch sound (Aquaculture's note hook), played the way Aquaculture plays it.
+        net.minecraft.sounds.SoundEvent catchSound = HookExtras.catchSound(hook);
+        if (catchSound != null) level.playSound(null, player.blockPosition(), catchSound, SoundSource.NEUTRAL, 0.1F, 0.1F);
+        // A double hook (Aquaculture: 10%, Lava Fishing's double obsidian: 15%): a second roll of the same table, as
+        // Aquaculture does it: through the fished event (no rod wear for it), then handed out; no XP or stat.
+        double twice = HookExtras.doubleChance(hook);
+        if (twice > 0 && level.getRandom().nextDouble() < twice) {
+            ObjectArrayList<ItemStack> extra = new ObjectArrayList<>(tableFor(level, tableName(level, s.pool)).getRandomItems(params));
+            extra.removeIf(ItemStack::isEmpty);
+            if (!extra.isEmpty() && Platform.fished(extra, hook) >= 0) {
+                for (ItemStack st : extra) if (!st.isEmpty()) give(player, level, s, hook, st);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.25F, 1.0F);
+            }
         }
         Platform.useBait(player, rod);
         if (!reelIn(player, level, hand, rod, Math.max(1, rodDamage))) {
             Platform.wearRod(player, rod, hand, Math.max(1, rodDamage));
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+        }
+    }
+
+    /** Hands one caught stack out: straight into the inventory for a {@code direct} pool, else flung at the player. */
+    private static void give(ServerPlayer player, ServerLevel level, Session s, FishingHook hook, ItemStack st) {
+        if (s.pool.direct()) {
+            if (!player.getInventory().add(st)) {
+                ItemEntity drop = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), st);
+                drop.setNoPickUpDelay();
+                level.addFreshEntity(drop);
+            }
+        } else {
+            ItemEntity item = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), st);
+            double dx = player.getX() - hook.getX(), dy = player.getY() - hook.getY(), dz = player.getZ() - hook.getZ();
+            item.setDeltaMovement(dx * 0.1D, dy * 0.1D + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08D, dz * 0.1D);
+            level.addFreshEntity(item);
         }
     }
 

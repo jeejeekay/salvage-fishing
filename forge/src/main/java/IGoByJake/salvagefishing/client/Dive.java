@@ -106,6 +106,9 @@ public final class Dive {
     /** The screen's size in GUI pixels, set each frame. */
     private int width, height;
 
+    /** How the player's tackle changes the dive (weight, bite window, line colour). */
+    private final IGoByJake.salvagefishing.Gear gear;
+
     public Dive(DiveStart p, Sender sender) {
         this.sender = sender;
         this.id = p.id();
@@ -114,6 +117,7 @@ public final class Dive {
         this.theme = Theme.of(p.theme(), p.colors());
         this.stacks = p.stacks();
         this.pos = p.pos();
+        this.gear = p.gear() == null ? IGoByJake.salvagefishing.Gear.NONE : p.gear();
         this.paths = new DivePath[pos.size()];
         this.pathBox = new float[pos.size()][];
         for (int i = 0; i < paths.length; i++) {
@@ -313,7 +317,7 @@ public final class Dive {
         flowX += (fx - flowX) * ease;
         flowY += (fy - flowY) * ease;
         bendV += flowX * 1.5F * dt; // the line bows with the current
-        float nx = hookX + (vx + flowX) * dt, edge = DiveCourse.WIDTH / 2F - HOOK_R;
+        float nx = hookX + (vx * gear.steer() + flowX * gear.flow()) * dt, edge = DiveCourse.WIDTH / 2F - HOOK_R;
         if (Math.abs(nx) > edge) vx = 0;
         hookX = clamp(nx, -edge, edge);
 
@@ -325,7 +329,7 @@ public final class Dive {
         // Slow: W, or the mouse dragged more than SLOW_REACH above the hook. (No fast mode.)
         boolean slow = up || dragging && mouseYNow - hookScreenY < -SLOW_REACH;
         sink = slow ? SLOW : 1F;
-        depth += (DiveCourse.SPEED * sink + flowY) * dt;
+        depth += (DiveCourse.SPEED * sink * gear.sink() + flowY * gear.flow()) * dt;
 
         if (depth + HOOK_R >= DiveCourse.DEPTH) { fail(); return; }
         if (depth > 0) {
@@ -335,8 +339,9 @@ public final class Dive {
         }
         for (int i = 0; i < stacks.size(); i++) {
             float[] m = motion(i, time);
-            if (Math.abs(m[1] - depth) > ITEM_R + HOOK_R) continue;
-            if (Math.abs(m[0] - hookX) <= ITEM_R + HOOK_R) {
+            float reach = ITEM_R * gear.reach() + HOOK_R;
+            if (Math.abs(m[1] - depth) > reach) continue;
+            if (Math.abs(m[0] - hookX) <= reach) {
                 caught = i;
                 state = State.CATCH;
                 animTime = 0;
@@ -811,7 +816,7 @@ public final class Dive {
             float t = i / (float) steps, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
             int lx = Math.round(a * x0 + b * midX + c * x2), ly = Math.round(a * y0 + b * midY + c * y2);
             if (lx == lastX && ly == lastY) continue;
-            g.fill(lx, ly, lx + 1, ly + 1, 0xCCDDDDDD);
+            g.fill(lx, ly, lx + 1, ly + 1, gear.lineColor() != 0 ? gear.lineColor() : 0xCCDDDDDD);
             lastX = lx;
             lastY = ly;
         }
