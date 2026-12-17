@@ -215,7 +215,30 @@ public final class SelfTest {
         check("luck / lure of a plain rod", Platform.luck(angler, rod) == 0 && Platform.lure(angler, rod) == 0,
                 Platform.luck(angler, rod) + " / " + Platform.lure(angler, rod));
         DiveServer.Session session = new DiveServer.Session(1, hook, pool, List.of(), level.getGameTime());
+        FishingHook out = new FishingHook(angler, level, 0, 0); // the angler's bobber while the dive runs
         DiveServer.award(angler, session, new ItemStack(Items.COD));
-        check("a catch wears the rod by 1", rod.getDamageValue() == 1, "damage " + rod.getDamageValue());
+        check("a catch wears the rod by 1 (the rod reels itself in)", rod.getDamageValue() == 1, "damage " + rod.getDamageValue());
+        check("the angler's bobber is put back after the rod reels in", angler.fishing == out, String.valueOf(angler.fishing));
+        boolean reeled = DiveServer.reelIn(angler, level, InteractionHand.MAIN_HAND, rod, 2);
+        check("a vanilla rod reels in through its own code (not the fallback)", reeled && rod.getDamageValue() == 3 && angler.fishing == out,
+                "reeled " + reeled + ", damage " + rod.getDamageValue());
+
+        // The bobber's own luck and lure (what the rod cast it with: Aquaculture's hooks and bait add to them),
+        // counted as the higher of that and the rod's enchantments.
+        FishingHook cast = new FishingHook(angler, level, 3, 2);
+        check("the luck and lure a bobber was cast with are read", Platform.hookLuck(cast) == 3 && Platform.hookLure(cast) == 2,
+                Platform.hookLuck(cast) + " / " + Platform.hookLure(cast));
+        ItemStack lucky = new ItemStack(Items.FISHING_ROD);
+        lucky.enchant(net.minecraft.world.item.enchantment.Enchantments.FISHING_LUCK, 2);
+        lucky.enchant(net.minecraft.world.item.enchantment.Enchantments.FISHING_SPEED, 3);
+        FishingHook plain = new FishingHook(angler, level, 0, 0);
+        int a = DiveServer.luck(angler, lucky, cast), b = DiveServer.luck(angler, lucky, plain);
+        int c = DiveServer.lure(angler, lucky, cast), d = DiveServer.lure(angler, lucky, plain);
+        check("luck and lure are the higher of the rod's enchantments and the bobber's", a == 3 && b == 2 && c == 3 && d == 3,
+                "luck " + a + " / " + b + ", lure " + c + " / " + d);
+        cast.discard();
+        plain.discard();
+        out.discard();
+        angler.fishing = null;
     }
 }
