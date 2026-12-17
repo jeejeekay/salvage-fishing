@@ -1,0 +1,726 @@
+package IGoByJake.salvagefishing.client;
+
+import IGoByJake.salvagefishing.DiveSpace;
+import IGoByJake.salvagefishing.DiveStart;
+import IGoByJake.salvagefishing.Gear;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/**
+ * The void (space) dive, for a pool whose theme is {@code void} (see {@link DiveSpace}). {@link Dive} hands
+ * everything to this when the theme says so; the version's screen doesn't know the difference.
+ * <ul>
+ *   <li>The hook always flies forward (no sinking): A and D turn it (angular velocity, like tank controls; at the
+ *   start, going down, A turns it toward the left of the screen), W slows it. Momentum carries: turning swings the
+ *   hook round rather than snapping it. A double tap on A or D dashes sideways. Holding the left mouse button turns
+ *   it toward the cursor.</li>
+ *   <li>The camera keeps the hook in the middle. The bar on the right is the line left: it runs out as the hook
+ *   flies (dashes use it up faster), and then the dive ends with nothing.</li>
+ *   <li>The void's "surface" is at the top, where the hook went in: flying back into it ends the dive, as does
+ *   hitting an asteroid. The field's other edges turn the hook back.</li>
+ *   <li>Things that aren't fish drift and spin. Fish move in ways that have to be chased (darting, fleeing the
+ *   hook, circling, skittering, streaking across), and leave a glowing trail that drags the hook the way they went.</li>
+ * </ul>
+ */
+final class SpaceDive {
+    private static final float TURN_MAX = 3.0F, TURN_ACC = 10F;
+    /** How fast the hook's velocity swings round to where it points (lower = more momentum). */
+    private static final float GRIP = 1.6F;
+    private static final float SLOW = 0.64F;
+    private static final float DASH = 110F, DASH_COOLDOWN = 0.5F, DOUBLE_TAP = 0.3F;
+    private static final float HOOK_R = 3F, ITEM_R = 11F;
+    /** A fish's trail: how long a point of it lasts, how near the hook has to be to be dragged, how hard it drags. */
+    private static final float TRAIL_LIFE = 1.1F, TRAIL_R = 13F, TRAIL_DRAG = 95F, DRAG_MAX = 150F;
+    private static final int TRAIL_POINTS = 36;
+    private static final float TRAIL_STEP = TRAIL_LIFE / TRAIL_POINTS;
+
+    private enum State { PLAY, CATCH, FAIL, DONE }
+
+    private final int id;
+    private final long seed;
+    private final List<ItemStack> stacks;
+    private final List<float[]> pos;
+    private final Gear gear;
+    private final Palette pal;
+    private final Dive.Sender sender;
+    private final List<DiveSpace.Asteroid> rocks;
+    private final List<int[]>[] rockShape;
+    private final Fish[] fish;
+
+    private State state = State.PLAY;
+    private float time, animTime;
+    private int caught = -1;
+    private long lastNanos = -1;
+    // the hook
+    private float hx = DiveSpace.START_X, hy = DiveSpace.START_Y, vx, vy = DiveSpace.SPEED;
+    private float heading = (float) (Math.PI / 2), omega, used;
+    private float dragX, dragY;
+    // input
+    private boolean left, right, up, down, dragging;
+    private double mouseX, mouseY;
+    private float lastTap = -10F, lastDash = -10F;
+    private int lastTapDir;
+    // view
+    private int width, height, px0, py0, pw, ph;
+
+    @SuppressWarnings("unchecked")
+    SpaceDive(DiveStart p, Dive.Sender sender) {
+        this.id = p.id();
+        this.seed = p.seed();
+        this.stacks = p.stacks();
+        this.pos = p.pos();
+        this.gear = p.gear() == null ? Gear.NONE : p.gear();
+        this.pal = Palette.of(p.colors());
+        this.sender = sender;
+        this.rocks = DiveSpace.asteroids(p.seed());
+        this.rockShape = new List[rocks.size()];
+        for (int i = 0; i < rocks.size(); i++) rockShape[i] = lump(rocks.get(i));
+        this.fish = new Fish[pos.size()];
+        for (int i = 0; i < fish.length; i++) if (DiveSpace.swims(pos.get(i))) fish[i] = new Fish(pos.get(i), i);
+    }
+
+    int id() {
+        return id;
+    }
+
+    boolean done() {
+        return state == State.DONE;
+    }
+
+    // ---- input ---------------------------------------------------------------------------------------------
+
+    void key(int which, boolean pressed) {
+        switch (which) {
+            case Dive.KEY_UP -> up = pressed;
+            case Dive.KEY_DOWN -> down = pressed;
+            case Dive.KEY_LEFT -> {
+                if (pressed && !left) tap(-1);
+                left = pressed;
+            }
+            case Dive.KEY_RIGHT -> {
+                if (pressed && !right) tap(1);
+                right = pressed;
+            }
+            default -> { }
+        }
+    }
+
+    void mouseDown(double x, double y, int button) {
+        if (button == Dive.MOUSE_RIGHT) close();
+        else if (button == Dive.MOUSE_LEFT) {
+            dragging = true;
+            mouseX = x;
+            mouseY = y;
+        }
+    }
+
+    void mouseMoved(double x, double y) {
+        if (dragging) {
+            mouseX = x;
+            mouseY = y;
+        }
+    }
+
+    void mouseUp(int button) {
+        if (button == Dive.MOUSE_LEFT) dragging = false;
+    }
+
+    void close() {
+        if (state == State.PLAY) sender.result(id, Dive.ABORT, -1);
+        state = State.DONE;
+    }
+
+    void serverEnded() {
+        if (state == State.PLAY) {
+            state = State.FAIL;
+            animTime = 0;
+        }
+    }
+
+    void release() {
+    }
+
+    private void tap(int dir) {
+        if (state != State.PLAY) return;
+        boolean doubleTap = dir == lastTapDir && time - lastTap <= DOUBLE_TAP;
+        lastTap = time;
+        lastTapDir = dir;
+        if (doubleTap && time - lastDash >= DASH_COOLDOWN) {
+            // sideways to the way it's going: A to the side A turns toward, D the other
+            float a = heading + dir * -(float) (Math.PI / 2);
+            vx += (float) Math.cos(a) * DASH;
+            vy += (float) Math.sin(a) * DASH;
+            lastDash = time;
+            lastTapDir = 0;
+            sound(SoundEvents.FISHING_BOBBER_THROW, 1.5F);
+        }
+    }
+
+    private static void sound(SoundEvent e, float pitch) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(e, pitch));
+    }
+
+    // ---- simulation ----------------------------------------------------------------------------------------
+
+    private void step(float dt) {
+        time += dt;
+        // Turning: A turns clockwise on screen (going down, toward the left), D the other way; the mouse turns
+        // toward the cursor. Angular velocity eases toward its target.
+        float turnMax = TURN_MAX * gear.steer();
+        float want = 0;
+        if (left != right) want = (left ? 1 : -1) * turnMax;
+        else if (dragging) {
+            float sx = sx(hx), sy = sy(hy);
+            float to = (float) Math.atan2(mouseY - sy, mouseX - sx);
+            float diff = wrap(to - heading);
+            want = clamp(diff * 4F, -turnMax, turnMax);
+        }
+        float dw = want - omega, maxDw = TURN_ACC * dt;
+        omega += clamp(dw, -maxDw, maxDw);
+        heading = wrap(heading + omega * dt);
+
+        // Steady forward flight: the velocity swings toward where the hook points (momentum carries it round).
+        float speed = DiveSpace.SPEED * gear.sink() * (up ? SLOW : 1F);
+        float tx = (float) Math.cos(heading) * speed, ty = (float) Math.sin(heading) * speed;
+        float k = Math.min(1F, GRIP * dt);
+        vx += (tx - vx) * k;
+        vy += (ty - vy) * k;
+
+        // Fish move, and their trails drag the hook.
+        for (Fish f : fish) if (f != null) f.step(dt);
+        float gx = 0, gy = 0;
+        for (Fish f : fish) {
+            if (f == null) continue;
+            f.drag(hx, hy, time, gear.flow());
+            gx += f.pullX;
+            gy += f.pullY;
+        }
+        float m = (float) Math.sqrt(gx * gx + gy * gy);
+        if (m > DRAG_MAX) { gx *= DRAG_MAX / m; gy *= DRAG_MAX / m; }
+        float ease = Math.min(1F, dt * 12F);
+        dragX += (gx - dragX) * ease;
+        dragY += (gy - dragY) * ease;
+
+        float mx = (vx + dragX) * dt, my = (vy + dragY) * dt;
+        hx += mx;
+        hy += my;
+        used += (float) Math.sqrt(mx * mx + my * my);
+
+        // The field's sides and bottom turn the hook back.
+        float edge = DiveSpace.FIELD_W / 2F - HOOK_R;
+        if (Math.abs(hx) > edge) {
+            hx = Math.signum(hx) * edge;
+            vx = -vx * 0.5F;
+            heading = wrap((float) Math.PI - heading);
+        }
+        if (hy > DiveSpace.FIELD_H - HOOK_R) {
+            hy = DiveSpace.FIELD_H - HOOK_R;
+            vy = -vy * 0.5F;
+            heading = wrap(-heading);
+        }
+
+        // A catch first: touching one in the same moment as a rock still counts.
+        float reach = ITEM_R * gear.reach() + HOOK_R;
+        float[] at = new float[3];
+        for (int i = 0; i < stacks.size(); i++) {
+            where(i, at);
+            if (Math.abs(at[0] - hx) <= reach && Math.abs(at[1] - hy) <= reach) {
+                caught = i;
+                state = State.CATCH;
+                animTime = 0;
+                sender.result(id, Dive.CATCH, i);
+                sound(SoundEvents.FISHING_BOBBER_SPLASH, 1.4F);
+                return;
+            }
+        }
+        if (hy - HOOK_R <= 0) { fail(); return; }                 // back into the surface
+        if (used >= DiveSpace.LINE) { fail(); return; }            // out of line
+        for (DiveSpace.Asteroid a : rocks) {
+            a.at(time, at);
+            float dx = at[0] - hx, dy = at[1] - hy, r = a.radius() * 0.85F + HOOK_R;
+            if (dx * dx + dy * dy < r * r) { fail(); return; }
+        }
+    }
+
+    private void fail() {
+        state = State.FAIL;
+        animTime = 0;
+        sender.result(id, Dive.FAIL, -1);
+        sound(SoundEvents.STONE_HIT, 0.6F);
+    }
+
+    /** Where entry i is now: x, y, and the angle to draw it at. */
+    private void where(int i, float[] out) {
+        if (fish[i] != null) {
+            out[0] = fish[i].x;
+            out[1] = fish[i].y;
+            out[2] = fish[i].angle;
+            return;
+        }
+        float[] p = pos.get(i);
+        DiveSpace.drift(p[0], p[1], p[2], p[3], time, 10F, out);
+        out[2] = p[6] * time;
+    }
+
+    /**
+     * A fish, moved on the client as the dive runs (the server only checks a catch is plausible, not where the fish
+     * was). Each keeps its own random numbers, from its entry.
+     */
+    private final class Fish {
+        final int kind;
+        final float speed;
+        final Random r;
+        float x, y, fvx, fvy, angle, timer, cx, cy, orbitA;
+        int phase;
+        float pullX, pullY;
+        // trail: a ring of points, each x, y, direction x, direction y, time laid
+        final float[][] trail = new float[TRAIL_POINTS][5];
+        int head = -1;
+        float lastLaid = -1;
+
+        Fish(float[] p, int index) {
+            this.kind = (int) p[5];
+            this.speed = p[3];
+            this.r = new Random(Float.floatToIntBits(p[4]) * 31L + index);
+            this.x = cx = p[0];
+            this.y = cy = p[1];
+            float a = p[2];
+            float s = kind == DiveSpace.COMET ? speed * 1.1F : speed * 0.3F;
+            fvx = (float) Math.cos(a) * s;
+            fvy = (float) Math.sin(a) * s;
+            orbitA = a;
+            timer = r.nextFloat();
+            if (kind == DiveSpace.CIRCLE) {
+                // start on its circle, not at the centre
+                float rad = circleRadius();
+                x = cx + (float) Math.cos(orbitA) * rad;
+                y = cy + (float) Math.sin(orbitA) * rad;
+            }
+        }
+
+        float circleRadius() {
+            return 32 + (speed - 90) * 0.6F;
+        }
+
+        void step(float dt) {
+            timer -= dt;
+            float dx = x - hx, dy = y - hy, near = (float) Math.sqrt(dx * dx + dy * dy);
+            switch (kind) {
+                case DiveSpace.DART -> {
+                    // rests, then shoots off (away from the hook if it is close), then slows to rest again
+                    if (timer <= 0) {
+                        float a = near < 80 ? (float) Math.atan2(dy, dx) + (r.nextFloat() - 0.5F) * 1.4F : r.nextFloat() * 6.2832F;
+                        fvx = (float) Math.cos(a) * speed * 1.5F;
+                        fvy = (float) Math.sin(a) * speed * 1.5F;
+                        timer = 0.9F + r.nextFloat() * 0.9F;
+                    }
+                    slow(dt, 2.2F);
+                }
+                case DiveSpace.FLEE -> {
+                    // cruises; when the hook is close it bolts straight away for a while, then has to rest
+                    if (near < 75 && timer <= -1.0F) timer = 1.4F;
+                    if (timer > 0) {
+                        float s = Math.max(near, 1);
+                        steer(dx / s * speed * 0.9F, dy / s * speed * 0.9F, dt, 5F);
+                    } else if (timer > -1.0F) {
+                        slow(dt, 1.5F);
+                    } else {
+                        if (r.nextFloat() < dt * 0.8F) orbitA = r.nextFloat() * 6.2832F;
+                        steer((float) Math.cos(orbitA) * 25F, (float) Math.sin(orbitA) * 25F, dt, 1.5F);
+                    }
+                }
+                case DiveSpace.CIRCLE -> {
+                    // laps a wide circle round a centre that wanders slowly
+                    float rad = circleRadius();
+                    orbitA += speed / rad * dt * (seedSign() ? 1 : -1);
+                    cx += (float) Math.cos(time * 0.3F + speed) * 10F * dt;
+                    cy += (float) Math.sin(time * 0.23F + speed) * 10F * dt;
+                    float nx = cx + (float) Math.cos(orbitA) * rad, ny = cy + (float) Math.sin(orbitA) * rad;
+                    fvx = (nx - x) / Math.max(dt, 1e-4F);
+                    fvy = (ny - y) / Math.max(dt, 1e-4F);
+                }
+                case DiveSpace.SKITTER -> {
+                    // a new direction every quarter to half second, quick
+                    if (timer <= 0) {
+                        float a = r.nextFloat() * 6.2832F;
+                        fvx = (float) Math.cos(a) * speed * 0.85F;
+                        fvy = (float) Math.sin(a) * speed * 0.85F;
+                        timer = 0.25F + r.nextFloat() * 0.25F;
+                    }
+                }
+                default -> { } // COMET: straight on, turned back by the edges
+            }
+            if (kind != DiveSpace.CIRCLE) keepIn();
+            x += fvx * dt;
+            y += fvy * dt;
+            if (kind == DiveSpace.CIRCLE) {
+                cx = clamp(cx, -DiveSpace.FIELD_W / 2F + 80, DiveSpace.FIELD_W / 2F - 80);
+                cy = clamp(cy, 110, DiveSpace.FIELD_H - 80);
+            }
+            if (fvx * fvx + fvy * fvy > 4) angle = (float) Math.atan2(fvy, fvx);
+            // lay a trail point every TRAIL_STEP while moving
+            if (time - lastLaid >= TRAIL_STEP) {
+                lastLaid = time;
+                head = (head + 1) % TRAIL_POINTS;
+                float s = (float) Math.sqrt(fvx * fvx + fvy * fvy);
+                float[] t = trail[head];
+                t[0] = x;
+                t[1] = y;
+                t[2] = s > 1 ? fvx / s : 0;
+                t[3] = s > 1 ? fvy / s : 0;
+                t[4] = s > 20 ? time : -100; // a fish sitting still leaves no trail
+            }
+        }
+
+        boolean seedSign() {
+            return (Float.floatToIntBits(speed) & 1) == 0;
+        }
+
+        private void slow(float dt, float rate) {
+            float k = Math.max(0, 1 - rate * dt);
+            fvx *= k;
+            fvy *= k;
+        }
+
+        private void steer(float tx, float ty, float dt, float rate) {
+            float k = Math.min(1, rate * dt);
+            fvx += (tx - fvx) * k;
+            fvy += (ty - fvy) * k;
+        }
+
+        /** Turned back from the field's edges and from just under the surface. */
+        private void keepIn() {
+            float m = 16, w = DiveSpace.FIELD_W / 2F - m;
+            if (x < -w && fvx < 0 || x > w && fvx > 0) fvx = -fvx;
+            if (y < 40 && fvy < 0 || y > DiveSpace.FIELD_H - m && fvy > 0) fvy = -fvy;
+        }
+
+        /** How hard this fish's trail is dragging a hook at (px, py) (into pullX, pullY). */
+        void drag(float px, float py, float now, float k) {
+            pullX = pullY = 0;
+            float best = 0;
+            for (float[] t : trail) {
+                float age = now - t[4];
+                if (age < 0 || age > TRAIL_LIFE) continue;
+                float dx = t[0] - px, dy = t[1] - py, d2 = dx * dx + dy * dy;
+                if (d2 > TRAIL_R * TRAIL_R) continue;
+                float s = (1 - age / TRAIL_LIFE) * (1 - (float) Math.sqrt(d2) / TRAIL_R);
+                if (s > best) {
+                    best = s;
+                    pullX = t[2] * TRAIL_DRAG * s * k;
+                    pullY = t[3] * TRAIL_DRAG * s * k;
+                }
+            }
+        }
+    }
+
+    // ---- drawing -------------------------------------------------------------------------------------------
+
+    private int sx(float x) {
+        return px0 + pw / 2 + Math.round(x - hx);
+    }
+
+    private int sy(float y) {
+        return py0 + ph / 2 + Math.round(y - hy);
+    }
+
+    void frame(Gfx g, int screenWidth, int screenHeight) {
+        this.width = screenWidth;
+        this.height = screenHeight;
+        if (state == State.DONE) return;
+        long now = System.nanoTime();
+        float dt = lastNanos < 0 ? 0 : Math.min(0.05F, (now - lastNanos) / 1.0E9F);
+        lastNanos = now;
+        if (state == State.PLAY) step(dt);
+        else animTime += dt;
+
+        pw = 192;
+        ph = Math.max(140, this.height - 44);
+        px0 = (this.width - pw) / 2;
+        py0 = (this.height - ph) / 2 - 4;
+
+        g.clip(px0, py0, px0 + pw, py0 + ph);
+        drawSpace(g);
+        drawSurface(g);
+        drawEdges(g);
+        drawTrails(g);
+        drawRocks(g);
+        drawItems(g);
+        drawLine(g);
+        drawHook(g);
+        if (state != State.PLAY) drawEnd(g);
+        g.unclip();
+        drawFrame(g);
+
+        if (state == State.CATCH && animTime > 1.45F || state == State.FAIL && animTime > 1.0F) state = State.DONE;
+    }
+
+    /** Deep space, three layers of stars at different depths (nearer ones move more), and a few soft nebulae. */
+    private void drawSpace(Gfx g) {
+        g.fill(px0, py0, px0 + pw, py0 + ph, pal.space);
+        Random nr = new Random(seed * 17 + 5);
+        for (int k = 0; k < 5; k++) {
+            float wx = (nr.nextFloat() - 0.5F) * DiveSpace.FIELD_W * 1.4F, wy = nr.nextFloat() * DiveSpace.FIELD_H;
+            int r0 = 30 + nr.nextInt(40);
+            int c = Dive.lerp(pal.space, k % 2 == 0 ? pal.light : pal.deep, 0.5F);
+            float par = 0.35F;
+            int cx = px0 + pw / 2 + Math.round((wx - hx) * par), cy = py0 + ph / 2 + Math.round((wy - hy) * par);
+            for (int ring = 4; ring >= 1; ring--) {
+                int rr = r0 * ring / 4, a = 10 + (4 - ring) * 6;
+                g.fill(cx - rr, cy - rr * 2 / 3, cx + rr, cy + rr * 2 / 3, (a << 24) | (c & 0xFFFFFF));
+            }
+        }
+        float[] par = {0.15F, 0.4F, 0.75F};
+        int tile = 160;
+        for (int layer = 0; layer < 3; layer++) {
+            float ox = hx * par[layer], oy = hy * par[layer];
+            int tx0 = (int) Math.floor((ox - pw / 2F) / tile) - 1, tx1 = (int) Math.floor((ox + pw / 2F) / tile) + 1;
+            int ty0 = (int) Math.floor((oy - ph / 2F) / tile) - 1, ty1 = (int) Math.floor((oy + ph / 2F) / tile) + 1;
+            for (int ty = ty0; ty <= ty1; ty++) {
+                for (int tx = tx0; tx <= tx1; tx++) {
+                    Random r = new Random(seed * 31 + tx * 73856093L + ty * 19349663L + layer * 83492791L);
+                    int n = 10 + layer * 4;
+                    for (int s = 0; s < n; s++) {
+                        float wx = tx * tile + r.nextFloat() * tile, wy = ty * tile + r.nextFloat() * tile;
+                        float tw = r.nextFloat() * 6.2832F;
+                        int x = px0 + pw / 2 + Math.round(wx - ox), y = py0 + ph / 2 + Math.round(wy - oy);
+                        if (x < px0 || x >= px0 + pw || y < py0 || y >= py0 + ph) continue;
+                        int a = Math.round(90 + 90 * layer / 2F + Mth.sin(time * (1.5F + layer) + tw) * 50);
+                        int size = layer == 2 && s % 5 == 0 ? 2 : 1;
+                        g.fill(x, y, x + size, y + size, (Math.max(30, Math.min(255, a)) << 24) | (s % 7 == 0 ? pal.light : pal.star) & 0xFFFFFF);
+                    }
+                }
+            }
+        }
+    }
+
+    /** The surface the hook went in through: the world above, then a rippling edge in the void's colours. */
+    private void drawSurface(Gfx g) {
+        int surf = sy(0);
+        if (surf < py0 - 8) return;
+        if (surf > py0) g.fill(px0, py0, px0 + pw, Math.min(py0 + ph, surf), pal.sky);
+        if (surf > py0 + ph + 8) return;
+        for (int x = 0; x < pw; x += 4) {
+            float wx = x + hx;
+            int h = Math.round(Mth.sin((wx + time * 14F) * 0.06F) * 2F + Mth.sin((wx - time * 9F) * 0.13F));
+            int xs = px0 + x;
+            g.fill(xs, surf + h - 2, xs + 4, surf + h, pal.foam);
+            g.fill(xs, surf + h, xs + 4, surf + h + 3, pal.light);
+            g.fill(xs, surf + h + 3, xs + 4, surf + h + 8, (0x70 << 24) | (pal.deep & 0xFFFFFF));
+        }
+    }
+
+    /** The field's sides and bottom: a faint glowing band, so the hook turning back there makes sense. */
+    private void drawEdges(Gfx g) {
+        int l = sx(-DiveSpace.FIELD_W / 2F), r = sx(DiveSpace.FIELD_W / 2F), b = sy(DiveSpace.FIELD_H);
+        int glow = (0x40 << 24) | (pal.light & 0xFFFFFF), outside = (0xA0 << 24) | (pal.deep & 0xFFFFFF);
+        if (l > px0) { g.fill(px0, py0, l, py0 + ph, outside); g.fill(l, py0, l + 2, py0 + ph, glow); }
+        if (r < px0 + pw) { g.fill(r, py0, px0 + pw, py0 + ph, outside); g.fill(r - 2, py0, r, py0 + ph, glow); }
+        if (b < py0 + ph) { g.fill(px0, b, px0 + pw, py0 + ph, outside); g.fill(px0, b - 2, px0 + pw, b, glow); }
+    }
+
+    /** Each fish's trail: dots from bright and warm at the fish to faint and deep at the tail. */
+    private void drawTrails(Gfx g) {
+        for (int i = 0; i < fish.length; i++) {
+            Fish f = fish[i];
+            if (f == null || i == caught || f.head < 0) continue;
+            for (int n = TRAIL_POINTS - 1; n >= 0; n--) {
+                float[] t = f.trail[(f.head - n + TRAIL_POINTS) % TRAIL_POINTS];
+                float age = time - t[4];
+                if (age < 0 || age > TRAIL_LIFE) continue;
+                float k = 1 - age / TRAIL_LIFE;
+                int x = sx(t[0]), y = sy(t[1]);
+                if (x < px0 - 4 || x > px0 + pw + 4 || y < py0 - 4 || y > py0 + ph + 4) continue;
+                int c = Dive.lerp(pal.deep, k > 0.5F ? Dive.lerp(pal.light, pal.foam, (k - 0.5F) * 2) : pal.light, Math.min(1, k * 2));
+                int a = Math.round(200 * k * k);
+                int s = k > 0.6F ? 2 : 1;
+                g.fill(x - s, y - s, x + s, y + s, (a << 24) | (c & 0xFFFFFF));
+            }
+        }
+    }
+
+    /** A lumpy round rock: 3 px texels inside its radius, the edge nibbled from its shape number. */
+    private static List<int[]> lump(DiveSpace.Asteroid a) {
+        List<int[]> out = new ArrayList<>();
+        Random r = new Random(a.shape());
+        int n = (int) Math.ceil(a.radius() / 3F);
+        float[] wob = new float[8];
+        for (int i = 0; i < 8; i++) wob[i] = 0.78F + r.nextFloat() * 0.22F;
+        for (int j = -n; j <= n; j++) {
+            for (int i = -n; i <= n; i++) {
+                float cx = i * 3F, cy = j * 3F, d = (float) Math.sqrt(cx * cx + cy * cy);
+                int sector = (int) ((Math.atan2(cy, cx) + Math.PI) / (Math.PI * 2) * 8) & 7;
+                float edge = a.radius() * wob[sector];
+                if (d > edge) continue;
+                // 0 = rim (lit), 1 = body, 2 = a darker pit
+                int shade = d > edge - 3.5F ? 0 : (r.nextInt(9) == 0 ? 2 : 1);
+                out.add(new int[]{i * 3, j * 3, shade});
+            }
+        }
+        return out;
+    }
+
+    private void drawRocks(Gfx g) {
+        float[] at = new float[3];
+        int rim = Dive.lerp(pal.light, 0xFF6A6278, 0.45F), body = 0xFF4A4358, pit = 0xFF332D3E;
+        for (int i = 0; i < rocks.size(); i++) {
+            DiveSpace.Asteroid a = rocks.get(i);
+            a.at(time, at);
+            int x = sx(at[0]), y = sy(at[1]);
+            float rad = a.radius() + 4;
+            if (x < px0 - rad || x > px0 + pw + rad || y < py0 - rad || y > py0 + ph + rad) continue;
+            g.push();
+            g.move(x, y);
+            g.turn(at[2]);
+            for (int[] b : rockShape[i]) g.fill(b[0] - 1, b[1] - 1, b[0] + 2, b[1] + 2, b[2] == 0 ? rim : b[2] == 1 ? body : pit);
+            g.pop();
+        }
+    }
+
+    private void drawItems(Gfx g) {
+        float[] at = new float[3];
+        for (int i = 0; i < stacks.size(); i++) {
+            if (i == caught) continue;
+            where(i, at);
+            int x = sx(at[0]), y = sy(at[1]);
+            if (x < px0 - 20 || x > px0 + pw + 20 || y < py0 - 20 || y > py0 + ph + 20) continue;
+            g.push();
+            g.move(x, y);
+            if (fish[i] != null) {
+                // Turned to the way it swims; going right, the sprite is mirrored first, so it's never on its back.
+                boolean rightward = Math.cos(at[2]) >= 0;
+                g.turn(rightward ? at[2] : at[2] + (float) Math.PI);
+                if (rightward) g.flip();
+            } else {
+                g.turn(at[2]); // drifting things slowly spin
+            }
+            g.scale(1.5F, 1.5F);
+            g.item(stacks.get(i), -8, -8);
+            g.pop();
+        }
+    }
+
+    /** The line, back to where the hook went in at the surface: straight, faint, only where it is in view. */
+    private void drawLine(Gfx g) {
+        if (state == State.CATCH) return;
+        // to the hook's eye, which trails behind it
+        float x0 = DiveSpace.START_X, y0 = 0, x1 = hx - (float) Math.cos(heading) * 6.5F, y1 = hy - (float) Math.sin(heading) * 6.5F;
+        float len = (float) Math.hypot(x1 - x0, y1 - y0);
+        int steps = Math.max(2, (int) (len * 1.3F));
+        int c = gear.lineColor() != 0 ? gear.lineColor() : 0xAADDD6F0;
+        int lastX = Integer.MIN_VALUE, lastY = Integer.MIN_VALUE;
+        for (int i = 0; i <= steps; i++) {
+            float t = i / (float) steps;
+            int x = sx(x0 + (x1 - x0) * t), y = sy(y0 + (y1 - y0) * t);
+            if (x < px0 || x >= px0 + pw || y < py0 || y >= py0 + ph || x == lastX && y == lastY) continue;
+            g.fill(x, y, x + 1, y + 1, c);
+            lastX = x;
+            lastY = y;
+        }
+    }
+
+    /** The hook, turned to the way it points (the bend leading, the eye trailing toward the line). */
+    private void drawHook(Gfx g) {
+        if (state == State.CATCH) return;
+        int x = sx(hx), y = sy(hy);
+        g.push();
+        g.above(250);
+        g.move(x, y);
+        g.turn(heading - (float) (Math.PI / 2));
+        g.move(-7.5F, -8F);
+        g.hook();
+        g.pop();
+        // slow: a chevron behind the hook
+        if (state == State.PLAY && up) {
+            int bx = x - Math.round((float) Math.cos(heading) * 16), by = y - Math.round((float) Math.sin(heading) * 16);
+            g.fill(bx - 2, by - 2, bx + 2, by + 2, 0xCC7CC8FF);
+        }
+    }
+
+    /** A catch rises to the middle, big, with sparks; a miss: the void closes in. */
+    private void drawEnd(Gfx g) {
+        g.push();
+        g.above(300);
+        float t = animTime;
+        if (state == State.CATCH && caught >= 0) {
+            float p = clamp(t / 0.45F, 0, 1);
+            p = 1 - (1 - p) * (1 - p) * (1 - p);
+            int cx = px0 + pw / 2, cy = py0 + ph / 2;
+            Random r = new Random(seed);
+            for (int k = 0; k < 18; k++) {
+                float a = r.nextFloat() * 6.2832F, sp = 40 + r.nextFloat() * 70;
+                int x = cx + Math.round((float) Math.cos(a) * sp * t), y = cy + Math.round((float) Math.sin(a) * sp * t);
+                int alpha = Math.round(255 * clamp(1 - t / 1.2F, 0, 1));
+                g.fill(x, y, x + 2, y + 2, (alpha << 24) | ((k % 3 == 0 ? pal.foam : pal.light) & 0xFFFFFF));
+            }
+            float s = 1.5F + 1.5F * p;
+            g.push();
+            g.move(cx, cy);
+            g.scale(s, s);
+            g.item(stacks.get(caught), -8, -8);
+            g.pop();
+            if (t > 1.0F) g.fill(px0, py0, px0 + pw, py0 + ph, (Math.round(clamp((t - 1.0F) / 0.45F, 0, 1) * 255) << 24) | (pal.space & 0xFFFFFF));
+        } else {
+            int a = Math.round(clamp(t / 0.8F, 0, 1) * 230);
+            g.fill(px0, py0, px0 + pw, py0 + ph, (a << 24) | (pal.deep & 0xFFFFFF));
+        }
+        g.pop();
+    }
+
+    private void drawFrame(Gfx g) {
+        int x0 = px0, y0 = py0, x1 = px0 + pw, y1 = py0 + ph;
+        g.fill(x0 - 4, y0 - 4, x1 + 4, y0, 0xFF1E1E24);
+        g.fill(x0 - 4, y1, x1 + 4, y1 + 4, 0xFF1E1E24);
+        g.fill(x0 - 4, y0, x0, y1, 0xFF1E1E24);
+        g.fill(x1, y0, x1 + 4, y1, 0xFF1E1E24);
+        g.fill(x0 - 2, y0 - 2, x1 + 2, y0 - 1, 0xFF5A5A66);
+        g.fill(x0 - 2, y1 + 1, x1 + 2, y1 + 2, 0xFF5A5A66);
+        g.fill(x0 - 2, y0 - 1, x0 - 1, y1 + 1, 0xFF5A5A66);
+        g.fill(x1 + 1, y0 - 1, x1 + 2, y1 + 1, 0xFF5A5A66);
+        // The line left, on the right: full at the start, empty when it runs out.
+        int gx = x1 + 8;
+        float left = clamp(1 - used / DiveSpace.LINE, 0, 1);
+        g.fill(gx, y0, gx + 4, y1, 0xFF1E1E24);
+        int top = y1 - Math.round(left * ph);
+        g.fill(gx, top, gx + 4, y1, left < 0.2F ? 0xFFFF6A5A : pal.light);
+        g.fill(gx - 2, top - 1, gx + 6, top + 1, 0xFFFFFFFF);
+        int metres = Math.max(0, Math.round((DiveSpace.LINE - used) / 16F));
+        g.text(Component.translatable("salvagefishing.line", metres), px0 + pw / 2, y0 - 14, 0xFFFFFFFF);
+    }
+
+    // ---- helpers -------------------------------------------------------------------------------------------
+
+    private static float clamp(float v, float lo, float hi) {
+        return v < lo ? lo : Math.min(v, hi);
+    }
+
+    private static float wrap(float a) {
+        float twoPi = (float) (Math.PI * 2);
+        a %= twoPi;
+        if (a > Math.PI) a -= twoPi;
+        if (a < -Math.PI) a += twoPi;
+        return a;
+    }
+
+    /**
+     * The void's colours, from the same eight a pool can set (see DivePools): sky = the world above the surface,
+     * top = space, mid / bottom unused here, foam and light = the surface's edge and glows, deep = the dark tint,
+     * bubble = stars.
+     */
+    private record Palette(int sky, int space, int foam, int light, int deep, int star) {
+        static Palette of(int[] custom) {
+            int[] c = {0xFF120A1E, 0xFF07040E, 0xFF06030C, 0xFF020105, 0xFFF0DCFF, 0xFFB48CFF, 0xFF2A1450, 0xFFFFFFFF};
+            for (int i = 0; i < c.length && custom != null && i < custom.length; i++) if (custom[i] != 0) c[i] = custom[i];
+            return new Palette(c[0], c[1], c[4], c[5], c[6], c[7]);
+        }
+    }
+}
