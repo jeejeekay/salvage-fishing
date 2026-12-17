@@ -307,9 +307,9 @@ public final class SelfTest {
                 voidStart == null ? "nothing" : voidStart.pos().size() + " catches, " + swimmers + " swimming, " + outside + " outside, " + wrongKind + " wrong kind");
         if (voidStart != null) {
             DiveStart voidBack = NetTest.roundTrip(voidStart, server);
-            boolean same = "void".equals(voidBack.theme()) && voidBack.pos().size() == voidStart.pos().size();
-            for (int i = 0; same && i < voidStart.pos().size(); i++) same = java.util.Arrays.equals(voidBack.pos().get(i), voidStart.pos().get(i));
-            check("void start message round trip", same, "");
+            boolean voidSame = "void".equals(voidBack.theme()) && voidBack.pos().size() == voidStart.pos().size();
+            for (int i = 0; voidSame && i < voidStart.pos().size(); i++) voidSame = java.util.Arrays.equals(voidBack.pos().get(i), voidStart.pos().get(i));
+            check("void start message round trip", voidSame, "");
         }
         angler.fishing = null;
     }
