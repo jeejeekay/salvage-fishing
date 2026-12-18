@@ -144,9 +144,10 @@ public final class Platform {
         if (!"aquaculture".equals(BuiltInRegistries.ITEM.getKey(rod.getItem()).getNamespace())) return;
         Object type = BuiltInRegistries.DATA_COMPONENT_TYPE.get(Ids.of("aquaculture:rod_inventory"));
         if (!(type instanceof net.minecraft.core.component.DataComponentType<?> any)) return;
-        if (!(rod.get(any) instanceof net.minecraft.world.item.component.ItemContainerContents box) || box.getSlots() < 2) return;
-        java.util.List<ItemStack> items = new java.util.ArrayList<>();
-        for (int i = 0; i < box.getSlots(); i++) items.add(box.getStackInSlot(i).copy());
+        if (!(rod.get(any) instanceof net.minecraft.world.item.component.ItemContainerContents box)) return;
+        // every slot in order, empty ones too, each a copy
+        java.util.List<ItemStack> items = box.stream().collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+        if (items.size() < 2) return;
         ItemStack bait = items.get(1);
         if (bait.isEmpty()) return;
         if (!damageBait(bait)) {
