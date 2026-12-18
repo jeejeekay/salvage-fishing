@@ -317,8 +317,9 @@ public final class SelfTest {
             DiveServer.Settle fall = new DiveServer.Settle(falling.getId());
             boolean fallHover = false;
             for (int n = 0; n < 8; n++) fallHover |= fall.hovering(falling);
-            net.minecraft.core.BlockPos spawn = level.getSharedSpawnPos();
-            SampleHook overGround = new SampleHook(level, new Vec3(spawn.getX() + 0.5, spawn.getY() + 4, spawn.getZ() + 0.5), true);
+            level.getChunk(0, 0);
+            int groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 4, 4);
+            SampleHook overGround = new SampleHook(level, new Vec3(4.5, groundY + 4, 4.5), true);
             overGround.setDeltaMovement(Vec3.ZERO);
             DiveServer.Settle ground = new DiveServer.Settle(overGround.getId());
             boolean groundHover = false;
