@@ -145,8 +145,16 @@ public final class Platform {
         Object type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Ids.of("aquaculture:rod_inventory"));
         if (!(type instanceof net.minecraft.core.component.DataComponentType<?> any)) return;
         if (!(rod.get(any) instanceof net.minecraft.world.item.component.ItemContainerContents box)) return;
-        // every slot in order, empty ones too, each a copy
-        java.util.List<ItemStack> items = box.stream().collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+        // Every slot in order, empty ones too, each a copy. Slot access is the loader's addition to this class
+        // (what Aquaculture itself uses), found by name: where a version doesn't have it, bait is left alone.
+        java.util.List<ItemStack> items = new java.util.ArrayList<>();
+        try {
+            int slots = (Integer) box.getClass().getMethod("getSlots").invoke(box);
+            java.lang.reflect.Method get = box.getClass().getMethod("getStackInSlot", int.class);
+            for (int i = 0; i < slots; i++) items.add(((ItemStack) get.invoke(box, i)).copy());
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return;
+        }
         if (items.size() < 2) return;
         ItemStack bait = items.get(1);
         if (bait.isEmpty()) return;
