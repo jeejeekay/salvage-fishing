@@ -96,7 +96,7 @@ Transparent pixels show the water behind. `tools/preview_terrain.py <sheet> <out
 branch) shows a sheet as a dive without the game. The sheets in the mod are softened copies of the hand-drawn ones
 in `tools/tiles/` (`tools/soften_tiles.py` blends neighbouring pixel colours a little, tile by tile).
 
-### Trying a game without fishing (1.20.1)
+### Trying a game without fishing
 
 `/salvagefishing test void` opens the void game with a made-up field (vanilla fish and End things); nothing is sent
 to the server and nothing is caught for real. When a dive ends the next starts; Esc leaves.

@@ -5,7 +5,8 @@
 #   2. Self-test    starts a real dedicated server with the mod, runs the checks in src/selftest, stops it
 #   3. Screenshots  starts a real client on a virtual screen and plays a scripted dive, taking pictures
 #
-# The logs, the self-test report and the pictures are pushed to the branch "ci-out/<this branch>".
+# One job per loader project on this branch (`forge/` and `fabric/`). The logs, the self-test report and the pictures are
+# pushed to the branch "ci-out/<this branch>" (the Fabric job's to "ci-out/<this branch>-fabric").
 name: build
 
 on:
@@ -18,12 +19,20 @@ permissions:
 
 jobs:
   build:
-    name: forge 1.20.1
+    name: ${{ matrix.loader }} 1.20.1
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { loader: forge, java: "21" }
+          - { loader: fabric, java: "25" }
     defaults:
       run:
-        working-directory: forge
+        working-directory: ${{ matrix.loader }}
+    env:
+      LOADER: ${{ matrix.loader }}
     steps:
       - uses: actions/checkout@v5
 
@@ -35,7 +44,7 @@ jobs:
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: ${{ matrix.java }}
 
       - uses: gradle/actions/setup-gradle@v4   # caches Minecraft + dependencies between runs
 
@@ -52,10 +61,17 @@ jobs:
         run: |
           ls -la build/libs
           for j in build/libs/*.jar; do
+            case "$j" in *-sources.jar|*-dev.jar) continue;; esac
             if unzip -l "$j" | grep -iE 'SelfTest|Demo|NetTest'; then echo "::error::$j contains build-only test classes"; exit 1; fi
             echo "$j: no test classes"
           done
-          unzip -l build/libs/*.jar > "$OUT/jar-contents.txt"
+          for j in build/libs/*.jar; do echo "== $j"; unzip -l "$j"; done > "$OUT/jar-contents.txt"
+          # the finished jar goes to ci-out too (jar/), so a release can be put together from the tested builds
+          mkdir -p "$OUT/jar"
+          for j in build/libs/*.jar; do
+            case "$j" in *-sources.jar|*-dev.jar) continue;; esac
+            cp "$j" "$OUT/jar/"
+          done
 
       - name: Self-test on a dedicated server
         run: bash ../.github/scripts/selftest.sh
@@ -75,6 +91,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: salvagefishing-forge-mc1.20.1
-          path: forge/build/libs/*.jar
+          name: salvagefishing-${{ matrix.loader }}-mc1.20.1
+          path: |
+            ${{ matrix.loader }}/build/libs/*.jar
+            !${{ matrix.loader }}/build/libs/*-sources.jar
+            !${{ matrix.loader }}/build/libs/*-dev.jar
           if-no-files-found: ignore

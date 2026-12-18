@@ -143,6 +143,11 @@ public final class Platform {
         });
     }
 
+    /** The colour an item is dyed, or -1. (On this version a dyed item says so itself: see {@code HookExtras}.) */
+    static int dyeColor(ItemStack stack) {
+        return -1;
+    }
+
     // ---- loot ----
 
     /** The loot table with this id, or {@link LootTable#EMPTY}. */

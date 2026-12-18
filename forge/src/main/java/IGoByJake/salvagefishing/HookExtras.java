@@ -74,8 +74,12 @@ final class HookExtras {
         }
         int line = 0;
         if (bobber != null && call(bobber, "getFishingLine") instanceof ItemStack stack && !stack.isEmpty()) {
+            // up to 1.20.4 a dyeable item gives its colour itself; from 1.20.5 the dye is a data component, and an
+            // undyed line is black (as Aquaculture draws it)
             Object c = call(stack.getItem(), "getColor", stack);
+            int dyed = Platform.dyeColor(stack);
             if (c instanceof Integer rgb) line = 0xCC000000 | (rgb & 0xFFFFFF);
+            else line = 0xCC000000 | Math.max(0, dyed);
         }
         return new Gear(sink, steer, flow, reach, line);
     }
