@@ -14,5 +14,7 @@ overwrites edits made here.
   - `gradlew runSelftestServer` starts a dedicated server, runs the checks in `SelfTest` and stops
     (report: `neoforge/run/selftest/selftest.txt`).
   - `gradlew runDemoClient` starts a client that plays a scripted dive on the title screen, for screenshots.
-- GitHub builds and tests every push (`.github/workflows/build.yml`); the logs, the self-test report and the
-  screenshots land on the branch `ci-out/mc-1.21.4`.
+- GitHub builds and tests every push (`.github/workflows/build.yml`), one job per loader project; the logs, the
+  self-test report, the screenshots and the finished jar land on the branch `ci-out/mc-1.21.4` (the Fabric
+  project's on `ci-out/mc-1.21.4-fabric`).
+- `fabric/` is the same mod for Fabric (`gradlew build` there makes `fabric/build/libs/salvagefishing-fabric-mc1.21.4-<version>.jar`). It has the same `src/main` and `src/selftest` layout; only the loader-specific classes differ.
