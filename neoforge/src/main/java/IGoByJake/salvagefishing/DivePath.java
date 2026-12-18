@@ -10,6 +10,10 @@ package IGoByJake.salvagefishing;
  *   positive, at the bottom when it is negative.</li>
  *   <li>{@link #ZIGZAG}: a zig-zag across the channel and back along itself. Its lava flows the way the fish last
  *   went, so it turns round behind the fish each time the fish comes back.</li>
+ *   <li>{@link #ORBIT}: round a standing rock, a rectangle with rounded corners just clear of it, so its current
+ *   runs round the rock too.</li>
+ *   <li>{@link #WANDER}: a meandering loop through five to seven points scattered round the centre, smoothed into
+ *   curves; where they go comes from the entry's own numbers, so server and client make the same one.</li>
  * </ul>
  * A fish's speed may be negative: it goes round the other way.
  *
@@ -17,7 +21,7 @@ package IGoByJake.salvagefishing;
  */
 public final class DivePath {
     /** How an entry moves (field 5 of its numbers); 0-2 are the water kinds. */
-    public static final int TRIANGLE = 3, ZIGZAG = 4;
+    public static final int TRIANGLE = 3, ZIGZAG = 4, ORBIT = 5, WANDER = 6;
     /** The current reaches this far either side of the loop's line. */
     public static final float FLOW_WIDTH = 16F;
 
@@ -34,14 +38,14 @@ public final class DivePath {
 
     /** True for the kinds that swim a loop (and drag a current). */
     public static boolean loops(float[] p) {
-        return p[5] == TRIANGLE || p[5] == ZIGZAG;
+        return p[5] >= TRIANGLE && p[5] <= WANDER;
     }
 
     public static DivePath of(float[] p) {
         float cx = p[0], cy = p[1], rx = Math.abs(p[2]), ry = p[6];
         if (p[5] == ZIGZAG) {
             float h = Math.abs(ry);
-            int teeth = Math.max(2, Math.min(5, Math.round(rx / (h * 1.3F))));
+            int teeth = Math.max(3, Math.min(6, Math.round(rx / (h * 0.8F))));
             // there along the teeth, and back the same way
             float[] vx = new float[teeth * 2], vy = new float[teeth * 2];
             for (int i = 0; i <= teeth; i++) {
@@ -55,8 +59,27 @@ public final class DivePath {
             }
             return new DivePath(vx, vy, Math.min(h, rx / teeth) * 0.5F, true);
         }
+        if (p[5] == ORBIT) {
+            float h = Math.abs(ry);
+            return new DivePath(new float[]{cx - rx, cx + rx, cx + rx, cx - rx}, new float[]{cy - h, cy - h, cy + h, cy + h},
+                    Math.min(16F, Math.min(rx, h) * 0.5F), false);
+        }
+        if (p[5] == WANDER) {
+            float h = Math.abs(ry);
+            java.util.Random r = new java.util.Random(Float.floatToIntBits(cx) * 31L + Float.floatToIntBits(cy) * 17L + Float.floatToIntBits(rx));
+            int n = 5 + r.nextInt(3);
+            float step = (float) (2 * Math.PI / n), base = r.nextFloat() * step;
+            float[] vx = new float[n], vy = new float[n];
+            for (int i = 0; i < n; i++) {
+                float a = base + i * step + (r.nextFloat() - 0.5F) * 0.6F * step, f = 0.7F + 0.3F * r.nextFloat();
+                vx[i] = cx + (float) Math.cos(a) * rx * f;
+                vy[i] = cy + (float) Math.sin(a) * h * f;
+            }
+            return new DivePath(vx, vy, Math.min(rx, h) * 0.5F, false);
+        }
+        // a triangle: corners only lightly rounded, so the fish swims well out into them
         return new DivePath(new float[]{cx, cx + rx, cx - rx}, new float[]{cy - ry, cy + ry, cy + ry},
-                Math.min(rx, Math.abs(ry)) * 0.55F, false);
+                Math.min(rx, Math.abs(ry)) * 0.3F, false);
     }
 
     /** A closed loop through the corners given, each corner cut off in a curve starting {@code round} before it. */
@@ -113,9 +136,12 @@ public final class DivePath {
         return p[4] * path.length + p[3] * t;
     }
 
-    /** How hard this fish's wake pushes at its strongest, px per second: well over the hook's own sinking speed. */
+    /**
+     * How hard this fish's wake pushes at its strongest, px per second: about 28-35, under drifting (38) and the
+     * hook's own sinking (47.5), so a current nudges the hook and never holds it. (Until 1.12.3 it was 100-130.)
+     */
     public static float push(float[] p) {
-        return 85F + 0.5F * Math.abs(p[3]);
+        return 24F + 0.12F * Math.abs(p[3]);
     }
 
     /**

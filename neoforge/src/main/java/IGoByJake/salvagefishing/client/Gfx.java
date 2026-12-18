@@ -15,6 +15,9 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Gfx {
     private static final Identifier HOOK = Ids.of("salvagefishing:textures/gui/hook.png");
+    private static final Identifier VOID_TILES = Ids.of("salvagefishing:textures/gui/void_tiles.png");
+    private static final Identifier TERRAIN_WATER = Ids.of("salvagefishing:textures/gui/terrain_water.png");
+    private static final Identifier TERRAIN_LAVA = Ids.of("salvagefishing:textures/gui/terrain_lava.png");
     private final GuiGraphicsExtractor g;
     private final Font font;
     /** Is what is drawn next mirrored (see {@link #flip()})? Remembered and put back by push and pop. */
@@ -101,6 +104,16 @@ public final class Gfx {
     /** The 16x16 hook sprite at the current position. */
     public void hook() {
         g.blit(RenderPipelines.GUI_TEXTURED, HOOK, 0, 0, 0F, 0F, 16, 16, 16, 16);
+    }
+
+    /** A piece of the void tile sheet (see {@link VoidTiles}), u, v, w, h in its pixels, drawn with its top-left at 0, 0. */
+    public void voidTile(int u, int v, int w, int h) {
+        g.blit(RenderPipelines.GUI_TEXTURED, VOID_TILES, 0, 0, (float) u, (float) v, w, h, VoidTiles.SHEET_W, VoidTiles.SHEET_H);
+    }
+
+    /** A piece of a terrain tile sheet (see {@link TerrainTiles}; the lava one or the water one), u, v, w, h in its pixels, drawn at (x, y). */
+    public void terrain(boolean lava, int x, int y, int u, int v, int w, int h) {
+        g.blit(RenderPipelines.GUI_TEXTURED, lava ? TERRAIN_LAVA : TERRAIN_WATER, x, y, (float) u, (float) v, w, h, TerrainTiles.SHEET_W, TerrainTiles.SHEET_H);
     }
 
     /** Text centred on x, with the usual shadow. */
