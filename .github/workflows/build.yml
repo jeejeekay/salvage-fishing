@@ -26,8 +26,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { loader: forge, java: "21" }
-          - { loader: fabric, java: "25" }
+          - { loader: forge, java: "17" }
+          - { loader: fabric, java: "17" }
     defaults:
       run:
         working-directory: ${{ matrix.loader }}
