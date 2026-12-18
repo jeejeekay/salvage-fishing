@@ -27,7 +27,7 @@ jobs:
       matrix:
         include:
           - { loader: neoforge, java: "21" }
-          - { loader: fabric, java: "25" }
+          - { loader: fabric, java: "21" }
     defaults:
       run:
         working-directory: ${{ matrix.loader }}
