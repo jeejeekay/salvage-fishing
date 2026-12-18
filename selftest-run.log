@@ -1,0 +1,150 @@
+> Configure project :
+Fabric Loom: 1.10.5
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :compileSelftestJava UP-TO-DATE
+> Task :generateLog4jConfig
+> Task :generateRemapClasspath
+> Task :generateDLIConfig
+> Task :configureLaunch
+> Task :processSelftestResources
+> Task :selftestClasses
+
+> Task :runSelftestServer
+[17:55:08] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.20.4 with Fabric Loader 0.20.1
+[17:55:08] [main/INFO] (FabricLoader) Loading 45 mods:
+	- fabric-api 0.97.3+1.20.4
+	- fabric-api-base 0.4.37+78d798af4f
+	- fabric-api-lookup-api-v1 1.6.50+82b1bb3e4f
+	- fabric-biome-api-v1 13.0.17+78d798af4f
+	- fabric-block-api-v1 1.0.17+3e2216cb4f
+	- fabric-block-view-api-v2 1.0.5+78d798af4f
+	- fabric-command-api-v1 1.2.42+f71b366f4f
+	- fabric-command-api-v2 2.2.21+78d798af4f
+	- fabric-commands-v0 0.2.59+df3654b34f
+	- fabric-containers-v0 0.1.88+df3654b34f
+	- fabric-content-registries-v0 5.0.16+78d798af4f
+	- fabric-convention-tags-v1 1.5.11+78d798af4f
+	- fabric-crash-report-info-v1 0.2.24+78d798af4f
+	- fabric-data-attachment-api-v1 1.1.5+b90db5744f
+	- fabric-data-generation-api-v1 13.2.6+5c0133444f
+	- fabric-dimensions-v1 2.1.63+6605d1a84f
+	- fabric-entity-events-v1 1.6.2+09fc25014f
+	- fabric-events-interaction-v0 0.7.2+389931eb4f
+	- fabric-events-lifecycle-v0 0.2.76+df3654b34f
+	- fabric-game-rule-api-v1 1.0.47+78d798af4f
+	- fabric-gametest-api-v1 1.3.6+85d85a934f
+	- fabric-item-api-v1 2.3.1+cadc140c4f
+	- fabric-item-group-api-v1 4.0.27+ee30b13a4f
+	- fabric-lifecycle-events-v1 2.3.1+a67ffb5d4f
+	- fabric-loot-api-v2 2.1.10+78d798af4f
+	- fabric-message-api-v1 6.0.6+78d798af4f
+	- fabric-mining-level-api-v1 2.1.66+78d798af4f
+	- fabric-networking-api-v1 3.1.9+6abb6a4b4f
+	- fabric-object-builder-api-v1 13.1.0+dba1195c4f
+	- fabric-particles-v1 1.1.8+78d798af4f
+	- fabric-recipe-api-v1 2.0.22+78d798af4f
+	- fabric-registry-sync-v0 4.0.21+ee30b13a4f
+	- fabric-rendering-data-attachment-v1 0.3.43+73761d2e4f
+	- fabric-rendering-fluids-v1 3.1.2+e761c6694f
+	- fabric-resource-conditions-api-v1 2.3.15+78d798af4f
+	- fabric-resource-loader-v0 0.11.21+ee30b13a4f
+	- fabric-screen-handler-api-v1 1.3.57+78d798af4f
+	- fabric-transfer-api-v1 4.0.12+90f2d7b14f
+	- fabric-transitive-access-wideners-v1 5.0.15+78d798af4f
+	- fabricloader 0.20.1
+	- java 17
+	- minecraft 1.20.4
+	- mixinextras 0.5.5
+	- salvagefishing 1.16.0
+	- salvagefishing_selftest 1.0.0
+[17:55:08] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[17:55:08] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[17:55:09] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[17:55:15] [main/INFO] (fabric-networking-api-v1) Force Packet Serialization is enabled to mimic remote connection on single player, this is the default behaviour on dev env. Add -Dfabric-api.networking.force-packet-serialization=false JVM arg to disable it.
+[17:55:16] [main/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[17:55:17] [main/INFO] (Minecraft) No existing world data, creating new world
+[17:55:17] [main/ERROR] (Minecraft) No key layers in MapLike[{}]
+[17:55:18] [main/INFO] (Minecraft) Loaded 7 recipes
+[17:55:18] [main/INFO] (Minecraft) Loaded 1271 advancements
+[17:55:18] [main/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 64 new biomes in 1.510 ms
+[17:55:18] [Server thread/INFO] (Minecraft) Starting minecraft server version 1.20.4
+[17:55:18] [Server thread/INFO] (Minecraft) Loading properties
+[17:55:18] [Server thread/INFO] (Minecraft) Default game type: SURVIVAL
+[17:55:18] [Server thread/INFO] (Minecraft) Generating keypair
+[17:55:19] [Server thread/INFO] (Minecraft) Starting Minecraft server on *:25565
+[17:55:19] [Server thread/INFO] (Minecraft) Using epoll channel type
+[17:55:19] [Server thread/WARN] (Minecraft) **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[17:55:19] [Server thread/WARN] (Minecraft) The server will make no attempt to authenticate usernames. Beware.
+[17:55:19] [Server thread/WARN] (Minecraft) While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[17:55:19] [Server thread/WARN] (Minecraft) To change this, set "online-mode" to "true" in the server.properties file.
+[17:55:19] [Server thread/INFO] (Minecraft) Preparing level "world"
+[17:55:19] [Server thread/INFO] (Minecraft) Preparing start region for dimension minecraft:overworld
+[17:55:20] [Worker-Main-3/INFO] (Minecraft) Preparing spawn area: 0%
+[17:55:20] [Worker-Main-1/INFO] (Minecraft) Preparing spawn area: 0%
+[17:55:20] [Worker-Main-1/INFO] (Minecraft) Preparing spawn area: 2%
+[17:55:21] [Worker-Main-3/INFO] (Minecraft) Preparing spawn area: 27%
+[17:55:21] [Worker-Main-3/INFO] (Minecraft) Preparing spawn area: 75%
+[17:55:22] [Server thread/INFO] (Minecraft) Time elapsed: 2250 ms
+[17:55:22] [Server thread/INFO] (Minecraft) Done (2.866s)! For help, type "help"
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS pools loaded (4 pool(s))
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS water has a pool
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava has no pool
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS pool's loot table exists (minecraft:gameplay/fishing)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS floor default table exists (salvagefishing:floor/water_default)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS unknown table is empty
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS bobber id (minecraft:fishing_bobber)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS dimension id (minecraft:overworld)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS fishing rod is a rod
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS stick is not a rod
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS shafts fill (most catches in a dive: 11)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS floor treasure in every dive (20 of 20)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS start message round trip (11 catches)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava base table exists (salvagefishing:fishing/lava)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS void base table exists (an empty placeholder) (salvagefishing:fishing/void)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a lava pool with no table uses the base table (salvagefishing:fishing/lava)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava shafts fill from the base table (fewest catches in a dive: 3, not cooked cod or salmon: 0)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava fish swim loops clear of rock (85 loops, 0 through rock)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava ledges come in pairs from opposite walls, with no straight way down between them (79 pairs, 0 wrong)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS drifting lava rocks go from wall to wall and stay between them (100 rocks, 0 wrong)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava zig-zags reach both edges of the open lava (94 zig-zags, 0 short)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava start message round trip (5 catches)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the Overworld uses a pool's main table (minecraft:gameplay/fishing)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the Nether uses a pool's Nether table (by dimension) (salvagefishing:fishing/lava)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the Nether uses a pool's Nether table (by ceiling) (salvagefishing:fishing/lava)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a Nether table that doesn't exist falls back to the main one (minecraft:gameplay/fishing)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS pools for other mods' lava bobbers are loaded, and leave a vanilla bobber alone (2 pool(s))
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a vanilla bobber in water is seen to float within a second (0 never, slowest 9 ticks in the water)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a vanilla bobber sinking through lava is not taken for floating (0 of 5 drops)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS luck / lure of a plain rod (0 / 0)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a catch wears the rod by 1 (the rod reels itself in) (damage 1)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the angler's bobber is put back after the rod reels in (FishingHook['Fishing Bobber'/13, l='ServerLevel[world]', x=0.50, y=65.62, z=0.80])
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a vanilla rod reels in through its own code (not the fallback) (reeled true, damage 3)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the luck and lure a bobber was cast with are read (3 / 2)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS luck and lure are the higher of the rod's enchantments and the bobber's (luck 3 / 2, lure 3 / 3)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a plain bobber has no tackle effects (Gear[sink=1.0, steer=1.0, flow=1.0, reach=1.0, lineColor=0])
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS hook weight, bite window and line colour become dive effects (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552] / Gear[sink=1.0, steer=1.3, flow=1.3, reach=1.3228756, lineColor=0])
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS double catch chance and catch sound are read
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS tackle effects survive the network (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552])
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a pool with no liquid matches its bobber only out of any liquid
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the void pool for Ore Fish Farm's bobber is loaded
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a bobber hanging still over open void hovers (not at once, not falling, not over ground) (early false, hovered true, falling false, over ground false)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS void dives fill the field: fish swim, the rest drift (11 catches, 5 swimming, 0 outside, 0 wrong kind)
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS void start message round trip
+[17:55:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] RESULT PASS
+[17:55:23] [Server thread/INFO] (Minecraft) Stopping server
+[17:55:23] [Server thread/INFO] (Minecraft) Saving players
+[17:55:23] [Server thread/INFO] (Minecraft) Saving worlds
+[17:55:24] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[17:55:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[17:55:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[17:55:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:55:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:55:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:55:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797616505695.json
+
+BUILD SUCCESSFUL in 20s
+8 actionable tasks: 5 executed, 3 up-to-date
