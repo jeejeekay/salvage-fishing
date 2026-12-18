@@ -1,3 +1,5 @@
+// Loom (the Fabric build plugin) 1.19 runs on Java 25 for every Minecraft version; the mod itself is compiled for
+// the Java its Minecraft version uses (options.release below).
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 }
