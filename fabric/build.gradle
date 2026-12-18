@@ -1,5 +1,5 @@
-// Loom (the Fabric build plugin) 1.19 runs on Java 25 for every Minecraft version; the mod itself is compiled for
-// the Java its Minecraft version uses (options.release below).
+// Loom (the Fabric build plugin) is pinned per Minecraft version to a release that runs on that version's own
+// Java (17, 21 or 25), so every project here builds with the Java its Minecraft version uses.
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
@@ -54,8 +54,9 @@ loom {
 
 // On a CI machine Loom would start a client run on a hidden screen of its own. The screenshot run brings its own
 // screen and photographs it, so that is switched off.
+// (Only newer Loom releases have this setting; older ones never start their own screen.)
 tasks.withType(net.fabricmc.loom.task.AbstractRunTask).configureEach {
-    useXvfb = false
+    if (it.hasProperty('useXvfb')) useXvfb = false
 }
 
 dependencies {
