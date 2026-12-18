@@ -2,6 +2,7 @@ package IGoByJake.salvagefishing.net;
 
 import IGoByJake.salvagefishing.DiveServer;
 import IGoByJake.salvagefishing.DiveStart;
+import IGoByJake.salvagefishing.Gear;
 import IGoByJake.salvagefishing.Ids;
 import IGoByJake.salvagefishing.Platform;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -62,7 +63,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("7"); // 7: as Forge 1.20.1's network version 7 (1.16.0): tackle effects, lava paths, ledges and drifting rocks, void dives
         // the two client handlers only ever run on a client; a dedicated server never loads ClientDive
         registrar.playToClient(Start.TYPE, Start.CODEC, (p, ctx) -> ctx.enqueueWork(() -> IGoByJake.salvagefishing.client.ClientDive.start(p.dive())));
         registrar.playToClient(End.TYPE, End.CODEC, (p, ctx) -> ctx.enqueueWork(() -> IGoByJake.salvagefishing.client.ClientDive.end(p.diveId())));
@@ -94,6 +95,12 @@ public final class Net {
             ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, p.stacks().get(i));
             for (float f : p.pos().get(i)) buf.writeFloat(f);
         }
+        Gear g = p.gear() == null ? Gear.NONE : p.gear();
+        buf.writeFloat(g.sink());
+        buf.writeFloat(g.steer());
+        buf.writeFloat(g.flow());
+        buf.writeFloat(g.reach());
+        buf.writeInt(g.lineColor());
     }
 
     static DiveStart readStart(RegistryFriendlyByteBuf buf) {
@@ -110,6 +117,7 @@ public final class Net {
             for (int k = 0; k < DiveStart.FIELDS; k++) f[k] = buf.readFloat();
             pos.add(f);
         }
-        return new DiveStart(id, seed, theme, colors, stacks, pos);
+        Gear gear = new Gear(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readInt());
+        return new DiveStart(id, seed, theme, colors, stacks, pos, gear);
     }
 }
