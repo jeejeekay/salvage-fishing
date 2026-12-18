@@ -115,11 +115,73 @@ public final class Platform {
         return CommonHooks.modifyLoot(Ids.of(tableId), loot, ctx);
     }
 
-    /** Fires the loader's "item fished" event. Returns the rod damage it asks for, or -1 if a mod cancelled the catch. */
+    /** Fires the loader's "item fished" event. Returns the rod damage it asks for; if a mod cancelled the catch, -1 minus that damage. */
     static int fished(List<ItemStack> loot, FishingHook hook) {
         ItemFishedEvent event = new ItemFishedEvent(loot, 1, hook);
         NeoForge.EVENT_BUS.post(event);
-        return event.isCanceled() ? -1 : event.getRodDamage();
+        return event.isCanceled() ? -1 - Math.max(0, event.getRodDamage()) : event.getRodDamage();
+    }
+
+    /** The luck the bobber was cast with, or -1 if it can't be read (see {@link HookFields}). */
+    static int hookLuck(FishingHook hook) {
+        return HookFields.luck(hook);
+    }
+
+    /** The Lure level the bobber was cast with, or -1 if it can't be read. (From 1.21 the bobber holds the ticks Lure takes off the wait: 100 a level.) */
+    static int hookLure(FishingHook hook) {
+        int ticks = HookFields.lureSpeed(hook);
+        return ticks < 0 ? -1 : Math.round(ticks / 100F);
+    }
+
+    /**
+     * Aquaculture keeps its bait in slot 1 of the rod's inventory (a data component, {@code aquaculture:rod_inventory})
+     * and uses one, or one durability, per catch, in its bobber's reel-in code, which a dive skips; so it is done
+     * here, the way Aquaculture does it. Only for Aquaculture's rods (found by their namespace; no compile
+     * dependency), and not in creative.
+     */
+    static void useBait(ServerPlayer player, ItemStack rod) {
+        if (player.isCreative() || rod.isEmpty()) return;
+        if (!"aquaculture".equals(BuiltInRegistries.ITEM.getKey(rod.getItem()).getNamespace())) return;
+        Object type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(Ids.of("aquaculture:rod_inventory"));
+        if (!(type instanceof net.minecraft.core.component.DataComponentType<?> any)) return;
+        if (!(rod.get(any) instanceof net.minecraft.world.item.component.ItemContainerContents box)) return;
+        // Every slot in order, empty ones too, each a copy. Slot access is the loader's addition to this class
+        // (what Aquaculture itself uses), found by name: where a version doesn't have it, bait is left alone.
+        java.util.List<ItemStack> items = new java.util.ArrayList<>();
+        try {
+            int slots = (Integer) box.getClass().getMethod("getSlots").invoke(box);
+            java.lang.reflect.Method get = box.getClass().getMethod("getStackInSlot", int.class);
+            for (int i = 0; i < slots; i++) items.add(((ItemStack) get.invoke(box, i)).copy());
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return;
+        }
+        if (items.size() < 2) return;
+        ItemStack bait = items.get(1);
+        if (bait.isEmpty()) return;
+        if (!damageBait(bait)) {
+            if (bait.isDamageableItem()) bait.hurtAndBreak(1, (ServerLevel) player.level(), null, item -> bait.shrink(1));
+            else bait.shrink(1);
+        }
+        @SuppressWarnings("unchecked")
+        net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.ItemContainerContents> typed =
+                (net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.ItemContainerContents>) any;
+        rod.set(typed, net.minecraft.world.item.component.ItemContainerContents.fromItems(items));
+    }
+
+    /** Newer Aquaculture bait counts its own uses ({@code BaitItem.damageBait}): true if this bait did. */
+    private static boolean damageBait(ItemStack bait) {
+        try {
+            bait.getItem().getClass().getMethod("damageBait", ItemStack.class).invoke(bait.getItem(), bait);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /** The colour an item is dyed, or -1. */
+    static int dyeColor(ItemStack stack) {
+        net.minecraft.world.item.component.DyedItemColor dye = stack.get(net.minecraft.core.component.DataComponents.DYED_COLOR);
+        return dye == null ? -1 : dye.rgb() & 0xFFFFFF;
     }
 
     static void wearRod(ServerPlayer player, ItemStack rod, InteractionHand hand, int amount) {

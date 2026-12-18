@@ -10,5 +10,6 @@ import net.neoforged.fml.common.Mod;
 public class SalvageFishingClient {
     public SalvageFishingClient(IEventBus modBus) {
         modBus.addListener(ClientNet::register);
+        TestCommand.register();
     }
 }
