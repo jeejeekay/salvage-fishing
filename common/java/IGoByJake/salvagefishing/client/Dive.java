@@ -110,6 +110,8 @@ public final class Dive {
 
     /** How the player's tackle changes the dive (weight, bite window, line colour). */
     private final IGoByJake.salvagefishing.Gear gear;
+    /** Whether the rock is drawn from the terrain tile sheet (see {@link TerrainTiles}) or painted in the pool's own colours. */
+    private final boolean tiled;
     /** A void (space) dive: everything is handed to this (see {@link SpaceDive}); null for water and lava. */
     private final SpaceDive space;
 
@@ -120,6 +122,9 @@ public final class Dive {
         this.seed = p.seed();
         this.course = new DiveCourse(space != null ? 0L : p.seed(), DiveCourse.isLava(p.theme()));
         this.theme = Theme.of(p.theme(), p.colors());
+        // Rock comes from the theme's tile sheet, unless the pool has its own rock colours (mid, bottom, light).
+        int[] own = p.colors();
+        this.tiled = own == null || (own.length <= 2 || own[2] == 0) && (own.length <= 3 || own[3] == 0) && (own.length <= 5 || own[5] == 0);
         this.stacks = p.stacks();
         this.pos = p.pos();
         this.gear = p.gear() == null ? IGoByJake.salvagefishing.Gear.NONE : p.gear();
@@ -486,6 +491,13 @@ public final class Dive {
     private static final int SHAFT_DEPTH = 360;
     private Baked rockTex, farTex, shaftTex;
     private int rockH, farH;
+    /**
+     * The rock and floor as tiles from the theme's terrain sheet (see {@link TerrainTiles}): one entry per 8 px
+     * block, row by row, -1 = open, else the tile's column + 256 x its row. Null when the pool has its own rock
+     * colours: then the rock is painted in code (rockTex), as it always was.
+     */
+    private int[] tiles;
+    private int tileRows;
     /** Seagrass: {world x, ground y, length in texels, phase}. */
     private final java.util.List<float[]> weeds = new java.util.ArrayList<>();
     private int bakedFor = -1;
@@ -501,6 +513,7 @@ public final class Dive {
         if (farTex != null) farTex.release();
         if (shaftTex != null) shaftTex.release();
         rockTex = farTex = shaftTex = null;
+        tiles = null;
         bakedFor = -1;
     }
 
@@ -512,9 +525,13 @@ public final class Dive {
         String key = "dive/" + this.id + "_" + Integer.toHexString(System.identityHashCode(this));
         // the view's bottom goes at most 20% of a view past the floor
         rockH = DiveCourse.DEPTH + viewH / 5 + TILE * 2;
-        rockTex = new Baked(key + "_rock", pw, rockH);
-        paintRock(rockTex);
-        rockTex.upload();
+        if (tiled) {
+            layTiles();
+        } else {
+            rockTex = new Baked(key + "_rock", pw, rockH);
+            paintRock(rockTex);
+            rockTex.upload();
+        }
         farH = Math.round(DiveCourse.DEPTH * PARALLAX) + viewH + TILE;
         farTex = new Baked(key + "_far", pw, farH);
         paintFar(farTex);
@@ -563,6 +580,41 @@ public final class Dive {
     /** Is block (cx, cy) floor sand (under the shaft's last opening)? DEPTH isn't a multiple of 8: go by the centre. */
     private boolean sandAt(float cx, float cy) {
         return cy >= DiveCourse.DEPTH && cx >= course.left(DiveCourse.DEPTH - 1) && cx < course.right(DiveCourse.DEPTH - 1);
+    }
+
+    /**
+     * Picks a tile for every rock and floor block of the shaft (the rules are in {@link TerrainTiles}; they are the
+     * ones {@link #paintRock} paints by, so the first sheets look the same as the painted rock).
+     */
+    private void layTiles() {
+        int cols = DiveCourse.WIDTH / TILE;
+        tileRows = (rockH + TILE - 1) / TILE;
+        tiles = new int[cols * tileRows];
+        for (int row = 0; row < tileRows; row++) {
+            for (int tx = 0; tx < cols; tx++) {
+                float cx = -DiveCourse.WIDTH / 2F + tx * TILE + TILE / 2F, cy = row * TILE + TILE / 2F;
+                int at = row * cols + tx;
+                if (!solid(cx, cy)) {
+                    tiles[at] = -1;
+                    continue;
+                }
+                int pick = hash(tx, row, seed * 31 + 7) >>> 8;
+                boolean up = !solid(cx, cy - TILE);
+                if (sandAt(cx, cy)) {
+                    tiles[at] = (up ? 0 : 8) + (pick & 7) + 256 * TerrainTiles.ROW_FLOOR;
+                    continue;
+                }
+                int open = (up ? TerrainTiles.UP : 0) | (!solid(cx + TILE, cy) ? TerrainTiles.RIGHT : 0)
+                        | (!solid(cx, cy + TILE) ? TerrainTiles.DOWN : 0) | (!solid(cx - TILE, cy) ? TerrainTiles.LEFT : 0);
+                if (open != 0) {
+                    boolean shelf = up && (course.isShelfTop(row * TILE + TILE) || course.isShelfTop(row * TILE));
+                    tiles[at] = open + 256 * (shelf ? TerrainTiles.ROW_SHELF : pick & 1);
+                } else {
+                    int d = depthInRock(cx, cy);
+                    tiles[at] = d == 1 ? 256 * (pick & 1) : (d == 2 ? 0 : 8) + (pick & 7) + 256 * TerrainTiles.ROW_INSIDE;
+                }
+            }
+        }
     }
 
     /** The whole shaft's rock and floor, texture row = world depth. */
@@ -701,9 +753,29 @@ public final class Dive {
 
     /** Rock and floor; anything past the baked texture (only possible in a very tall view) as plain sand. */
     private void drawWalls(Gfx g) {
-        showBaked(g, rockTex, rockH, camTop, 0);
+        if (tiles != null) drawTiles(g);
+        else showBaked(g, rockTex, rockH, camTop, 0);
         int past = sy(rockH);
         if (past < py0 + ph) g.fill(px0, Math.max(py0, past), px0 + pw, py0 + ph, theme.lava ? 0xFF2A1A16 : 0xFFB09E6C);
+    }
+
+    /** The rock and floor tiles in view. The floor's first row starts at the floor line, not on a block line. */
+    private void drawTiles(Gfx g) {
+        int cols = DiveCourse.WIDTH / TILE, t = Math.round(camTop);
+        int first = Math.max(0, Math.floorDiv(t, TILE)), last = Math.min(tileRows - 1, (t + ph) / TILE);
+        for (int row = first; row <= last; row++) {
+            int wy = row * TILE;
+            for (int tx = 0; tx < cols; tx++) {
+                int code = tiles[row * cols + tx];
+                if (code < 0) continue;
+                int u = (code & 255) * TILE, v = (code >> 8) * TILE, y = wy, h = TILE;
+                if ((code >> 8) == TerrainTiles.ROW_FLOOR && wy < DiveCourse.DEPTH) {
+                    y = DiveCourse.DEPTH; // only the top of the tile shows
+                    h = wy + TILE - DiveCourse.DEPTH;
+                }
+                g.terrain(theme.lava, px0 + tx * TILE, py0 + y - t, u, v, TILE, h);
+            }
+        }
     }
 
     /** The far wall (half-speed scroll) and the light shafts (swaying a little). */

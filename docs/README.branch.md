@@ -73,14 +73,26 @@ hook. Salvage Fishing ships one for **Ore Fish Farm's** bobber hanging over the 
 
 Everything is data-driven; no code is needed to add liquids or change what's caught.
 
+### Terrain tile sheets
+
+The rock walls, the rocks standing in the shaft and the floor are put together from 8 x 8 tiles in
+`assets/salvagefishing/textures/gui/terrain_water.png` and `terrain_lava.png` (128 x 40: 16 columns x 5 rows), so a
+resource pack can repaint the terrain.
+
+- **Rows 0 and 1**: rock that touches open water or lava, two versions of each tile. The **column says which sides
+  are open**: add 1 if open above, 2 on the right, 4 below, 8 on the left (column 0: no open side; column 3: open
+  above and right, an outer corner; column 15: a lone block).
+- **Row 2**: the same for a block whose top is a shelf catches rest on (a brighter top); odd columns only.
+- **Row 3**: inside the rock: columns 0-7 one block in, 8-15 deep inside (8 versions each).
+- **Row 4**: the floor: columns 0-7 its top row, 8-15 under it (8 versions each).
+
+Transparent pixels show the water behind. `tools/preview_terrain.py <sheet> <out.png> [--lava]` (on the `source`
+branch) shows a sheet as a dive without the game.
+
 ### Trying a game without fishing (1.20.1)
 
 `/salvagefishing test void` opens the void game with a made-up field (vanilla fish and End things); nothing is sent
 to the server and nothing is caught for real. When a dive ends the next starts; Esc leaves.
-
-`/salvagefishing test lasso` is an **experiment**: the same field, but the line is a wall, as in a light-cycle game.
-Touching a catch does nothing. Close a loop of line round one or more catches to catch them; cross your line with
-nothing inside and the dive ends. Fish turn back when they meet the line, so it can cut them off.
 
 ### Dive pools
 
@@ -99,7 +111,7 @@ nothing inside and the dive ends. Fish turn back when they meet the line, so it 
 | `theme` | `water`, `lava` or `void`: the look, and how the dive plays (see Lava and Void above) |
 | `hook` *(optional)* | Only bobbers of this entity type dive here (e.g. a mod's lava bobber) |
 | `direct` *(optional)* | `true`: catches go straight to the inventory instead of flying out (for liquids that would burn them) |
-| `colors` *(optional)* | Any of `sky, top, mid, bottom, foam, light, deep, bubble` as `"#RRGGBB"` or `"#AARRGGBB"` |
+| `colors` *(optional)* | Any of `sky, top, mid, bottom, foam, light, deep, bubble` as `"#RRGGBB"` or `"#AARRGGBB"`. A pool that sets `mid`, `bottom` or `light` gets its rock painted in those colours instead of from the terrain tile sheet (below) |
 | `floor_loot_table` *(optional)* | The floor treasure's table (see below) |
 
 Salvage Fishing ships `salvagefishing:water` (any bobber, vanilla's fishing table), two lava pools for other

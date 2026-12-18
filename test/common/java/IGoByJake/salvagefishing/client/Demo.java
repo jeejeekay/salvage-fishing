@@ -84,9 +84,7 @@ public final class Demo {
                 set("heading", -1.4F);
             }
             case 920 -> end("CATCH", 0);
-            case 980 -> open(mc, 21L, "lasso");                 // the lasso test: the line as a wall
-            case 1010 -> screen.dive.key(Dive.KEY_LEFT, true);  // a full turn closes a loop (empty: the dive ends)
-            case 1120 -> {
+            case 980 -> {
                 mark("demo-done.txt", "ok");
                 mc.stop();
             }

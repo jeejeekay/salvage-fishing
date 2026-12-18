@@ -6,7 +6,7 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.common.MinecraftForge;
 
 /**
- * {@code /salvagefishing test void} and {@code /salvagefishing test lasso}: client-only commands that open a
+ * {@code /salvagefishing test void}: a client-only command that opens a
  * made-up dive (see {@link TestDives}) for trying a game out without fishing. Nothing reaches the server.
  */
 public final class TestCommand {
@@ -16,8 +16,7 @@ public final class TestCommand {
     public static void register() {
         MinecraftForge.EVENT_BUS.addListener((RegisterClientCommandsEvent e) -> e.getDispatcher().register(
                 Commands.literal("salvagefishing").then(Commands.literal("test")
-                        .then(Commands.literal("void").executes(c -> open("void")))
-                        .then(Commands.literal("lasso").executes(c -> open("lasso"))))));
+                        .then(Commands.literal("void").executes(c -> open("void"))))));
     }
 
     private static int open(String mode) {
