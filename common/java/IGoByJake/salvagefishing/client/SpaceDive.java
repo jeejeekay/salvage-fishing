@@ -242,7 +242,10 @@ final class SpaceDive {
         // Lasso: has the hook crossed its own line? Then the loop it closed catches what is inside, or, empty, ends
         // the dive.
         if (lasso) {
+            // crossed it in this step, or come up against it (a hook running back along its own line touches it
+            // without ever crossing)
             int hit = crossing(ox, oy, hx, hy, pathN - PATH_SKIP);
+            if (hit < 0) hit = touching(hx, hy, pathN - PATH_SKIP, 1.6F);
             if (hit >= 0) {
                 closeLoop(hit);
                 return;
@@ -311,6 +314,19 @@ final class SpaceDive {
             float d1 = side(cx, cy, dx, dy, ax, ay), d2 = side(cx, cy, dx, dy, bx, by);
             float d3 = side(ax, ay, bx, by, cx, cy), d4 = side(ax, ay, bx, by, dx, dy);
             if ((d1 > 0) != (d2 > 0) && (d3 > 0) != (d4 > 0)) return i;
+        }
+        return -1;
+    }
+
+    /** Is (x, y) within {@code r} of the line's segments 0..upTo-1? Gives the first such segment, or -1. */
+    private int touching(float x, float y, int upTo, float r) {
+        for (int i = 0; i + 1 < upTo; i++) {
+            float cx = pathX[i], cy = pathY[i];
+            if (Math.abs(cx - x) > r + 42 || Math.abs(cy - y) > r + 42) continue;
+            float dx = pathX[i + 1] - cx, dy = pathY[i + 1] - cy, len2 = dx * dx + dy * dy;
+            float t = len2 <= 0 ? 0 : clamp(((x - cx) * dx + (y - cy) * dy) / len2, 0, 1);
+            float ex = cx + dx * t - x, ey = cy + dy * t - y;
+            if (ex * ex + ey * ey <= r * r) return i;
         }
         return -1;
     }
