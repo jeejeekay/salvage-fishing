@@ -31,6 +31,7 @@
       },
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "forge-1.20.1",
           "data-1.20",
@@ -74,6 +75,7 @@
       },
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "neo-base",
           "data-1.20",
@@ -122,6 +124,7 @@
       ],
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "neo-base",
           "neo-1.20.6",
@@ -173,6 +176,7 @@
       ],
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "neo-base",
           "neo-1.20.6",
@@ -227,6 +231,7 @@
       ],
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "neo-base",
           "neo-1.20.6",
@@ -284,6 +289,7 @@
       ],
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "neo-base",
           "neo-1.20.6",
@@ -343,6 +349,7 @@
       ],
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "neo-base",
           "neo-1.20.6",
@@ -404,6 +411,7 @@
       ],
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "neo-base",
           "neo-1.20.6",
@@ -467,6 +475,7 @@
       ],
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "neo-base",
           "neo-1.20.6",
@@ -542,6 +551,7 @@
       ],
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "layers": [
           "neo-base",
           "neo-1.20.6",
@@ -619,6 +629,7 @@
       "demo": "world",
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "unobfuscated": true,
         "layers": [
           "neo-base",
@@ -732,6 +743,7 @@
       "demo": "world",
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "unobfuscated": true,
         "layers": [
           "neo-base",
@@ -845,6 +857,7 @@
       "demo": "world",
       "fabric": {
         "gradle": "9.8.2",
+        "ci_java": 25,
         "unobfuscated": true,
         "layers": [
           "neo-base",
