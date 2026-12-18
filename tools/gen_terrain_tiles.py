@@ -5,7 +5,8 @@ These reproduce the rock the game used to paint in code (4 x 4 "texels" of 2 px 
 tops, softer sides, dark undersides, worn outer corners, darker inside), so that the look didn't change the day the
 game switched to tiles. Codex and Jake redraw the sheets from here.
 
-RE-RUNNING THIS OVERWRITES THE SHEETS IN USE. Pass an output folder to try things out:  gen_terrain_tiles.py /tmp/x
+RE-RUNNING THIS OVERWRITES THE SHEETS IN USE, which are no longer this script's output: Codex redrew them on
+2026-12-17 and Jake may edit them by hand. Pass an output folder to try things out:  gen_terrain_tiles.py /tmp/x
 
 THE SHEET: 128 x 40 px, tiles of 8 x 8, 16 columns x 5 rows.
   Rows 0 and 1  rock that touches open water / lava: two versions of each tile (the game picks one per block).

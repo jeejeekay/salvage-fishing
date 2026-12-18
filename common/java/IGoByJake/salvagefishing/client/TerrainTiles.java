@@ -17,7 +17,8 @@ package IGoByJake.salvagefishing.client;
  *   <li><b>Row 4</b>: the floor: columns 0-7 its top row (8 versions), 8-15 under the top (8 versions).</li>
  * </ul>
  * Transparent pixels show the water behind (worn outer corners). {@code tools/gen_terrain_tiles.py} painted the
- * first sheets (the look the game used to paint in code); {@code tools/preview_terrain.py} shows a sheet as a dive
+ * first sheets (the look the game used to paint in code); the sheets in use were redrawn from them by Codex
+ * (2026-12-17), so don't re-run that script over them. {@code tools/preview_terrain.py} shows a sheet as a dive
  * without the game.
  *
  * <p>A pool that sets its own {@code mid}, {@code bottom} or {@code light} colour still gets rock painted in those
