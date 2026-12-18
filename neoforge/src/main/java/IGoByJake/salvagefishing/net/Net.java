@@ -2,6 +2,7 @@ package IGoByJake.salvagefishing.net;
 
 import IGoByJake.salvagefishing.DiveServer;
 import IGoByJake.salvagefishing.DiveStart;
+import IGoByJake.salvagefishing.Gear;
 import IGoByJake.salvagefishing.Ids;
 import IGoByJake.salvagefishing.Platform;
 import net.minecraft.network.FriendlyByteBuf;
@@ -73,7 +74,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlerEvent event) {
-        IPayloadRegistrar registrar = event.registrar(Platform.MODID).versioned("2");
+        IPayloadRegistrar registrar = event.registrar(Platform.MODID).versioned("7"); // 7: as Forge 1.20.1's network version 7 (1.16.0): tackle effects, lava paths, ledges and drifting rocks, void dives
         registrar.play(Start.ID, buf -> new Start(readStart(buf)), handler -> handler.client((p, ctx) -> ctx.workHandler().execute(() -> {
             if (FMLEnvironment.dist.isClient()) IGoByJake.salvagefishing.client.ClientDive.start(p.dive());
         })));
@@ -108,6 +109,12 @@ public final class Net {
             buf.writeItem(p.stacks().get(i));
             for (float f : p.pos().get(i)) buf.writeFloat(f);
         }
+        Gear g = p.gear() == null ? Gear.NONE : p.gear();
+        buf.writeFloat(g.sink());
+        buf.writeFloat(g.steer());
+        buf.writeFloat(g.flow());
+        buf.writeFloat(g.reach());
+        buf.writeInt(g.lineColor());
     }
 
     static DiveStart readStart(FriendlyByteBuf buf) {
@@ -124,6 +131,7 @@ public final class Net {
             for (int k = 0; k < DiveStart.FIELDS; k++) f[k] = buf.readFloat();
             pos.add(f);
         }
-        return new DiveStart(id, seed, theme, colors, stacks, pos);
+        Gear gear = new Gear(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readInt());
+        return new DiveStart(id, seed, theme, colors, stacks, pos, gear);
     }
 }
