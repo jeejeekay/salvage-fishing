@@ -1,0 +1,150 @@
+900/3790 downloads
+1000/3790 downloads
+1100/3790 downloads
+1200/3790 downloads
+1300/3790 downloads
+1400/3790 downloads
+1500/3790 downloads
+1600/3790 downloads
+1700/3790 downloads
+1800/3790 downloads
+1900/3790 downloads
+2000/3790 downloads
+2100/3790 downloads
+2200/3790 downloads
+2300/3790 downloads
+2400/3790 downloads
+2500/3790 downloads
+2600/3790 downloads
+2700/3790 downloads
+2800/3790 downloads
+2900/3790 downloads
+3000/3790 downloads
+3100/3790 downloads
+3200/3790 downloads
+3300/3790 downloads
+3400/3790 downloads
+3500/3790 downloads
+3600/3790 downloads
+3700/3790 downloads
+Downloaded 3790 files with a total size of 628 MiB
+
+> Task :writeSelftestServerLegacyClasspath
+> Task :prepareSelftestServerRun
+> Task :processSelftestResources NO-SOURCE
+> Task :selftestClasses
+
+> Task :runSelftestServer
+2026-12-18 17:56:31,853 main WARN Advanced terminal features are not available in this environment
+[17:56:32] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher running: args [--launchTarget, forgeserveruserdev, --gameDir, ., --fml.neoForgeVersion, 20.4.253, --fml.fmlVersion, 2.0.17, --fml.mcVersion, 1.20.4, --fml.neoFormVersion, 20240627.114801, --nogui]
+[17:56:32] [main/INFO] [cp.mo.mo.Launcher/MODLAUNCHER]: ModLauncher 10.0.9+10.0.9+main.dcd20f30 starting: java version 17.0.21.1 by Eclipse Adoptium; OS Linux arch amd64 version 7.0.0-1024-azure
+[17:56:32] [main/WARN] [ne.ne.fm.lo.FMLConfig/CORE]: Configuration file /home/runner/work/salvage-fishing/salvage-fishing/neoforge/run/selftest/config/fml.toml is not correct. Correcting
+[17:56:32] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [disableConfigWatcher] was corrected from null to false
+[17:56:32] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSkipGLVersions] was corrected from null to []
+[17:56:32] [main/INFO] [ne.ne.fm.lo.FMLConfig/CORE]: Incorrect key [earlyWindowSquir] was corrected from null to false
+[17:56:32] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: ImmediateWindowProvider not loading because launch target is forgeserveruserdev
+[17:56:32] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.5 Source=union:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.13.4+mixin.0.8.5/8adf0cff1795a169141b9e16ad7b9f6e2527a990/sponge-mixin-0.13.4+mixin.0.8.5.jar%2389!/ Service=ModLauncher Env=SERVER
+[17:56:32] [main/INFO] [ne.ne.fm.lo.mo.JarInJarDependencyLocator/]: Found 1 dependencies adding them to mods collection
+[17:56:33] [main/INFO] [cp.mo.mo.LaunchServiceHandler/MODLAUNCHER]: Launching target 'forgeserveruserdev' with arguments [--gameDir, ., --nogui]
+[17:56:37] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:56:37] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:56:37] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:56:37] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[17:56:37] [main/WARN] [minecraft/Commands]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[17:56:37] [modloading-worker-0/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 20.4.253, for MC 1.20.4 with MCP 20240627.114801
+[17:56:37] [main/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Configuration file /home/runner/work/salvage-fishing/salvage-fishing/neoforge/run/selftest/config/neoforge-common.toml is not correct. Correcting
+[17:56:37] [main/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key general was corrected from null to its default, SimpleCommentedConfig:{}. 
+[17:56:37] [main/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key general.splitPacketMaxSizeLimitMb was corrected from null to its default, 128. 
+[17:56:37] [main/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key general.maxAdhocChannelLimit was corrected from null to its default, 2048. 
+[17:56:37] [main/INFO] [mojang/YggdrasilAuthenticationService]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[17:56:37] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/moddev/artifacts/neoforge-20.4.253.jar%23124!/assets/.mcassetsroot' uses unexpected schema
+[17:56:37] [main/WARN] [minecraft/VanillaPackResourcesBuilder]: Assets URL 'union:/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/moddev/artifacts/neoforge-20.4.253.jar%23124!/data/.mcassetsroot' uses unexpected schema
+[17:56:38] [main/INFO] [minecraft/Main]: No existing world data, creating new world
+[17:56:38] [main/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+[17:56:38] [main/INFO] [minecraft/RecipeManager]: Loaded 7 recipes
+[17:56:38] [main/INFO] [minecraft/AdvancementTree]: Loaded 1271 advancements
+[17:56:39] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 1.20.4
+[17:56:39] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[17:56:39] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[17:56:39] [Server thread/INFO] [minecraft/MinecraftServer]: Generating keypair
+[17:56:39] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[17:56:39] [Server thread/INFO] [minecraft/ServerConnectionListener]: Using epoll channel type
+[17:56:39] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[17:56:39] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[17:56:39] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[17:56:39] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[17:56:39] [Server thread/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Configuration file /home/runner/work/salvage-fishing/salvage-fishing/neoforge/run/selftest/config/neoforge-server.toml is not correct. Correcting
+[17:56:39] [Server thread/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key server was corrected from null to its default, SimpleCommentedConfig:{}. 
+[17:56:39] [Server thread/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key server.removeErroringBlockEntities was corrected from null to its default, false. 
+[17:56:39] [Server thread/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key server.removeErroringEntities was corrected from null to its default, false. 
+[17:56:39] [Server thread/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key server.fullBoundingBoxLadders was corrected from null to its default, false. 
+[17:56:39] [Server thread/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key server.permissionHandler was corrected from null to its default, neoforge:default_handler. 
+[17:56:39] [Server thread/WARN] [ne.ne.ne.co.ModConfigSpec/CORE]: Incorrect key server.advertiseDedicatedServerToLan was corrected from null to its default, true. 
+[17:56:39] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[17:56:39] [Server thread/INFO] [minecraft/MinecraftServer]: Preparing start region for dimension minecraft:overworld
+[17:56:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[17:56:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 0%
+[17:56:40] [worldgen/INFO] [minecraft/LoggerChunkProgressListener]: Preparing spawn area: 39%
+[17:56:41] [Server thread/INFO] [minecraft/LoggerChunkProgressListener]: Time elapsed: 1453 ms
+[17:56:41] [Server thread/INFO] [minecraft/DedicatedServer]: Done (1.981s)! For help, type "help"
+[17:56:41] [Server thread/INFO] [ne.ne.ne.ga.GameTestHooks/]: Enabled Gametest Namespaces: []
+[17:56:41] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[selftest] PASS pools loaded (4 pool(s))
+[selftest] PASS water has a pool
+[selftest] PASS lava has no pool
+[selftest] PASS pool's loot table exists (minecraft:gameplay/fishing)
+[selftest] PASS floor default table exists (salvagefishing:floor/water_default)
+[selftest] PASS unknown table is empty
+[selftest] PASS bobber id (minecraft:fishing_bobber)
+[selftest] PASS dimension id (minecraft:overworld)
+[selftest] PASS fishing rod is a rod
+[selftest] PASS stick is not a rod
+[selftest] PASS shafts fill (most catches in a dive: 11)
+[selftest] PASS floor treasure in every dive (20 of 20)
+[selftest] PASS start message round trip (11 catches)
+[selftest] PASS lava base table exists (salvagefishing:fishing/lava)
+[selftest] PASS void base table exists (an empty placeholder) (salvagefishing:fishing/void)
+[selftest] PASS a lava pool with no table uses the base table (salvagefishing:fishing/lava)
+[selftest] PASS lava shafts fill from the base table (fewest catches in a dive: 3, not cooked cod or salmon: 0)
+[selftest] PASS lava fish swim loops clear of rock (85 loops, 0 through rock)
+[selftest] PASS lava ledges come in pairs from opposite walls, with no straight way down between them (79 pairs, 0 wrong)
+[selftest] PASS drifting lava rocks go from wall to wall and stay between them (100 rocks, 0 wrong)
+[selftest] PASS lava zig-zags reach both edges of the open lava (94 zig-zags, 0 short)
+[selftest] PASS lava start message round trip (5 catches)
+[selftest] PASS the Overworld uses a pool's main table (minecraft:gameplay/fishing)
+[selftest] PASS the Nether uses a pool's Nether table (by dimension) (salvagefishing:fishing/lava)
+[selftest] PASS the Nether uses a pool's Nether table (by ceiling) (salvagefishing:fishing/lava)
+[selftest] PASS a Nether table that doesn't exist falls back to the main one (minecraft:gameplay/fishing)
+[selftest] PASS pools for other mods' lava bobbers are loaded, and leave a vanilla bobber alone (2 pool(s))
+[selftest] PASS a vanilla bobber in water is seen to float within a second (0 never, slowest 8 ticks in the water)
+[selftest] PASS a vanilla bobber sinking through lava is not taken for floating (0 of 5 drops)
+[selftest] PASS luck / lure of a plain rod (0 / 0)
+[selftest] PASS a catch wears the rod by 1 (the rod reels itself in) (damage 1)
+[selftest] PASS the angler's bobber is put back after the rod reels in (FishingHook['Fishing Bobber'/13, l='ServerLevel[world]', x=0.50, y=65.62, z=0.80])
+[selftest] PASS a vanilla rod reels in through its own code (not the fallback) (reeled true, damage 3)
+[selftest] PASS the luck and lure a bobber was cast with are read (3 / 2)
+[selftest] PASS luck and lure are the higher of the rod's enchantments and the bobber's (luck 3 / 2, lure 3 / 3)
+[selftest] PASS a plain bobber has no tackle effects (Gear[sink=1.0, steer=1.0, flow=1.0, reach=1.0, lineColor=0])
+[selftest] PASS hook weight, bite window and line colour become dive effects (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552] / Gear[sink=1.0, steer=1.3, flow=1.3, reach=1.3228756, lineColor=0])
+[selftest] PASS double catch chance and catch sound are read
+[selftest] PASS tackle effects survive the network (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552])
+[selftest] PASS a pool with no liquid matches its bobber only out of any liquid
+[selftest] PASS the void pool for Ore Fish Farm's bobber is loaded
+[selftest] PASS a bobber hanging still over open void hovers (not at once, not falling, not over ground) (early false, hovered true, falling false, over ground false)
+[selftest] PASS void dives fill the field: fish swim, the rest drift (11 catches, 5 swimming, 0 outside, 0 wrong kind)
+[selftest] PASS void start message round trip
+[selftest] RESULT PASS
+[17:56:42] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[17:56:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[17:56:42] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[17:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[17:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[17:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[17:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:56:43] [Server thread/INFO] [minecraft/MinecraftServer]: ThreadedAnvilChunkStorage: All dimensions are saved
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797616578475.json
+
+BUILD SUCCESSFUL in 26s
+8 actionable tasks: 5 executed, 3 up-to-date
