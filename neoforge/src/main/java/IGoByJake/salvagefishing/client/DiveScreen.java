@@ -14,12 +14,23 @@ import net.minecraft.network.chat.Component;
  */
 public class DiveScreen extends Screen {
     final Dive dive;
+    /** A test dive's mode (see {@link TestDives}), or null for a real dive. */
+    private final String test;
+    private boolean left;
 
     public DiveScreen(DiveStart start) {
         super(Component.translatable("salvagefishing.title"));
+        this.test = null;
         this.dive = new Dive(start, (id, kind, index) -> {
             if (Minecraft.getInstance().getConnection() != null) ClientNet.sendResult(id, kind, index);
         });
+    }
+
+    /** A test dive: made up here, nothing sent to the server. When it ends another starts, until Esc. */
+    public DiveScreen(String testMode) {
+        super(Component.translatable("salvagefishing.title"));
+        this.test = testMode;
+        this.dive = new Dive(TestDives.start(testMode, System.nanoTime()), (id, kind, index) -> { });
     }
 
     @Override
@@ -79,11 +90,14 @@ public class DiveScreen extends Screen {
 
     @Override
     public void tick() {
-        if (dive.done()) Minecraft.getInstance().setScreen(null);
+        if (!dive.done()) return;
+        if (test != null && !left) ClientDive.open(new DiveScreen(test));
+        else Minecraft.getInstance().setScreen(null);
     }
 
     @Override
     public void onClose() {
+        left = true;
         dive.close();
         super.onClose();
     }
