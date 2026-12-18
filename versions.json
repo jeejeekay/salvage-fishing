@@ -28,6 +28,27 @@
         "forge_version_range": "[47,)",
         "loader_version_range": "[47,)",
         "mc_label": "1.20.1"
+      },
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "forge-1.20.1",
+          "data-1.20",
+          "fabric-1.20.1"
+        ],
+        "props": {
+          "minecraft_version": "1.20.1",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.92.13+1.20.1",
+          "minecraft_dep": ">=1.20 <=1.20.1",
+          "mc_label": "1.20-1.20.1"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
       }
     },
     "1.20.4": {
@@ -50,6 +71,27 @@
         "neo_version_range": "[20.4.0,)",
         "loader_version_range": "[2,)",
         "mc_label": "1.20.4"
+      },
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "neo-base",
+          "data-1.20",
+          "fabric-1.20.1"
+        ],
+        "props": {
+          "minecraft_version": "1.20.4",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.97.3+1.20.4",
+          "minecraft_dep": ">=1.20.3 <=1.20.4",
+          "mc_label": "1.20.3-1.20.4"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
       }
     },
     "1.20.6": {
@@ -77,7 +119,30 @@
       },
       "remove": [
         "src/main/resources/META-INF/mods.toml"
-      ]
+      ],
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "data-1.20.5",
+          "fabric-1.20.1",
+          "fabric-1.20.6"
+        ],
+        "props": {
+          "minecraft_version": "1.20.6",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.100.8+1.20.6",
+          "minecraft_dep": ">=1.20.5 <=1.20.6",
+          "mc_label": "1.20.5-1.20.6"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
+      }
     },
     "1.21.1": {
       "loader": "neoforge",
@@ -105,7 +170,32 @@
       },
       "remove": [
         "src/main/resources/META-INF/mods.toml"
-      ]
+      ],
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1"
+        ],
+        "props": {
+          "minecraft_version": "1.21.1",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.116.19+1.21.1",
+          "minecraft_dep": ">=1.21 <=1.21.1",
+          "mc_label": "1.21-1.21.1"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
+      }
     },
     "1.21.3": {
       "loader": "neoforge",
@@ -134,7 +224,34 @@
       },
       "remove": [
         "src/main/resources/META-INF/mods.toml"
-      ]
+      ],
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "neo-1.21.3",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1",
+          "fabric-1.21.3"
+        ],
+        "props": {
+          "minecraft_version": "1.21.3",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.114.1+1.21.3",
+          "minecraft_dep": ">=1.21.2 <=1.21.3",
+          "mc_label": "1.21.2-1.21.3"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
+      }
     },
     "1.21.4": {
       "loader": "neoforge",
@@ -164,7 +281,35 @@
       },
       "remove": [
         "src/main/resources/META-INF/mods.toml"
-      ]
+      ],
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "neo-1.21.3",
+          "neo-1.21.4",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1",
+          "fabric-1.21.3"
+        ],
+        "props": {
+          "minecraft_version": "1.21.4",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.119.4+1.21.4",
+          "minecraft_dep": "1.21.4",
+          "mc_label": "1.21.4"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
+      }
     },
     "1.21.5": {
       "loader": "neoforge",
@@ -195,7 +340,36 @@
       },
       "remove": [
         "src/main/resources/META-INF/mods.toml"
-      ]
+      ],
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "neo-1.21.3",
+          "neo-1.21.4",
+          "neo-1.21.5",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1",
+          "fabric-1.21.3"
+        ],
+        "props": {
+          "minecraft_version": "1.21.5",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.128.2+1.21.5",
+          "minecraft_dep": "1.21.5",
+          "mc_label": "1.21.5"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
+      }
     },
     "1.21.8": {
       "loader": "neoforge",
@@ -227,7 +401,37 @@
       },
       "remove": [
         "src/main/resources/META-INF/mods.toml"
-      ]
+      ],
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "neo-1.21.3",
+          "neo-1.21.4",
+          "neo-1.21.5",
+          "neo-1.21.8",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1",
+          "fabric-1.21.3"
+        ],
+        "props": {
+          "minecraft_version": "1.21.8",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.136.1+1.21.8",
+          "minecraft_dep": ">=1.21.6 <=1.21.8",
+          "mc_label": "1.21.6-1.21.8"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
+      }
     },
     "1.21.10": {
       "loader": "neoforge",
@@ -260,7 +464,39 @@
       },
       "remove": [
         "src/main/resources/META-INF/mods.toml"
-      ]
+      ],
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "neo-1.21.3",
+          "neo-1.21.4",
+          "neo-1.21.5",
+          "neo-1.21.8",
+          "neo-1.21.10",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1",
+          "fabric-1.21.3",
+          "fabric-1.21.10"
+        ],
+        "props": {
+          "minecraft_version": "1.21.10",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.138.4+1.21.10",
+          "minecraft_dep": ">=1.21.9 <=1.21.10",
+          "mc_label": "1.21.9-1.21.10"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
+      }
     },
     "1.21.11": {
       "loader": "neoforge",
@@ -303,7 +539,39 @@
           ".dimension().location()",
           ".dimension().identifier()"
         ]
-      ]
+      ],
+      "fabric": {
+        "gradle": "9.8.2",
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "neo-1.21.3",
+          "neo-1.21.4",
+          "neo-1.21.5",
+          "neo-1.21.8",
+          "neo-1.21.10",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1",
+          "fabric-1.21.3",
+          "fabric-1.21.10"
+        ],
+        "props": {
+          "minecraft_version": "1.21.11",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.141.7+1.21.11",
+          "minecraft_dep": "1.21.11",
+          "mc_label": "1.21.11"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ]
+      }
     },
     "26.1": {
       "loader": "neoforge",
@@ -348,7 +616,59 @@
           ".dimension().identifier()"
         ]
       ],
-      "demo": "world"
+      "demo": "world",
+      "fabric": {
+        "gradle": "9.8.2",
+        "unobfuscated": true,
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "neo-1.21.3",
+          "neo-1.21.4",
+          "neo-1.21.5",
+          "neo-1.21.8",
+          "neo-1.21.10",
+          "neo-26.1",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1",
+          "fabric-1.21.3",
+          "fabric-1.21.10"
+        ],
+        "props": {
+          "minecraft_version": "26.1.2",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.155.4+26.1.2",
+          "minecraft_dep": ">=26.1 <=26.1.2",
+          "mc_label": "26.1-26.1.2"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ],
+        "replace": [
+          [
+            ".playS2C()",
+            ".clientboundPlay()"
+          ],
+          [
+            ".playC2S()",
+            ".serverboundPlay()"
+          ],
+          [
+            "ClientCommandManager",
+            "ClientCommands"
+          ],
+          [
+            ".registerReloader(",
+            ".registerReloadListener("
+          ]
+        ]
+      }
     },
     "26.2": {
       "loader": "neoforge",
@@ -409,7 +729,59 @@
           "Minecraft.getInstance().gui.screen() instanceof"
         ]
       ],
-      "demo": "world"
+      "demo": "world",
+      "fabric": {
+        "gradle": "9.8.2",
+        "unobfuscated": true,
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "neo-1.21.3",
+          "neo-1.21.4",
+          "neo-1.21.5",
+          "neo-1.21.8",
+          "neo-1.21.10",
+          "neo-26.1",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1",
+          "fabric-1.21.3",
+          "fabric-1.21.10"
+        ],
+        "props": {
+          "minecraft_version": "26.2",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.161.1+26.2",
+          "minecraft_dep": "26.2",
+          "mc_label": "26.2"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ],
+        "replace": [
+          [
+            ".playS2C()",
+            ".clientboundPlay()"
+          ],
+          [
+            ".playC2S()",
+            ".serverboundPlay()"
+          ],
+          [
+            "ClientCommandManager",
+            "ClientCommands"
+          ],
+          [
+            ".registerReloader(",
+            ".registerReloadListener("
+          ]
+        ]
+      }
     },
     "26.3": {
       "loader": "neoforge",
@@ -470,7 +842,59 @@
           "Minecraft.getInstance().gui.screen() instanceof"
         ]
       ],
-      "demo": "world"
+      "demo": "world",
+      "fabric": {
+        "gradle": "9.8.2",
+        "unobfuscated": true,
+        "layers": [
+          "neo-base",
+          "neo-1.20.6",
+          "neo-1.21.1",
+          "neo-1.21.3",
+          "neo-1.21.4",
+          "neo-1.21.5",
+          "neo-1.21.8",
+          "neo-1.21.10",
+          "neo-26.1",
+          "data-1.21",
+          "fabric-1.20.1",
+          "fabric-1.20.6",
+          "fabric-1.21.1",
+          "fabric-1.21.3",
+          "fabric-1.21.10"
+        ],
+        "props": {
+          "minecraft_version": "26.3",
+          "loader_version": "0.20.1",
+          "loom_version": "1.19-SNAPSHOT",
+          "fabric_api_version": "0.169.0+26.3",
+          "minecraft_dep": "26.3",
+          "mc_label": "26.3"
+        },
+        "remove": [
+          "src/main/resources/META-INF/mods.toml",
+          "src/main/resources/META-INF/neoforge.mods.toml",
+          "src/main/resources/pack.mcmeta"
+        ],
+        "replace": [
+          [
+            ".playS2C()",
+            ".clientboundPlay()"
+          ],
+          [
+            ".playC2S()",
+            ".serverboundPlay()"
+          ],
+          [
+            "ClientCommandManager",
+            "ClientCommands"
+          ],
+          [
+            ".registerReloader(",
+            ".registerReloadListener("
+          ]
+        ]
+      }
     },
     "26.4": {
       "loader": "neoforge",
