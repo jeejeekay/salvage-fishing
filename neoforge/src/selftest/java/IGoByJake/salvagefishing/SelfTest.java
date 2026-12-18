@@ -64,8 +64,10 @@ public final class SelfTest {
      * what it makes of each. The blocks are put back afterwards.
      */
     private static void floatTest(ServerLevel level, ServerPlayer angler) {
-        net.minecraft.core.BlockPos spawn = level.getSharedSpawnPos();
-        net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(spawn.getX(), level.getMaxBuildHeight() - 12, spawn.getZ());
+        // near the top of the world, in the chunk at 0, 0 (loaded here if it isn't)
+        level.getChunk(0, 0);
+        int top = level.dimensionType().minY() + level.dimensionType().height();
+        net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(4, top - 12, 4);
         ItemStack held = angler.getMainHandItem();
         Vec3 was = angler.position();
         angler.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
@@ -77,8 +79,8 @@ public final class SelfTest {
                 for (int x = 0; x < 3; x++) for (int y = 0; y < 3; y++) for (int z = 0; z < 3; z++) level.setBlock(base.offset(x, y, z), liquid, 2);
                 int slowest = 0, never = 0, wrongly = 0;
                 for (double[] d : drops) {
-                    FishingHook bobber = new FishingHook(angler, level, 0, 0);
-                    bobber.moveTo(base.getX() + 1.5, base.getY() + 3.6, base.getZ() + 1.5, 0, 0);
+                    FishingHook bobber = TestKit.cast(angler, level, 0, 0);
+                    bobber.setPos(base.getX() + 1.5, base.getY() + 3.6, base.getZ() + 1.5);
                     bobber.setDeltaMovement(d[0], d[1], d[2]);
                     DiveServer.Settle settle = new DiveServer.Settle(bobber.getId());
                     int inLiquid = 0, floatedAt = -1;
@@ -248,7 +250,7 @@ public final class SelfTest {
         check("luck / lure of a plain rod", Platform.luck(angler, rod) == 0 && Platform.lure(angler, rod) == 0,
                 Platform.luck(angler, rod) + " / " + Platform.lure(angler, rod));
         DiveServer.Session session = new DiveServer.Session(1, hook, pool, List.of(), level.getGameTime());
-        FishingHook out = new FishingHook(angler, level, 0, 0); // the angler's bobber while the dive runs
+        FishingHook out = TestKit.cast(angler, level, 0, 0); // the angler's bobber while the dive runs
         DiveServer.award(angler, session, new ItemStack(Items.COD));
         check("a catch wears the rod by 1 (the rod reels itself in)", rod.getDamageValue() == 1, "damage " + rod.getDamageValue());
         check("the angler's bobber is put back after the rod reels in", angler.fishing == out, String.valueOf(angler.fishing));
@@ -258,13 +260,13 @@ public final class SelfTest {
 
         // The bobber's own luck and lure (what the rod cast it with: Aquaculture's hooks and bait add to them),
         // counted as the higher of that and the rod's enchantments.
-        FishingHook cast = new FishingHook(angler, level, 3, 2);
+        FishingHook cast = TestKit.cast(angler, level, 3, 2 * TestKit.LURE);
         check("the luck and lure a bobber was cast with are read", Platform.hookLuck(cast) == 3 && Platform.hookLure(cast) == 2,
                 Platform.hookLuck(cast) + " / " + Platform.hookLure(cast));
         ItemStack lucky = new ItemStack(Items.FISHING_ROD);
-        lucky.enchant(net.minecraft.world.item.enchantment.Enchantments.FISHING_LUCK, 2);
-        lucky.enchant(net.minecraft.world.item.enchantment.Enchantments.FISHING_SPEED, 3);
-        FishingHook plain = new FishingHook(angler, level, 0, 0);
+        TestKit.luckOfTheSea(level, lucky, 2);
+        TestKit.lure(level, lucky, 3);
+        FishingHook plain = TestKit.cast(angler, level, 0, 0);
         int a = DiveServer.luck(angler, lucky, cast), b = DiveServer.luck(angler, lucky, plain);
         int c = DiveServer.lure(angler, lucky, cast), d = DiveServer.lure(angler, lucky, plain);
         check("luck and lure are the higher of the rod's enchantments and the bobber's", a == 3 && b == 2 && c == 3 && d == 3,
@@ -273,11 +275,11 @@ public final class SelfTest {
         plain.discard();
 
         // Another mod's tackle, read by reflection (stand-ins shaped like Aquaculture's bobber and hooks).
-        FishingHook vanilla = new FishingHook(angler, level, 0, 0);
+        FishingHook vanilla = TestKit.cast(angler, level, 0, 0);
         Gear none = HookExtras.gear(vanilla);
         check("a plain bobber has no tackle effects", none.equals(Gear.NONE) && HookExtras.doubleChance(vanilla) == 0 && HookExtras.catchSound(vanilla) == null, String.valueOf(none));
         vanilla.discard();
-        AquaLike heavy = new AquaLike(level, new AquaLike.Hook(new Vec3(0.6, 0.15, 0.6), 0, 0, 0.10, null), new ItemStack(Items.LEATHER_HELMET));
+        AquaLike heavy = new AquaLike(level, new AquaLike.Hook(new Vec3(0.6, 0.15, 0.6), 0, 0, 0.10, null), TestKit.dyed(new ItemStack(Items.LEATHER_HELMET), 0xA06540));
         AquaLike light = new AquaLike(level, new AquaLike.Hook(new Vec3(1.5, 1.0, 1.5), 35, 70, 0, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value()), ItemStack.EMPTY);
         Gear h = HookExtras.gear(heavy), l = HookExtras.gear(light);
         boolean heavyOk = Math.abs(h.sink() - 1.3F) < 0.01F && Math.abs(h.steer() - 0.85F) < 0.01F && Math.abs(h.flow() - 0.6F) < 0.01F
@@ -315,8 +317,9 @@ public final class SelfTest {
             DiveServer.Settle fall = new DiveServer.Settle(falling.getId());
             boolean fallHover = false;
             for (int n = 0; n < 8; n++) fallHover |= fall.hovering(falling);
-            net.minecraft.core.BlockPos spawn = level.getSharedSpawnPos();
-            SampleHook overGround = new SampleHook(level, new Vec3(spawn.getX() + 0.5, spawn.getY() + 4, spawn.getZ() + 0.5), true);
+            level.getChunk(0, 0);
+            int groundY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 4, 4);
+            SampleHook overGround = new SampleHook(level, new Vec3(4.5, groundY + 4, 4.5), true);
             overGround.setDeltaMovement(Vec3.ZERO);
             DiveServer.Settle ground = new DiveServer.Settle(overGround.getId());
             boolean groundHover = false;
