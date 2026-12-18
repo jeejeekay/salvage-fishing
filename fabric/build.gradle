@@ -50,6 +50,12 @@ loom {
     }
 }
 
+// On a CI machine Loom would start a client run on a hidden screen of its own. The screenshot run brings its own
+// screen and photographs it, so that is switched off.
+tasks.withType(net.fabricmc.loom.task.AbstractRunTask).configureEach {
+    useXvfb = false
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     mappings loom.officialMojangMappings()
