@@ -8,13 +8,17 @@ import java.util.Random;
  * Where things go in a lava dive (see {@link DiveCourse#isLava}). The server asks for the places and puts a catch
  * in each; the places come back as the numbers the start message carries for an entry (see {@link DiveStart}).
  * <ul>
- *   <li><b>Round a rock</b>: some standing rocks have a fish circling them ({@link DivePath#ORBIT}), just clear of
- *   the rock and the walls.</li>
- *   <li><b>Things that rest</b> sit on top of the other rocks.</li>
+ *   <li><b>Round a rock</b>: some of the rocks that stand still have a fish circling them
+ *   ({@link DivePath#ORBIT}), just clear of the rock and the walls. (Rocks that drift have nothing on or round
+ *   them.)</li>
+ *   <li><b>Things that rest</b> sit on top of the other still rocks, and on the ledges, near their tips.</li>
  *   <li><b>Swimmers</b> in the open lava go round big loops ({@link DivePath}): rounded triangles, zig-zags and
  *   meandering loops, both ways round, as wide as the channel allows. A loop is only put where every point of it
  *   keeps a fish's half size ({@link #FISH_R}) off the walls and the rocks, and clear of the other loops, so no
- *   fish swims through rock (its current can still carry the hook into some).</li>
+ *   fish swims through rock (its current can still carry the hook into some). No loop is put in the band a
+ *   drifting rock sweeps.</li>
+ *   <li><b>A zig-zag goes from one edge of the open lava to the other</b> (to {@link #EDGE} px from each), so there
+ *   is no slipping past it along a wall: the hook has to cross its line.</li>
  * </ul>
  * Plain Java: nothing here names a Minecraft class.
  */
@@ -24,7 +28,9 @@ public final class DiveLava {
     /** Kept between two loops (their boxes). */
     static final float SPACING = 10F;
     /** How often a standing rock gets a fish circling it (when there are fish). */
-    static final float ORBIT_CHANCE = 0.4F;
+    static final float ORBIT_CHANCE = 0.6F;
+    /** How close to the edge of the open lava the ends of a zig-zag come. */
+    public static final float EDGE = 3F;
     /** How often a rock without a fish has something resting on it (when there is something). */
     static final float REST_CHANCE = 0.65F;
 
@@ -48,6 +54,7 @@ public final class DiveLava {
         List<Spot> out = new ArrayList<>();
         List<float[]> taken = new ArrayList<>();
         for (DiveCourse.Rock rk : course.rocks()) {
+            if (rk.drifts()) continue;
             float[] orbit = fish && r.nextFloat() < ORBIT_CHANCE ? orbit(course, rk, r) : null;
             if (orbit != null) {
                 out.add(new Spot(orbit, true));
@@ -58,14 +65,21 @@ public final class DiveLava {
                 taken.add(new float[]{p[0] - 13, p[1] - 13, p[0] + 13, p[1] + 13});
             }
         }
+        for (DiveCourse.Ledge lg : course.ledges()) {
+            if (!resting || r.nextFloat() >= REST_CHANCE) continue;
+            float[] p = {lg.restX(), lg.restY(), 0, 0, 0, 0, 0};
+            out.add(new Spot(p, false));
+            taken.add(new float[]{p[0] - 13, p[1] - 13, p[0] + 13, p[1] + 13});
+        }
         if (fish) for (float[] p : loops(course, r, lure, taken, bottom)) out.add(new Spot(p, true));
         return out;
     }
 
-    /** The resting places: one per standing rock, top to bottom (the entry's numbers, a thing sitting still). */
+    /** The resting places: one per still rock and per ledge (the entry's numbers, a thing sitting still). */
     public static List<float[]> resting(DiveCourse course) {
         List<float[]> out = new ArrayList<>();
-        for (DiveCourse.Rock rk : course.rocks()) out.add(new float[]{rk.restX(), rk.restY(), 0, 0, 0, 0, 0});
+        for (DiveCourse.Rock rk : course.rocks()) if (!rk.drifts()) out.add(new float[]{rk.restX(), rk.restY(), 0, 0, 0, 0, 0});
+        for (DiveCourse.Ledge lg : course.ledges()) out.add(new float[]{lg.restX(), lg.restY(), 0, 0, 0, 0, 0});
         return out;
     }
 
@@ -92,6 +106,10 @@ public final class DiveLava {
      */
     public static List<float[]> loops(DiveCourse course, Random r, int lure, List<float[]> taken, float bottom) {
         List<float[]> out = new ArrayList<>();
+        // Nothing swims between the two ledges of a pair: getting through there is work enough.
+        List<DiveCourse.Ledge> ledges = course.ledges();
+        for (int i = 0; i + 1 < ledges.size(); i += 2)
+            taken.add(new float[]{-DiveCourse.WIDTH, ledges.get(i).top(), DiveCourse.WIDTH, ledges.get(i + 1).bottom()});
         // The standing rocks leave some shafts short of room: with fewer than two loops, go down the shaft again
         // with smaller ones, which fit in the gaps the first pass left. (Rocks with a fish round them count too.)
         for (float size = 1F; size > 0.55F && (size == 1F || out.size() < 2); size -= 0.2F) pass(course, r, lure, taken, bottom, size, out);
@@ -100,14 +118,15 @@ public final class DiveLava {
     }
 
     private static void pass(DiveCourse course, Random r, int lure, List<float[]> taken, float bottom, float size, List<float[]> out) {
-        int gapRoll = Math.max(6, 50 - 14 * lure);
+        int gapRoll = Math.max(6, 36 - 10 * lure);
         float tight = (1F - 0.06F * Math.min(lure, 3)) * size;
         float y = 100 + r.nextInt(40) - 10 * Math.min(lure, 3);
         while (y < bottom) {
             float used = 0;
+            // one kind per place (tried smaller and smaller), so the kinds that fit less easily still get their share
+            float k = r.nextFloat();
+            int kind = k < 0.4F ? DivePath.TRIANGLE : k < 0.7F ? DivePath.ZIGZAG : DivePath.WANDER;
             for (int attempt = 0; attempt < 8 && used == 0; attempt++) {
-                float k = r.nextFloat();
-                int kind = k < 0.4F ? DivePath.TRIANGLE : k < 0.7F ? DivePath.ZIGZAG : DivePath.WANDER;
                 float shrink = (1F - attempt * 0.04F) * tight;
                 // Wide rather than tall: the open lava between two standing rocks is 64-112 px high.
                 float ry = kind == DivePath.TRIANGLE ? 22 + r.nextFloat() * 16 : kind == DivePath.ZIGZAG ? 12 + r.nextFloat() * 10 : 20 + r.nextFloat() * 14;
@@ -118,17 +137,25 @@ public final class DiveLava {
                 float[] span = span(course, cy - ry - FISH_R, cy + ry + FISH_R);
                 // the first pass only takes bands with no rock in the way: big loops; the next passes fit beside rocks
                 if (size == 1F && span[1] - span[0] < 0.8F * (course.rightMin(cy - ry - FISH_R, cy + ry + FISH_R) - course.leftMax(cy - ry - FISH_R, cy + ry + FISH_R))) continue;
-                float rx = ((span[1] - span[0]) / 2F - FISH_R - 1F) * (0.88F + 0.12F * r.nextFloat()) * shrink;
-                if (rx < 18F) continue;
-                float lo = span[0] + rx + FISH_R, hi = span[1] - rx - FISH_R;
-                if (hi < lo) continue;
-                float cx = lo + r.nextFloat() * (hi - lo);
+                float rx, cx;
+                if (kind == DivePath.ZIGZAG) {
+                    // from edge to edge of the open lava: no way past it along a wall
+                    rx = (span[1] - span[0]) / 2F - EDGE;
+                    cx = (span[0] + span[1]) / 2F;
+                    if (rx < 18F) continue;
+                } else {
+                    rx = ((span[1] - span[0]) / 2F - FISH_R - 1F) * (0.88F + 0.12F * r.nextFloat()) * shrink;
+                    if (rx < 18F) continue;
+                    float lo = span[0] + rx + FISH_R, hi = span[1] - rx - FISH_R;
+                    if (hi < lo) continue;
+                    cx = lo + r.nextFloat() * (hi - lo);
+                }
                 // a triangle points up or down; any kind goes either way round
                 float h = kind == DivePath.TRIANGLE && r.nextBoolean() ? -ry : ry;
                 float[] p = {cx, cy, rx, r.nextBoolean() ? 1 : -1, r.nextFloat(), kind, h};
                 DivePath path = DivePath.of(p);
                 float[] box = spaced(path.bounds());
-                if (overlaps(box, taken) || !pathClear(course, path, FISH_R)) continue;
+                if (overlaps(box, taken) || !fits(course, p)) continue;
                 out.add(p);
                 taken.add(box);
                 used = ry;
@@ -160,6 +187,17 @@ public final class DiveLava {
             if (!course.clear(pt[0] - rad, pt[1] - rad, pt[0] + rad, pt[1] + rad)) return false;
         }
         return true;
+    }
+
+    /**
+     * Does this swimmer's loop keep clear of the walls and the rocks? A fish's half size all round, except that a
+     * zig-zag's two ends come to the edge of the open lava (its line still keeps that far above and below rock).
+     */
+    public static boolean fits(DiveCourse course, float[] p) {
+        DivePath path = DivePath.of(p);
+        if (p[5] != DivePath.ZIGZAG) return pathClear(course, path, FISH_R);
+        float[] b = path.bounds();
+        return pathClear(course, path, EDGE - 1F) && course.clear(b[0], b[1] - FISH_R, b[2], b[3] + FISH_R);
     }
 
     private static float[] spaced(float[] b) {

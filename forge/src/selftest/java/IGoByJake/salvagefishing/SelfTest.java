@@ -173,11 +173,45 @@ public final class SelfTest {
                     if (item != Items.COOKED_COD && item != Items.COOKED_SALMON) wrong++;
                     if (!DivePath.loops(s.pos().get(i))) continue;
                     loops++;
-                    if (!DiveLava.pathClear(course, DivePath.of(s.pos().get(i)), DiveLava.FISH_R)) blocked++;
+                    if (!DiveLava.fits(course, s.pos().get(i))) blocked++;
                 }
             }
             check("lava shafts fill from the base table", lavaStart != null && fewest >= 2 && wrong == 0, "fewest catches in a dive: " + fewest + ", not cooked cod or salmon: " + wrong);
             check("lava fish swim loops clear of rock", loops > 0 && blocked == 0, loops + " loops, " + blocked + " through rock");
+            // 1.16.0: ledges in pairs from opposite walls, rocks that drift between the walls, zig-zags edge to edge
+            int pairs = 0, badPairs = 0, drifting = 0, outside = 0, zigzags = 0, short_ = 0;
+            for (int seed = 1; seed <= 60; seed++) {
+                DiveCourse course = new DiveCourse(seed, true);
+                List<DiveCourse.Ledge> ledges = course.ledges();
+                if (ledges.size() < 2 || ledges.size() % 2 != 0) badPairs++;
+                for (int i = 0; i + 1 < ledges.size(); i += 2) {
+                    pairs++;
+                    DiveCourse.Ledge a = ledges.get(i), b = ledges.get(i + 1);
+                    // opposite walls, and together they leave no straight way down
+                    if (a.side() == b.side() || (a.side() < 0 ? a.x1() < b.x0() : b.x1() < a.x0())) badPairs++;
+                }
+                for (DiveCourse.Rock rk : course.rocks()) {
+                    if (!rk.drifts()) continue;
+                    drifting++;
+                    float l = course.leftMax(rk.top(), rk.bottom() - 1), r = course.rightMin(rk.top(), rk.bottom() - 1);
+                    boolean out = rk.dx(0) != 0, touched = false;
+                    for (float t = 0; t < 40; t += 0.05F) {
+                        float x = rk.x0() + rk.dx(t);
+                        if (x < l - 0.01F || x + rk.x1() - rk.x0() > r + 0.01F) out = true;
+                        if (x < l + 1.5F || x + rk.x1() - rk.x0() > r - 1.5F) touched = true;
+                    }
+                    if (out || !touched) outside++;
+                }
+                for (float[] p : DiveLava.loops(course, new java.util.Random(seed), 0, new ArrayList<>(), DiveCourse.DEPTH - 75)) {
+                    if (p[5] != DivePath.ZIGZAG) continue;
+                    zigzags++;
+                    float[] b = DivePath.of(p).bounds(), span = DiveLava.span(course, p[1] - Math.abs(p[6]) - DiveLava.FISH_R, p[1] + Math.abs(p[6]) + DiveLava.FISH_R);
+                    if (b[0] - span[0] > 9 || span[1] - b[2] > 9) short_++; // the ends are rounded: up to 3 + 5 px short
+                }
+            }
+            check("lava ledges come in pairs from opposite walls, with no straight way down between them", pairs > 0 && badPairs == 0, pairs + " pairs, " + badPairs + " wrong");
+            check("drifting lava rocks go from wall to wall and stay between them", drifting > 0 && outside == 0, drifting + " rocks, " + outside + " wrong");
+            check("lava zig-zags reach both edges of the open lava", zigzags > 0 && short_ == 0, zigzags + " zig-zags, " + short_ + " short");
             if (lavaStart != null) {
                 DiveStart lavaBack = NetTest.roundTrip(lavaStart, server);
                 boolean lavaSame = lavaBack.theme().equals("lava") && lavaBack.stacks().size() == lavaStart.stacks().size();
