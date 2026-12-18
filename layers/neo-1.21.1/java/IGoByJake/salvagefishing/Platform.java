@@ -146,7 +146,8 @@ public final class Platform {
         if (!(type instanceof net.minecraft.core.component.DataComponentType<?> any)) return;
         if (!(rod.get(any) instanceof net.minecraft.world.item.component.ItemContainerContents box)) return;
         // every slot in order, empty ones too, each a copy
-        java.util.List<ItemStack> items = box.stream().collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+        java.util.List<ItemStack> items = new java.util.ArrayList<>();
+        for (int i = 0; i < box.getSlots(); i++) items.add(box.getStackInSlot(i).copy());
         if (items.size() < 2) return;
         ItemStack bait = items.get(1);
         if (bait.isEmpty()) return;

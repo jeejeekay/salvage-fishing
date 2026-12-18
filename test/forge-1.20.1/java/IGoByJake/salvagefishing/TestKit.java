@@ -19,4 +19,15 @@ public final class TestKit {
     public static void lure(ServerLevel level, ItemStack stack, int n) {
         stack.enchant(Enchantments.FISHING_SPEED, n);
     }
+
+    /** A bobber cast by this player with this luck and lure speed. */
+    public static net.minecraft.world.entity.projectile.FishingHook cast(net.minecraft.server.level.ServerPlayer angler, ServerLevel level, int luck, int lureSpeed) {
+        return new net.minecraft.world.entity.projectile.FishingHook(angler, level, luck, lureSpeed);
+    }
+
+    /** The stack, dyed this colour. */
+    public static ItemStack dyed(ItemStack stack, int rgb) {
+        ((net.minecraft.world.item.DyeableLeatherItem) stack.getItem()).setColor(stack, rgb);
+        return stack;
+    }
 }
