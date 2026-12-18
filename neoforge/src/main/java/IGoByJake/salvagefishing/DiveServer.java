@@ -41,6 +41,10 @@ import java.util.UUID;
  * bobber. Each item's share of those rolls is its weight. At depth fraction d a weight w becomes
  * w^(1 - 1.6 d): normal at the top, all equal a bit past halfway, rare things favoured at the bottom.
  *
+ * <h2>Lava</h2>
+ * A pool with the lava theme is laid out differently ({@link DiveLava}): a wide channel with rocks standing in it,
+ * fish going round loops and dragging a current behind them that pushes the hook.
+ *
  * <h2>Lure</h2>
  * The rod's Lure level packs the swimming fish closer together (more fish per dive); see {@link #start}.
  *
@@ -66,7 +70,56 @@ public final class DiveServer {
     static final int MIN_SPACING = 32;
 
     private static final Map<UUID, Session> SESSIONS = new HashMap<>();
-    private static final Map<UUID, int[]> PENDING = new HashMap<>(); // bobber id, ticks settled
+    private static final Map<UUID, Settle> PENDING = new HashMap<>();
+
+    /**
+     * Tells a bobber that is floating in a liquid from one that is only falling through it (a rod that can't fish
+     * lava cast into lava, a lava-only bobber cast into water): a pool goes by the liquid and the bobber's type, and
+     * neither says whether this bobber can fish here.
+     *
+     * <p>A floating bobber is pushed back up by the liquid, so its fall stops within a few ticks of landing; one
+     * that sinks keeps falling until it lies on the bottom. So: the bobber has stopped falling at least once since
+     * it entered the liquid, and has then stayed in it, off the bottom, for two ticks (two, because some mods swap
+     * the bobber for another as it lands).
+     */
+    static final class Settle {
+        final int hook;
+        private boolean stoppedFalling;
+        private int ticks;
+
+        Settle(int hook) {
+            this.hook = hook;
+        }
+
+        /** Call once a tick while the bobber is in the pool's liquid. True once it is floating. */
+        /**
+         * In the air: still (hardly moving) for five ticks running, not on anything, and nothing at all under it for
+         * 512 blocks (open void). Ore Fish Farm's void bobber drops a little and then hangs like that.
+         */
+        boolean hovering(FishingHook bobber) {
+            if (bobber.onGround() || bobber.getDeltaMovement().lengthSqr() > 0.0004D) {
+                ticks = 0;
+                return false;
+            }
+            return ++ticks >= 5 && overVoid(bobber);
+        }
+
+        static boolean overVoid(FishingHook bobber) {
+            net.minecraft.core.BlockPos.MutableBlockPos p = bobber.blockPosition().mutable();
+            int y0 = p.getY();
+            for (int y = y0 - 1; y > y0 - 512; y--) if (!bobber.level().isEmptyBlock(p.setY(y))) return false;
+            return true;
+        }
+
+        boolean floating(FishingHook bobber) {
+            if (bobber.onGround()) {
+                ticks = 0;
+                return false;
+            }
+            if (bobber.getDeltaMovement().y > -0.02D) stoppedFalling = true;
+            return stoppedFalling && ++ticks >= 2;
+        }
+    }
     private static int nextId = 1;
     private static final Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
@@ -115,13 +168,11 @@ public final class DiveServer {
             PENDING.remove(id);
             return;
         }
-        // Wait two ticks in the liquid: some mods swap the bobber for another as it lands.
-        int[] p = PENDING.computeIfAbsent(id, k -> new int[]{hook.getId(), 0});
-        if (p[0] != hook.getId()) {
-            p[0] = hook.getId();
-            p[1] = 0;
-        }
-        if (++p[1] < 2) return;
+        // Wait until it is floating there (see Settle): any normal bobber of any mod starts a dive this way. A pool
+        // with no liquid waits for its bobber to hang still in the air over open void instead.
+        Settle settle = PENDING.get(id);
+        if (settle == null || settle.hook != hook.getId()) PENDING.put(id, settle = new Settle(hook.getId()));
+        if (pool.air() ? !settle.hovering(hook) : !settle.floating(hook)) return;
         PENDING.remove(id);
         start(player, hook, pool);
     }
@@ -145,14 +196,37 @@ public final class DiveServer {
     }
 
     /** The table for this dimension ({@code <table>/<dimension namespace>/<dimension path>}) if a pack has one, else the table itself. */
+    /**
+     * The id of the table a pool fills the shaft from in this dimension: its Nether table in the Nether (see
+     * {@link DivePools}: by dimension id, or by "has a ceiling"), if it names one and that table exists; else its
+     * main table. {@link #tableFor(ServerLevel, String)} then looks for that table's per-dimension variant.
+     */
+    static String tableName(ServerLevel level, DivePools.Pool pool) {
+        if (pool.netherTable() == null) return pool.table();
+        boolean nether = pool.netherByCeiling() ? level.dimensionType().hasCeiling() : "minecraft:the_nether".equals(Platform.dimensionId(level));
+        return nether && tableFor(level, pool.netherTable()) != LootTable.EMPTY ? pool.netherTable() : pool.table();
+    }
+
     static LootTable tableFor(ServerLevel level, String base) {
         String dim = Platform.dimensionId(level);
         LootTable t = Platform.lootTable(level, base + "/" + dim.replace(':', '/'));
         return t != LootTable.EMPTY ? t : Platform.lootTable(level, base);
     }
 
-    private static int luck(ServerPlayer player, ItemStack rod) {
-        return Platform.luck(player, rod) + (int) player.getLuck();
+    /**
+     * The luck a catch is rolled with: the higher of the rod's Luck of the Sea and the luck the bobber was cast with,
+     * plus the player's own luck (potions). The bobber's value is what the rod decided when it cast: vanilla's and
+     * most mods' rods put Luck of the Sea there, and some add their own (an Aquaculture gold or glowstone hook +1).
+     * The higher of the two, not the sum, so the enchantment is never counted twice and never missed when a mod
+     * casts with 0.
+     */
+    static int luck(ServerPlayer player, ItemStack rod, FishingHook hook) {
+        return Math.max(Platform.luck(player, rod), Platform.hookLuck(hook)) + (int) player.getLuck();
+    }
+
+    /** The Lure level a dive is laid out with, the same way as {@link #luck}: Aquaculture's bait and Neptunium rods add to it (Aquaculture stops at 5). */
+    static int lure(ServerPlayer player, ItemStack rod, FishingHook hook) {
+        return Math.max(0, Math.max(Platform.lure(player, rod), Platform.hookLure(hook)));
     }
 
     private static void start(ServerPlayer player, FishingHook hook, DivePools.Pool pool) {
@@ -161,8 +235,9 @@ public final class DiveServer {
         if (rod.isEmpty()) return;
         List<Entry> entries = new ArrayList<>();
         DiveStart start = fill(level, level.getRandom().nextLong(), rod, new SampleHook(hook), pool,
-                luck(player, rod), Math.max(0, Platform.lure(player, rod)), nextId, entries);
+                luck(player, rod, hook), lure(player, rod, hook), nextId, entries);
         if (start == null) return; // nothing down there: leave it as normal fishing
+        start = start.withGear(HookExtras.gear(hook));
         nextId++;
         SESSIONS.put(player.getUUID(), new Session(start.id(), hook, pool, entries, level.getGameTime()));
         Platform.sendStart(player, start);
@@ -179,10 +254,10 @@ public final class DiveServer {
     static DiveStart fill(ServerLevel level, long seed, ItemStack rod, SampleHook sample, DivePools.Pool pool,
                           int luck, int lure, int id, List<Entry> entries) {
         Random r = new Random(seed ^ 0x5DEECE66DL);
-        DiveCourse course = new DiveCourse(seed);
+        DiveCourse course = new DiveCourse(seed, DiveCourse.isLava(pool.theme()));
 
         // What's in this water: roll the table many times with a stand-in bobber.
-        LootTable table = tableFor(level, pool.table());
+        LootTable table = tableFor(level, tableName(level, pool));
         LootParams params = Platform.fishingParams(level, sample.position(), rod, sample, null, luck);
         Map<Item, Group> groups = new LinkedHashMap<>();
         int total = 0;
@@ -210,6 +285,8 @@ public final class DiveServer {
         List<Group> resting = others;
 
         List<float[]> pos = new ArrayList<>();
+        if (DiveSpace.isVoid(pool.theme())) return fillVoid(id, seed, pool, r, lure, fish, others, bottoms, entries, pos);
+        if (course.lava()) fillLava(course, r, lure, fish, others, bottoms, entries, pos);
         List<Float> taken = new ArrayList<>();
         for (DiveCourse.Cove cv : course.coves()) {
             List<Group> from = bottoms.isEmpty() ? others : bottoms;
@@ -239,7 +316,7 @@ public final class DiveServer {
         float y = 110 + r.nextInt(50) - 12 * Math.min(lure, 3);
         // No swimmers in the last FISH_CLEAR of the dive: the shaft narrows there, and a fish could fill the whole
         // channel above the floor treasure.
-        while (y < DiveCourse.DEPTH - FISH_CLEAR) {
+        while (y < DiveCourse.DEPTH - FISH_CLEAR && !course.lava()) {
             float frac = y / DiveCourse.DEPTH;
             float iy = y;
             ItemStack st = fish.isEmpty() ? ItemStack.EMPTY : pick(fish, frac, r);
@@ -275,6 +352,43 @@ public final class DiveServer {
         List<ItemStack> stacks = new ArrayList<>();
         for (Entry e : entries) stacks.add(e.stack());
         return new DiveStart(id, seed, pool.theme(), pool.colors(), stacks, pos);
+    }
+
+    /**
+     * A void dive's catches (see {@link DiveSpace}): fish dart about the field and leave trails; everything else
+     * (bottom feeders too) drifts and spins. No floor treasure: the void has no floor.
+     */
+    private static DiveStart fillVoid(int id, long seed, DivePools.Pool pool, Random r, int lure, List<Group> fish,
+                                      List<Group> others, List<Group> bottoms, List<Entry> entries, List<float[]> pos) {
+        List<Group> drifting = new ArrayList<>(others);
+        drifting.addAll(bottoms);
+        for (DiveSpace.Spot spot : DiveSpace.layout(r, lure, !fish.isEmpty(), !drifting.isEmpty())) {
+            float[] p = spot.p();
+            ItemStack st = pick(spot.swims() ? fish : drifting, p[1] / DiveSpace.FIELD_H, r);
+            if (spot.swims() && st.is(FAST_SWIMMERS)) p[3] *= 1.3F;
+            entries.add(new Entry(st, p[0], p[1]));
+            pos.add(p);
+        }
+        List<ItemStack> stacks = new ArrayList<>();
+        for (Entry e : entries) stacks.add(e.stack());
+        return new DiveStart(id, seed, pool.theme(), pool.colors(), stacks, pos);
+    }
+
+    /**
+     * A lava dive's catches (see {@link DiveLava}): fish swim round loops, dragging a current behind them; everything
+     * else, bottom feeders too, rests on top of the standing rocks (about two rocks in three have something).
+     */
+    private static void fillLava(DiveCourse course, Random r, int lure, List<Group> fish, List<Group> others,
+                                 List<Group> bottoms, List<Entry> entries, List<float[]> pos) {
+        List<Group> resting = new ArrayList<>(others);
+        resting.addAll(bottoms);
+        for (DiveLava.Spot spot : DiveLava.layout(course, r, lure, !fish.isEmpty(), !resting.isEmpty(), DiveCourse.DEPTH - FISH_CLEAR)) {
+            float[] p = spot.p();
+            ItemStack st = pick(spot.swims() ? fish : resting, p[1] / DiveCourse.DEPTH, r);
+            if (spot.swims()) p[3] *= st.is(FAST_SWIMMERS) ? 70 + r.nextFloat() * 25 : 30 + r.nextFloat() * 22;
+            entries.add(new Entry(st, p[0], p[1]));
+            pos.add(p);
+        }
     }
 
     private static final class Group {
@@ -360,7 +474,7 @@ public final class DiveServer {
             return;
         }
         if (hook.isRemoved()) note(player, "the bobber was already gone (giving the catch anyway)");
-        LootParams params = Platform.fishingParams(level, hook.position(), rod, hook, player, luck(player, rod));
+        LootParams params = Platform.fishingParams(level, hook.position(), rod, hook, player, luck(player, rod, hook));
         ObjectArrayList<ItemStack> loot = new ObjectArrayList<>();
         loot.add(stack);
         ItemStack original = stack.copy();
@@ -372,31 +486,77 @@ public final class DiveServer {
         }
 
         // The loader's "item fished" event, as for normal fishing: other mods can cancel it or change the rod's wear.
-        int rodDamage = Platform.fished(loot, hook);
-        if (rodDamage < 0) {
-            LOG.debug("Salvage Fishing: {}'s catch was cancelled by another mod", player.getScoreboardName());
+        // A cancelled catch still wears the rod by what the event asks, as in vanilla: Nether Depths Upgrade cancels
+        // every catch from its bobber, hands the catch out itself (its fish as live mobs) and asks for the wear.
+        InteractionHand hand = handOf(player);
+        int fished = Platform.fished(loot, hook);
+        if (fished < 0) {
+            LOG.debug("Salvage Fishing: {}'s catch was cancelled by another mod (it handed the catch out itself, or nothing)", player.getScoreboardName());
+            int wear = -1 - fished;
+            if (wear > 0 && !reelIn(player, level, hand, rod, wear)) Platform.wearRod(player, rod, hand, wear);
             return;
         }
+        int rodDamage = fished;
         CriteriaTriggers.FISHING_ROD_HOOKED.trigger(player, rod, hook, loot);
         for (ItemStack st : loot) {
             if (st.isEmpty()) continue;
-            if (s.pool.direct()) {
-                if (!player.getInventory().add(st)) {
-                    ItemEntity drop = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), st);
-                    drop.setNoPickUpDelay();
-                    level.addFreshEntity(drop);
-                }
-            } else {
-                ItemEntity item = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), st);
-                double dx = player.getX() - hook.getX(), dy = player.getY() - hook.getY(), dz = player.getZ() - hook.getZ();
-                item.setDeltaMovement(dx * 0.1D, dy * 0.1D + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08D, dz * 0.1D);
-                level.addFreshEntity(item);
-            }
+            give(player, level, s, hook, st);
             level.addFreshEntity(new ExperienceOrb(level, player.getX(), player.getY() + 0.5D, player.getZ() + 0.5D, level.getRandom().nextInt(6) + 1));
             if (st.is(ItemTags.FISHES)) player.awardStat(Stats.FISH_CAUGHT, 1);
         }
-        InteractionHand hand = handOf(player);
-        Platform.wearRod(player, rod, hand, Math.max(1, rodDamage));
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+        // The hook's own catch sound (Aquaculture's note hook), played the way Aquaculture plays it.
+        net.minecraft.sounds.SoundEvent catchSound = HookExtras.catchSound(hook);
+        if (catchSound != null) level.playSound(null, player.blockPosition(), catchSound, SoundSource.NEUTRAL, 0.1F, 0.1F);
+        // A double hook (Aquaculture: 10%, Lava Fishing's double obsidian: 15%): a second roll of the same table, as
+        // Aquaculture does it: through the fished event (no rod wear for it), then handed out; no XP or stat.
+        double twice = HookExtras.doubleChance(hook);
+        if (twice > 0 && level.getRandom().nextDouble() < twice) {
+            ObjectArrayList<ItemStack> extra = new ObjectArrayList<>(tableFor(level, tableName(level, s.pool)).getRandomItems(params));
+            extra.removeIf(ItemStack::isEmpty);
+            if (!extra.isEmpty() && Platform.fished(extra, hook) >= 0) {
+                for (ItemStack st : extra) if (!st.isEmpty()) give(player, level, s, hook, st);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.25F, 1.0F);
+            }
+        }
+        Platform.useBait(player, rod);
+        if (!reelIn(player, level, hand, rod, Math.max(1, rodDamage))) {
+            Platform.wearRod(player, rod, hand, Math.max(1, rodDamage));
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+        }
+    }
+
+    /** Hands one caught stack out: straight into the inventory for a {@code direct} pool, else flung at the player. */
+    private static void give(ServerPlayer player, ServerLevel level, Session s, FishingHook hook, ItemStack st) {
+        if (s.pool.direct()) {
+            if (!player.getInventory().add(st)) {
+                ItemEntity drop = new ItemEntity(level, player.getX(), player.getY() + 0.5, player.getZ(), st);
+                drop.setNoPickUpDelay();
+                level.addFreshEntity(drop);
+            }
+        } else {
+            ItemEntity item = new ItemEntity(level, hook.getX(), hook.getY(), hook.getZ(), st);
+            double dx = player.getX() - hook.getX(), dy = player.getY() - hook.getY(), dz = player.getZ() - hook.getZ();
+            item.setDeltaMovement(dx * 0.1D, dy * 0.1D + Math.sqrt(Math.sqrt(dx * dx + dy * dy + dz * dz)) * 0.08D, dz * 0.1D);
+            level.addFreshEntity(item);
+        }
+    }
+
+    /**
+     * Lets the rod reel in as it does after a normal catch, so it wears itself (and plays its sound) its own way:
+     * see {@link ReelHook}. False if the rod didn't reel in (a rod whose code ignores a bobber that is out); the
+     * caller then wears it the vanilla way. The real bobber is put back as the angler's bobber either way.
+     */
+    static boolean reelIn(ServerPlayer player, ServerLevel level, InteractionHand hand, ItemStack rod, int damage) {
+        FishingHook real = player.fishing;
+        ReelHook stand = new ReelHook(level, player, damage);
+        try {
+            rod.use(level, player, hand);
+        } catch (RuntimeException e) {
+            LOG.warn("Salvage Fishing: the rod's own reel-in failed; wearing it the vanilla way", e);
+        } finally {
+            if (!stand.isRemoved()) stand.discard();
+            player.fishing = real != null && !real.isRemoved() ? real : null;
+        }
+        return stand.reeled();
     }
 }

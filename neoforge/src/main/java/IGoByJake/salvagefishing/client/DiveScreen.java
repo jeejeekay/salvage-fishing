@@ -2,12 +2,12 @@ package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.DiveStart;
 import IGoByJake.salvagefishing.net.Net;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * The game's screen for a dive. All it does is pass keys, the mouse and each frame on to {@link Dive}, which is
@@ -15,12 +15,23 @@ import org.lwjgl.glfw.GLFW;
  */
 public class DiveScreen extends Screen {
     final Dive dive;
+    /** A test dive's mode (see {@link TestDives}), or null for a real dive. */
+    private final String test;
+    private boolean left;
 
     public DiveScreen(DiveStart start) {
         super(Component.translatable("salvagefishing.title"));
+        this.test = null;
         this.dive = new Dive(start, (id, kind, index) -> {
             if (Minecraft.getInstance().getConnection() != null) Net.sendResult(id, kind, index);
         });
+    }
+
+    /** A test dive: made up here, nothing sent to the server. When it ends another starts, until Esc. */
+    public DiveScreen(String testMode) {
+        super(Component.translatable("salvagefishing.title"));
+        this.test = testMode;
+        this.dive = new Dive(TestDives.start(testMode, System.nanoTime()), (id, kind, index) -> { });
     }
 
     @Override
@@ -31,10 +42,10 @@ public class DiveScreen extends Screen {
     /** Which steering key this is (the movement keys or the arrows), or -1. */
     private static int steer(int key, int scan) {
         Options o = Minecraft.getInstance().options;
-        if (key == GLFW.GLFW_KEY_UP || o.keyUp.matches(key, scan)) return Dive.KEY_UP;
-        if (key == GLFW.GLFW_KEY_DOWN || o.keyDown.matches(key, scan)) return Dive.KEY_DOWN;
-        if (key == GLFW.GLFW_KEY_LEFT || o.keyLeft.matches(key, scan)) return Dive.KEY_LEFT;
-        if (key == GLFW.GLFW_KEY_RIGHT || o.keyRight.matches(key, scan)) return Dive.KEY_RIGHT;
+        if (key == InputConstants.KEY_UP || o.keyUp.matches(key, scan)) return Dive.KEY_UP;
+        if (key == InputConstants.KEY_DOWN || o.keyDown.matches(key, scan)) return Dive.KEY_DOWN;
+        if (key == InputConstants.KEY_LEFT || o.keyLeft.matches(key, scan)) return Dive.KEY_LEFT;
+        if (key == InputConstants.KEY_RIGHT || o.keyRight.matches(key, scan)) return Dive.KEY_RIGHT;
         return -1;
     }
 
@@ -55,7 +66,7 @@ public class DiveScreen extends Screen {
     }
 
     private static int button(int button) {
-        return button == GLFW.GLFW_MOUSE_BUTTON_LEFT ? Dive.MOUSE_LEFT : button == GLFW.GLFW_MOUSE_BUTTON_RIGHT ? Dive.MOUSE_RIGHT : -1;
+        return button == InputConstants.MOUSE_BUTTON_LEFT ? Dive.MOUSE_LEFT : button == InputConstants.MOUSE_BUTTON_RIGHT ? Dive.MOUSE_RIGHT : -1;
     }
 
     @Override
@@ -80,11 +91,14 @@ public class DiveScreen extends Screen {
 
     @Override
     public void tick() {
-        if (dive.done()) Minecraft.getInstance().setScreen(null);
+        if (!dive.done()) return;
+        if (test != null && !left) ClientDive.open(new DiveScreen(test));
+        else Minecraft.getInstance().setScreen(null);
     }
 
     @Override
     public void onClose() {
+        left = true;
         dive.close();
         super.onClose();
     }
