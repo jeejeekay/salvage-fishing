@@ -12,15 +12,14 @@ import java.util.Random;
 
 /**
  * Dives made up on the client for trying a game out without fishing (the test command opens them). Nothing is sent
- * to the server and nothing is caught for real. Modes: {@code void} (the void game) and {@code lasso} (its lasso
- * variant, see {@link DiveSpace#lasso}).
+ * to the server and nothing is caught for real. Mode: {@code void} (the void game).
  */
 public final class TestDives {
     private TestDives() {
     }
 
     public static boolean known(String mode) {
-        return "void".equals(mode) || "lasso".equals(mode);
+        return "void".equals(mode);
     }
 
     /** A void field laid out as the server lays one out, with vanilla fish and End things in it. */
