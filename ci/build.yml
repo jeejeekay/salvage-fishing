@@ -65,6 +65,12 @@ jobs:
             echo "$j: no test classes"
           done
           for j in build/libs/*.jar; do echo "== $j"; unzip -l "$j"; done > "$OUT/jar-contents.txt"
+          # the finished jar goes to ci-out too (jar/), so a release can be put together from the tested builds
+          mkdir -p "$OUT/jar"
+          for j in build/libs/*.jar; do
+            case "$j" in *-sources.jar|*-dev.jar) continue;; esac
+            cp "$j" "$OUT/jar/"
+          done
 
       - name: Self-test on a dedicated server
         run: bash ../.github/scripts/selftest.sh

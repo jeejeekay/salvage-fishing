@@ -147,6 +147,7 @@ def main():
     write(os.path.join(out, 'README.md'), fill(open(os.path.join(ROOT, 'docs/README.branch.md')).read(), values))
     write(os.path.join(out, 'README-BUILD.md'), fill(open(os.path.join(ROOT, 'docs/README-BUILD.branch.md')).read(), values))
     shutil.copyfile(os.path.join(ROOT, 'LICENSE'), os.path.join(out, 'LICENSE'))
+    shutil.copyfile(os.path.join(ROOT, 'CHANGELOG.md'), os.path.join(out, 'CHANGELOG.md'))
     write(os.path.join(out, '.gitattributes'), '* text=auto eol=lf\n*.bat text eol=crlf\n*.png binary\n*.jar binary\n')
     if v.get('demo') == 'world':
         write(os.path.join(out, '.ci/demo-world'), 'The screenshot run opens a test world first (items only exist inside a world on this version).\n')

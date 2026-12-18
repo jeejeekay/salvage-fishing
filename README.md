@@ -8,9 +8,14 @@ jars are built from) are **generated** from it; don't edit those by hand.
     test/common, test/<layer>         build-only checks (become src/selftest; never in a jar)
     build/, wrapper/, ci/             Gradle files, Gradle wrappers, the GitHub workflow and its scripts
     docs/                             README templates for the generated branches
-    versions.json                     for each Minecraft version: loader, tool versions, which layers
-    tools/gen.py                      puts one version's branch together
+    versions.json                     for each Minecraft version: loader, tool versions, which layers; and the
+                                      same for its Fabric project ("fabric")
+    tools/gen.py                      puts one version's branch together (its forge/ or neoforge/ project, and fabric/)
     tools/publish.sh                  gen.py + commit + push to a branch
+    tools/release_manifest.py         writes release/manifest.json and release/UPLOAD-LIST.md: every jar of a
+                                      release with its loader and Minecraft versions
+    tools/collect_jars.sh             fetches the jars GitHub built and tested (from the ci-out branches)
+    CHANGELOG.md                      release notes (copied onto every branch)
 
 ## How the code is split
 
@@ -32,6 +37,17 @@ layer's file of the same name. So `neo-base` is the whole NeoForge 1.20.4 set an
 the files that had to change at that Minecraft version. `replace` holds plain renames (for example
 `ResourceLocation` became `Identifier` in 1.21.11) so they don't need a copy of every file.
 
+## Fabric
+
+Every branch has two projects: `forge/` or `neoforge/`, and `fabric/`. The Fabric project takes the same layers
+for everything that is plain Minecraft (screens, drawing, ids), then the `fabric-*` layers, which come last and
+hold every loader-specific class (`SalvageFishing`, `Platform`, `net/Net`, `client/ClientNet`,
+`client/SalvageFishingClient`, `client/TestCommand`), so nothing of the other loader's is left. The Fabric
+build uses Mojang's names like the rest (Loom's official mappings; from 26.1 the game isn't obfuscated).
+Differences that matter in play: no loot modifiers and no "item fished" event (catches come straight from the
+table), no Aquaculture, and the network messages carry the network version in their names because Fabric has
+no version check (a player without the mod, or with another version, just fishes as usual).
+
 ## Changing the mod
 
 1. Edit `common/` (and a layer, if the change needs something new from the game).
@@ -39,7 +55,14 @@ the files that had to change at that Minecraft version. `replace` holds plain re
    dedicated server with it and runs `SelfTest`, then starts a client and photographs a scripted dive. The
    results land on the branch `ci-out/wip-<version>`.
 3. When it is right: `tools/publish.sh <version> mc/<version> "message"` for every version, and bump
-   `mod_version` in `versions.json` first.
+   `mod_version` in `versions.json` first. Push the branches one at a time (GitHub starts no builds when many
+   branches arrive at once).
+
+## Releasing
+
+`python3 tools/release_manifest.py` lists the release's jars (`release/UPLOAD-LIST.md`, `release/manifest.json`).
+`tools/collect_jars.sh <folder>` fetches the jars GitHub built from the `mc/*` branches, after checking that
+each one's build, self-test and screenshot run passed for the branch's newest commit. Nothing uploads by itself.
 
 ## Adding a Minecraft version
 

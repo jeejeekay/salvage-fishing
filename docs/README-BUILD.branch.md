@@ -14,5 +14,6 @@ overwrites edits made here.
   - `gradlew runSelftestServer` starts a dedicated server, runs the checks in `SelfTest` and stops
     (report: `@LOADER@/run/selftest/selftest.txt`).
   - `gradlew runDemoClient` starts a client that plays a scripted dive on the title screen, for screenshots.
-- GitHub builds and tests every push (`.github/workflows/build.yml`); the logs, the self-test report and the
-  screenshots land on the branch `ci-out/mc-@MC@`.
+- GitHub builds and tests every push (`.github/workflows/build.yml`), one job per loader project; the logs, the
+  self-test report, the screenshots and the finished jar land on the branch `ci-out/mc-@MC@` (the Fabric
+  project's on `ci-out/mc-@MC@-fabric`).@FABRIC_NOTE@
