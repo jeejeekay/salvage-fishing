@@ -114,11 +114,31 @@ public final class Platform {
         return CommonHooks.modifyLoot(Ids.of(tableId), loot, ctx);
     }
 
-    /** Fires the loader's "item fished" event. Returns the rod damage it asks for, or -1 if a mod cancelled the catch. */
+    /** Fires the loader's "item fished" event. Returns the rod damage it asks for; if a mod cancelled the catch, -1 minus that damage. */
     static int fished(List<ItemStack> loot, FishingHook hook) {
         ItemFishedEvent event = new ItemFishedEvent(loot, 1, hook);
         NeoForge.EVENT_BUS.post(event);
-        return event.isCanceled() ? -1 : event.getRodDamage();
+        return event.isCanceled() ? -1 - Math.max(0, event.getRodDamage()) : event.getRodDamage();
+    }
+
+    /** The luck the bobber was cast with, or -1 if it can't be read (see {@link HookFields}). */
+    static int hookLuck(FishingHook hook) {
+        return HookFields.luck(hook);
+    }
+
+    /** The Lure level the bobber was cast with, or -1 if it can't be read. */
+    static int hookLure(FishingHook hook) {
+        return HookFields.lureSpeed(hook);
+    }
+
+    /** Aquaculture's bait (see the 1.20.4 and 1.21.1 versions): there is no Aquaculture for this Minecraft version. */
+    static void useBait(ServerPlayer player, ItemStack rod) {
+    }
+
+    /** The colour an item is dyed, or -1. */
+    static int dyeColor(ItemStack stack) {
+        net.minecraft.world.item.component.DyedItemColor dye = stack.get(net.minecraft.core.component.DataComponents.DYED_COLOR);
+        return dye == null ? -1 : dye.rgb() & 0xFFFFFF;
     }
 
     static void wearRod(ServerPlayer player, ItemStack rod, InteractionHand hand, int amount) {
