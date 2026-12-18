@@ -112,11 +112,43 @@ public final class Platform {
         return CommonHooks.modifyLoot(Ids.of(tableId), loot, ctx);
     }
 
-    /** Fires the loader's "item fished" event. Returns the rod damage it asks for, or -1 if a mod cancelled the catch. */
+    /** Fires the loader's "item fished" event. Returns the rod damage it asks for; if a mod cancelled the catch, -1 minus that damage. */
     static int fished(List<ItemStack> loot, FishingHook hook) {
         ItemFishedEvent event = new ItemFishedEvent(loot, 1, hook);
         NeoForge.EVENT_BUS.post(event);
-        return event.isCanceled() ? -1 : event.getRodDamage();
+        return event.isCanceled() ? -1 - Math.max(0, event.getRodDamage()) : event.getRodDamage();
+    }
+
+    /** The luck the bobber was cast with, or -1 if it can't be read (see {@link HookFields}). */
+    static int hookLuck(FishingHook hook) {
+        return HookFields.luck(hook);
+    }
+
+    /** The Lure level the bobber was cast with, or -1 if it can't be read. */
+    static int hookLure(FishingHook hook) {
+        return HookFields.lureSpeed(hook);
+    }
+
+    /**
+     * Aquaculture keeps its bait in slot 1 of the rod's own inventory and uses one durability per catch, in its
+     * bobber's reel-in code, which a dive skips; so it is done here, the way Aquaculture for 1.20.4 does it. Only
+     * for Aquaculture's rods (found by their namespace; no compile dependency), and not in creative.
+     */
+    static void useBait(ServerPlayer player, ItemStack rod) {
+        if (player.isCreative() || rod.isEmpty()) return;
+        if (!"aquaculture".equals(BuiltInRegistries.ITEM.getKey(rod.getItem()).getNamespace())) return;
+        if (!(rod.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.ITEM) instanceof net.neoforged.neoforge.items.ItemStackHandler items) || items.getSlots() < 2) return;
+        net.minecraft.nbt.CompoundTag tag = rod.getTag();
+        if (tag != null && tag.contains("Inventory")) items.deserializeNBT(tag.getCompound("Inventory"));
+        ItemStack bait = items.getStackInSlot(1).copy();
+        if (bait.isEmpty()) return;
+        if (bait.hurt(1, player.getRandom(), null)) bait.shrink(1);
+        items.setStackInSlot(1, bait);
+    }
+
+    /** The colour an item is dyed, or -1. (On this version a dyed item says so itself: see {@code HookExtras}.) */
+    static int dyeColor(ItemStack stack) {
+        return -1;
     }
 
     static void wearRod(ServerPlayer player, ItemStack rod, InteractionHand hand, int amount) {

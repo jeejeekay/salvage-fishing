@@ -25,5 +25,14 @@ public class SalvageFishing {
             if (e.phase == TickEvent.Phase.END && e.player instanceof ServerPlayer player) DiveServer.tick(player);
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> DiveServer.logout(e.getEntity().getUUID()));
+        // The test command (a client command): only on a client, and only named here, so a server never loads it.
+        if (net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT) ClientOnly.register();
+    }
+
+    /** Kept apart so that a dedicated server never touches a client class. */
+    private static final class ClientOnly {
+        static void register() {
+            IGoByJake.salvagefishing.client.TestCommand.register();
+        }
     }
 }

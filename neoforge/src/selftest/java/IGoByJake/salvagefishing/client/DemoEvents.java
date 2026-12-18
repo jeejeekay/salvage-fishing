@@ -1,6 +1,7 @@
 package IGoByJake.salvagefishing.client;
 
 import IGoByJake.salvagefishing.Platform;
+import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -14,6 +15,6 @@ public final class DemoEvents {
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) Demo.tick();
+        if (event.phase == TickEvent.Phase.END) Demo.tick(Minecraft.getInstance().getOverlay() == null);
     }
 }
