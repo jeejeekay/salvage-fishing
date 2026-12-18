@@ -26,7 +26,7 @@ import java.util.function.Supplier;
  * server to client "a dive starts" and "the dive was cut short", client to server "how the dive ended".
  */
 public final class Net {
-    private static final String VERSION = "6"; // 2: lava dives (1.11.0); client and server must lay a dive out the same way. 3: tackle effects (1.12.2). 4: lava paths (1.12.3). 5: lava sway, void dives (1.13.0). 6: faster void, meteor sizes (1.14.0)
+    private static final String VERSION = "7"; // 2: lava dives (1.11.0); client and server must lay a dive out the same way. 3: tackle effects (1.12.2). 4: lava paths (1.12.3). 5: lava sway, void dives (1.13.0). 6: faster void, meteor sizes (1.14.0). 7: lava ledges and drifting rocks (1.16.0)
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(Platform.MODID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
 
