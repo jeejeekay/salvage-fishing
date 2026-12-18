@@ -1,0 +1,89 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+version = mod_version
+group = mod_group_id
+
+// The jar is named salvagefishing-fabric-mc<Minecraft versions>-<mod version>.jar
+base {
+    archivesName = "${mod_id}-fabric-mc${mc_label}"
+}
+
+// src/selftest: checks the build runs on a real server and client (see README-BUILD.md). A mod of its own
+// (salvagefishing_selftest) that only the two test runs load; never in the released jar.
+sourceSets {
+    selftest {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+loom {
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+        "${mod_id}_selftest" {
+            sourceSet sourceSets.selftest
+        }
+    }
+
+    runs {
+        selftestServer {
+            server()
+            source sourceSets.selftest
+            runDir 'run/selftest'
+            programArgs '--nogui'
+            property 'salvagefishing.selftest', 'true'
+            ideConfigGenerated false
+        }
+        demoClient {
+            client()
+            source sourceSets.selftest
+            runDir 'run/demo'
+            property 'salvagefishing.demo', 'true'
+            ideConfigGenerated false
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+processResources {
+    var replaceProperties = [
+            minecraft_dep   : minecraft_dep,
+            java_version    : '17',
+            mod_id          : mod_id,
+            mod_name        : mod_name,
+            mod_license     : mod_license,
+            mod_version     : mod_version,
+            mod_authors     : mod_authors,
+            mod_description : mod_description
+    ]
+    inputs.properties replaceProperties
+    filesMatching('fabric.mod.json') {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(17)
+    targetCompatibility = JavaVersion.toVersion(17)
+}
+
+jar {
+    from('../LICENSE') {
+        rename { "${it}_${mod_id}" }
+    }
+}
