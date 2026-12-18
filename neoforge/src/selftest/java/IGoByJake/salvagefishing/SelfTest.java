@@ -5,6 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -357,7 +358,7 @@ public final class SelfTest {
         private final ItemStack line;
 
         AquaLike(ServerLevel level, Hook hook, ItemStack line) {
-            super(net.minecraft.world.entity.EntityType.FISHING_BOBBER, level);
+            super(EntityType.FISHING_BOBBER, level);
             this.hook = hook;
             this.line = line;
         }
