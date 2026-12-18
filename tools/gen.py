@@ -59,7 +59,9 @@ def project(cfg, version, v, loader, spec, out):
         'DEMO_ARGS': "\n            programArguments.addAll '--quickPlaySingleplayer', 'demo'" if v.get('demo') == 'world' else '',
         'FABRIC_DEMO_ARGS': "\n            programArgs '--quickPlaySingleplayer', 'demo'\n            property 'salvagefishing.demo.world', 'true'" if v.get('demo') == 'world' else '',
         # Fabric from 26.1: the game is not obfuscated, so Loom has nothing to remap
-        'LOOM_PLUGIN': 'net.fabricmc.fabric-loom' if spec.get('unobfuscated') else 'net.fabricmc.fabric-loom-remap',
+        # the plugin's id: 'fabric-loom' up to Loom 1.13, 'net.fabricmc.fabric-loom-remap' from 1.14 for an obfuscated
+        # Minecraft, 'net.fabricmc.fabric-loom' for 26.1+ (set per version as "loom_plugin" when it isn't the default)
+        'LOOM_PLUGIN': spec.get('loom_plugin') or ('net.fabricmc.fabric-loom' if spec.get('unobfuscated') else 'net.fabricmc.fabric-loom-remap'),
         'LOOM_MAPPINGS': '' if spec.get('unobfuscated') else '\n    mappings loom.officialMojangMappings()',
         'LOOM_MOD': 'implementation' if spec.get('unobfuscated') else 'modImplementation',
     }
@@ -110,7 +112,7 @@ def fabric_spec(v):
     f = dict(v['fabric'])
     f.setdefault('build', 'fabric')
     f.setdefault('java', v['java'])
-    f.setdefault('ci_java', v['ci_java'])
+    f.setdefault('ci_java', v['java'])
     f['replace'] = v.get('replace', []) + f.get('replace', [])
     return f
 
