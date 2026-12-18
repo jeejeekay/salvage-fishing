@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:fishing",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "minecraft:cooked_cod", "weight": 60 },
+        { "type": "minecraft:item", "name": "minecraft:cooked_salmon", "weight": 25 }
+      ]
+    }
+  ]
+}
