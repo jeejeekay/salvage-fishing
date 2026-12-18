@@ -121,17 +121,24 @@ public final class Platform {
         return event.isCanceled() ? -1 - Math.max(0, event.getRodDamage()) : event.getRodDamage();
     }
 
-    // Not done on this version yet (Salvage Fishing is dialled in on 1.20.1 first): the bobber's own luck and lure
-    // are not read (the rod's enchantments are used), and Aquaculture's bait is not used up.
+    /** The luck the bobber was cast with, or -1 if it can't be read (see {@link HookFields}). */
     static int hookLuck(FishingHook hook) {
-        return -1;
+        return HookFields.luck(hook);
     }
 
+    /** The Lure level the bobber was cast with, or -1 if it can't be read. */
     static int hookLure(FishingHook hook) {
-        return -1;
+        return HookFields.lureSpeed(hook);
     }
 
+    /** Aquaculture's bait (see the 1.20.4 and 1.21.1 versions): there is no Aquaculture for this Minecraft version. */
     static void useBait(ServerPlayer player, ItemStack rod) {
+    }
+
+    /** The colour an item is dyed, or -1. */
+    static int dyeColor(ItemStack stack) {
+        net.minecraft.world.item.component.DyedItemColor dye = stack.get(net.minecraft.core.component.DataComponents.DYED_COLOR);
+        return dye == null ? -1 : dye.rgb() & 0xFFFFFF;
     }
 
     static void wearRod(ServerPlayer player, ItemStack rod, InteractionHand hand, int amount) {
