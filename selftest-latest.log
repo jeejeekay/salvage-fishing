@@ -1,0 +1,71 @@
+[18Dec2026 06:30:38.169] [main/INFO] [net.neoforged.fml.startup.Entrypoint/]: JVM Uptime at startup: 111ms
+[18Dec2026 06:30:38.180] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 10.0.32 (DEDICATED_SERVER in DEV)
+[18Dec2026 06:30:38.181] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: /home/runner/work/salvage-fishing/salvage-fishing/neoforge/run/selftest
+[18Dec2026 06:30:38.233] [main/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 2 early service jars (out of 101) in 25ms
+[18Dec2026 06:30:38.234] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Early Services:
+[18Dec2026 06:30:38.235] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/10.0.32/ef0364b1413d96932ddf4b4dc4a5660a4d861b5b/loader-10.0.32.jar
+[18Dec2026 06:30:38.235] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/10.0.32/1ca2e62504996c417c19e740513f8d09b880359e/earlydisplay-10.0.32.jar
+[18Dec2026 06:30:38.241] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Not loading early display in headless mode.
+[18Dec2026 06:30:38.303] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[18Dec2026 06:30:38.399] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.InDevFolderLocator/CORE]: Got mod coordinates salvagefishing%%/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/classes/java/main:salvagefishing%%/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/resources/main:salvagefishing%%/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/classes/java/selftest:salvagefishing%%/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/resources/selftest from env
+[18Dec2026 06:30:38.552] [main/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[18Dec2026 06:30:38.555] [main/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Minecraft 1.21.10 (minecraft)
+		NeoForge 21.10.64 (neoforge)
+		Salvage Fishing 1.16.0 (salvagefishing)
+[18Dec2026 06:30:38.912] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.16.5+mixin.0.8.7/80fc3a9f592673cea87f4cd702f87991c6c9fe4d/sponge-mixin-0.16.5+mixin.0.8.7.jar Service=FML Env=SERVER
+[18Dec2026 06:30:38.949] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Plugins:
+[18Dec2026 06:30:38.954] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/moddev/artifacts/neoforge-21.10.64.jar > net.neoforged.neoforge-coremods-21.10.64.jar
+[18Dec2026 06:30:39.070] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Building game content classloader:
+ - minecraft (composite(filtered(jar(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/moddev/artifacts/neoforge-21.10.64-client-extra-aka-minecraft-resources.jar)), filtered(jar(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/moddev/artifacts/neoforge-21.10.64.jar))))
+ - mixinextras.neoforge (jar(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/moddev/artifacts/neoforge-21.10.64.jar > mixinextras-neoforge-0.5.0.jar))
+ - neoforge (composite(filtered(jar(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/moddev/artifacts/neoforge-21.10.64.jar))))
+ - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
+ - salvagefishing (composite(folder(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/classes/java/main), folder(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/resources/main), folder(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/classes/java/selftest)))
+[18Dec2026 06:30:39.088] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Built game content classloader in 30ms
+[18Dec2026 06:30:40.519] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.0).
+[18Dec2026 06:30:47.269] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[18Dec2026 06:30:47.271] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[18Dec2026 06:30:47.275] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[18Dec2026 06:30:47.277] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[18Dec2026 06:30:47.279] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[18Dec2026 06:30:47.282] [main/WARN] [net.minecraft.commands.Commands/]: Ambiguity between arguments [waypoint, modify, waypoint, color, reset] and [waypoint, modify, waypoint, color, color] with inputs: [reset]
+[18Dec2026 06:30:47.378] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 21.10.64, for MC 1.21.10
+[18Dec2026 06:30:47.740] [main/INFO] [com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService/]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[18Dec2026 06:30:49.442] [main/INFO] [net.minecraft.server.Main/]: No existing world data, creating new world
+[18Dec2026 06:30:49.447] [main/ERROR] [net.minecraft.server.dedicated.DedicatedServerProperties/]: No key layers in MapLike[{}]
+[18Dec2026 06:30:50.635] [main/INFO] [net.minecraft.world.item.crafting.RecipeManager/]: Loaded 1461 recipes
+[18Dec2026 06:30:50.651] [main/INFO] [net.minecraft.advancements.AdvancementTree/]: Loaded 1574 advancements
+[18Dec2026 06:30:50.664] [main/INFO] [net.neoforged.neoforge.common.crafting.RecipePriorityManager/]: Loaded 0 recipe priority overrides
+[18Dec2026 06:30:50.837] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting minecraft server version 1.21.10
+[18Dec2026 06:30:50.838] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Loading properties
+[18Dec2026 06:30:50.838] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Default game type: SURVIVAL
+[18Dec2026 06:30:50.838] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Generating keypair
+[18Dec2026 06:30:50.992] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Starting Minecraft server on *:25565
+[18Dec2026 06:30:51.029] [Server thread/INFO] [net.minecraft.server.network.ServerConnectionListener/]: Using epoll channel type
+[18Dec2026 06:30:51.059] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer/]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[18Dec2026 06:30:51.059] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer/]: The server will make no attempt to authenticate usernames. Beware.
+[18Dec2026 06:30:51.059] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer/]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[18Dec2026 06:30:51.059] [Server thread/WARN] [net.minecraft.server.dedicated.DedicatedServer/]: To change this, set "online-mode" to "true" in the server.properties file.
+[18Dec2026 06:30:51.102] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Preparing level "world"
+[18Dec2026 06:30:51.251] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Selecting global world spawn...
+[18Dec2026 06:30:51.670] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Loading 0 persistent chunks...
+[18Dec2026 06:30:51.670] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Preparing spawn area: 100%
+[18Dec2026 06:30:51.672] [Server thread/INFO] [net.minecraft.server.level.progress.LoggingLevelLoadListener/]: Time elapsed: 421 ms
+[18Dec2026 06:30:51.672] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: Done (0.597s)! For help, type "help"
+[18Dec2026 06:30:51.705] [Server thread/INFO] [net.neoforged.neoforge.server.permission.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[18Dec2026 06:30:52.656] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[18Dec2026 06:30:52.657] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[18Dec2026 06:30:52.657] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[18Dec2026 06:30:53.752] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[18Dec2026 06:30:53.795] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[18Dec2026 06:30:53.799] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[18Dec2026 06:30:53.811] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[18Dec2026 06:30:53.811] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[18Dec2026 06:30:53.812] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[18Dec2026 06:30:53.812] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: ThreadedAnvilChunkStorage: All dimensions are saved
+[18Dec2026 06:30:53.826] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Closing FML Loader 45790fa9
+[18Dec2026 06:30:53.826] [main/INFO] [net.neoforged.fml.ModLoader/]: Clearing ModLoader
