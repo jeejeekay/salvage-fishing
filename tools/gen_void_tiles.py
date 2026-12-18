@@ -9,7 +9,8 @@ keep each rock centred in its cell. Sizes the game collides with (radius from th
 Style: the same as the dive's rock walls, at half their block size so a rock can be round: 4 px blocks of 2 px texels, a little grain, the top faces lit, the sides
 less, the underside dark, darker toward the middle, outer corners losing a texel.
 
-RE-RUNNING THIS OVERWRITES HAND EDITS. The PNG is the thing that counts once someone has edited it.
+RE-RUNNING THIS OVERWRITES THE SHEET IN USE, which is no longer this script's output: Codex redrew it on
+2026-12-17 and Jake may edit it by hand. Pass another file name to try things out.
 """
 import random, sys
 from PIL import Image
