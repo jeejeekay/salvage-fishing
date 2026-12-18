@@ -64,8 +64,10 @@ public final class SelfTest {
      * what it makes of each. The blocks are put back afterwards.
      */
     private static void floatTest(ServerLevel level, ServerPlayer angler) {
-        net.minecraft.core.BlockPos spawn = level.getSharedSpawnPos();
-        net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(spawn.getX(), level.getMaxBuildHeight() - 12, spawn.getZ());
+        // near the top of the world, in the chunk at 0, 0 (loaded here if it isn't)
+        level.getChunk(0, 0);
+        int top = level.dimensionType().minY() + level.dimensionType().height();
+        net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(4, top - 12, 4);
         ItemStack held = angler.getMainHandItem();
         Vec3 was = angler.position();
         angler.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
@@ -78,7 +80,7 @@ public final class SelfTest {
                 int slowest = 0, never = 0, wrongly = 0;
                 for (double[] d : drops) {
                     FishingHook bobber = new FishingHook(angler, level, 0, 0);
-                    bobber.moveTo(base.getX() + 1.5, base.getY() + 3.6, base.getZ() + 1.5, 0, 0);
+                    bobber.setPos(base.getX() + 1.5, base.getY() + 3.6, base.getZ() + 1.5);
                     bobber.setDeltaMovement(d[0], d[1], d[2]);
                     DiveServer.Settle settle = new DiveServer.Settle(bobber.getId());
                     int inLiquid = 0, floatedAt = -1;
@@ -258,12 +260,12 @@ public final class SelfTest {
 
         // The bobber's own luck and lure (what the rod cast it with: Aquaculture's hooks and bait add to them),
         // counted as the higher of that and the rod's enchantments.
-        FishingHook cast = new FishingHook(angler, level, 3, 2);
+        FishingHook cast = new FishingHook(angler, level, 3, 2 * TestKit.LURE);
         check("the luck and lure a bobber was cast with are read", Platform.hookLuck(cast) == 3 && Platform.hookLure(cast) == 2,
                 Platform.hookLuck(cast) + " / " + Platform.hookLure(cast));
         ItemStack lucky = new ItemStack(Items.FISHING_ROD);
-        lucky.enchant(net.minecraft.world.item.enchantment.Enchantments.FISHING_LUCK, 2);
-        lucky.enchant(net.minecraft.world.item.enchantment.Enchantments.FISHING_SPEED, 3);
+        TestKit.luckOfTheSea(level, lucky, 2);
+        TestKit.lure(level, lucky, 3);
         FishingHook plain = new FishingHook(angler, level, 0, 0);
         int a = DiveServer.luck(angler, lucky, cast), b = DiveServer.luck(angler, lucky, plain);
         int c = DiveServer.lure(angler, lucky, cast), d = DiveServer.lure(angler, lucky, plain);
