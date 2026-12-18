@@ -40,18 +40,8 @@ public final class DiveSpace {
     private DiveSpace() {
     }
 
-    /** The void game, or its lasso variant (a test: see {@link #lasso}). */
     public static boolean isVoid(String theme) {
-        return "void".equals(theme) || lasso(theme);
-    }
-
-    /**
-     * The lasso test (theme {@code lasso}): the hook's line is a wall, as in a light-cycle game. Nothing is caught
-     * by touching it; closing a loop of line round catches catches them, and crossing the line with nothing inside
-     * ends the dive. Fish turn back from the line.
-     */
-    public static boolean lasso(String theme) {
-        return "lasso".equals(theme);
+        return "void".equals(theme);
     }
 
     public static boolean swims(float[] p) {
