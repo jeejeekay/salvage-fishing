@@ -44,12 +44,18 @@ add-on adds), using each mod's own lava and Nether tables; a mod or pack adds an
 plays differently from water:
 
 - **The channel is wide.** The walls stay back, and **big rocks stand in the lava** instead: each takes up a third to a half of the channel and has to be worked round.
-- **Fish swim big patterns** as wide as the lava allows: triangles, long zig-zags, meandering loops, and laps
-  round a standing rock. **The lava flows round each pattern with its fish**, shown as a glowing band with flecks
-  running the way it goes, strongest in the fish's wake.
+- **Most rocks drift**: about three in five slide from side to side, turning back when they touch a wall. The
+  rest stand still.
+- **Ledges come in pairs**: one juts out from one wall to about the middle, the next a little lower from the
+  other wall, so the hook has to go round one tip and back round the other. Every lava dive has at least one pair.
+- **Fish swim big patterns** as wide as the lava allows: triangles, meandering loops, laps round a rock that
+  stands still, and **zig-zags that run from one edge of the lava to the other**, so there is no slipping past
+  one along a wall. **The lava flows round each pattern with its fish**, shown as a glowing band with flecks
+  running the way it goes, strongest in the fish's wake. Nothing swims between the two ledges of a pair, or where
+  a rock drifts.
 - **The currents are gentle.** They nudge the hook along, sideways or down, but drifting beats them, and one going
   up only slows the hook: **it still sinks by itself** and is never held still.
-- **Everything that isn't a fish** rests on top of a standing rock that has no fish circling it.
+- **Everything that isn't a fish** rests on a ledge, or on top of a still rock that has no fish circling it.
 - Catches go by the same rules as water (deeper is better; Lure means more fish).
 
 ### Void
@@ -87,7 +93,8 @@ resource pack can repaint the terrain.
 - **Row 4**: the floor: columns 0-7 its top row, 8-15 under it (8 versions each).
 
 Transparent pixels show the water behind. `tools/preview_terrain.py <sheet> <out.png> [--lava]` (on the `source`
-branch) shows a sheet as a dive without the game.
+branch) shows a sheet as a dive without the game. The sheets in the mod are softened copies of the hand-drawn ones
+in `tools/tiles/` (`tools/soften_tiles.py` blends neighbouring pixel colours a little, tile by tile).
 
 ### Trying a game without fishing (1.20.1)
 

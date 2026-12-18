@@ -18,7 +18,8 @@ package IGoByJake.salvagefishing.client;
  * </ul>
  * Transparent pixels show the water behind (worn outer corners). {@code tools/gen_terrain_tiles.py} painted the
  * first sheets (the look the game used to paint in code); the sheets in use were redrawn from them by Codex
- * (2026-12-17), so don't re-run that script over them. {@code tools/preview_terrain.py} shows a sheet as a dive
+ * (2026-12-17), so don't re-run that script over them. Since 1.16.0 the sheets in use are those, softened by
+ * {@code tools/soften_tiles.py} (the hard ones are kept in {@code tools/tiles/}). {@code tools/preview_terrain.py} shows a sheet as a dive
  * without the game.
  *
  * <p>A pool that sets its own {@code mid}, {@code bottom} or {@code light} colour still gets rock painted in those

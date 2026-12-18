@@ -369,7 +369,7 @@ public final class Dive {
         if (by > 0) {
             float l = course.leftMax(by - HOOK_R, by + HOOK_R), r = course.rightMin(by - HOOK_R, by + HOOK_R);
             if (bx - HOOK_R < l || bx + HOOK_R > r) { fail(); return; }
-            if (course.rockIn(bx - HOOK_R, by - HOOK_R, bx + HOOK_R, by + HOOK_R)) { fail(); return; }
+            if (course.rockInAt(time, bx - HOOK_R, by - HOOK_R, bx + HOOK_R, by + HOOK_R)) { fail(); return; }
         }
     }
 
@@ -498,6 +498,8 @@ public final class Dive {
      */
     private int[] tiles;
     private int tileRows;
+    /** The same for each drifting rock (lava): its own blocks, row by row, drawn where the rock is each frame. */
+    private int[][] driftTiles;
     /** Seagrass: {world x, ground y, length in texels, phase}. */
     private final java.util.List<float[]> weeds = new java.util.ArrayList<>();
     private int bakedFor = -1;
@@ -514,6 +516,7 @@ public final class Dive {
         if (shaftTex != null) shaftTex.release();
         rockTex = farTex = shaftTex = null;
         tiles = null;
+        driftTiles = null;
         bakedFor = -1;
     }
 
@@ -532,6 +535,7 @@ public final class Dive {
             paintRock(rockTex);
             rockTex.upload();
         }
+        layDrift();
         farH = Math.round(DiveCourse.DEPTH * PARALLAX) + viewH + TILE;
         farTex = new Baked(key + "_far", pw, farH);
         paintFar(farTex);
@@ -614,6 +618,65 @@ public final class Dive {
                     tiles[at] = d == 1 ? 256 * (pick & 1) : (d == 2 ? 0 : 8) + (pick & 7) + 256 * TerrainTiles.ROW_INSIDE;
                 }
             }
+        }
+    }
+
+    /** Picks the tiles of the drifting rocks: as {@link #layTiles} does, each rock on its own. */
+    private void layDrift() {
+        java.util.List<DiveCourse.Rock> rocks = course.rocks();
+        driftTiles = new int[rocks.size()][];
+        for (int k = 0; k < rocks.size(); k++) {
+            DiveCourse.Rock rk = rocks.get(k);
+            if (!rk.drifts()) continue;
+            int w = Math.round((rk.x1() - rk.x0()) / TILE), h = Math.round((rk.bottom() - rk.top()) / TILE);
+            int[] out = new int[w * h];
+            for (int j = 0; j < h; j++) {
+                for (int i = 0; i < w; i++) {
+                    if (!rk.cell(i, j)) { out[j * w + i] = -1; continue; }
+                    int pick = hash(i + 37 * k, j, seed * 31 + 11) >>> 8;
+                    int open = (!rk.cell(i, j - 1) ? TerrainTiles.UP : 0) | (!rk.cell(i + 1, j) ? TerrainTiles.RIGHT : 0)
+                            | (!rk.cell(i, j + 1) ? TerrainTiles.DOWN : 0) | (!rk.cell(i - 1, j) ? TerrainTiles.LEFT : 0);
+                    if (open != 0) { out[j * w + i] = open + 256 * (pick & 1); continue; }
+                    boolean corner = !rk.cell(i - 1, j - 1) || !rk.cell(i + 1, j - 1) || !rk.cell(i - 1, j + 1) || !rk.cell(i + 1, j + 1);
+                    out[j * w + i] = corner ? 256 * (pick & 1) : (pick & 7) + 256 * TerrainTiles.ROW_INSIDE;
+                }
+            }
+            driftTiles[k] = out;
+        }
+    }
+
+    /**
+     * The drifting rocks (lava), where they are now. From the tile sheet, or for a pool with its own rock colours
+     * as plain blocks in those colours with lit edges.
+     */
+    private void drawDrift(Gfx g) {
+        if (driftTiles == null) return;
+        java.util.List<DiveCourse.Rock> rocks = course.rocks();
+        int t = Math.round(camTop);
+        int rock = lerp(theme.mid, 0xFF000000, 0.45F), rim = lerp(theme.light, rock, 0.5F), under = lerp(rock, 0xFF000000, 0.5F);
+        for (int k = 0; k < rocks.size() && k < driftTiles.length; k++) {
+            int[] codes = driftTiles[k];
+            DiveCourse.Rock rk = rocks.get(k);
+            if (codes == null || rk.bottom() - t < 0 || rk.top() - t > ph) continue;
+            int w = Math.round((rk.x1() - rk.x0()) / TILE);
+            g.push();
+            // to the pixel across (it moves smoothly), on the block lines down (like the rest of the rock)
+            g.move(px0 + pw / 2F + rk.x0() + rk.dx(time), py0 + rk.top() - t);
+            for (int at = 0; at < codes.length; at++) {
+                int code = codes[at];
+                if (code < 0) continue;
+                int x = at % w * TILE, y = at / w * TILE;
+                if (tiles != null) {
+                    g.terrain(theme.lava, x, y, (code & 255) * TILE, (code >> 8) * TILE, TILE, TILE);
+                    continue;
+                }
+                g.fill(x, y, x + TILE, y + TILE, rock);
+                if ((code >> 8) < TerrainTiles.ROW_SHELF) {
+                    if ((code & TerrainTiles.UP) != 0) g.fill(x, y, x + TILE, y + TEXEL, rim);
+                    if ((code & TerrainTiles.DOWN) != 0) g.fill(x, y + TILE - TEXEL, x + TILE, y + TILE, under);
+                }
+            }
+            g.pop();
         }
     }
 
@@ -755,6 +818,7 @@ public final class Dive {
     private void drawWalls(Gfx g) {
         if (tiles != null) drawTiles(g);
         else showBaked(g, rockTex, rockH, camTop, 0);
+        drawDrift(g);
         int past = sy(rockH);
         if (past < py0 + ph) g.fill(px0, Math.max(py0, past), px0 + pw, py0 + ph, theme.lava ? 0xFF2A1A16 : 0xFFB09E6C);
     }
