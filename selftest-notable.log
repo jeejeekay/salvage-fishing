@@ -1,0 +1,50 @@
+16:Note: /home/runner/work/salvage-fishing/salvage-fishing/neoforge/src/selftest/java/IGoByJake/salvagefishing/net/NetTest.java uses or overrides a deprecated API.
+91:[06:30:43] [main/INFO] [ne.ne.fm.lo.mo.lo.InDevFolderLocator/CORE]: Got mod coordinates salvagefishing%%/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/classes/java/main:salvagefishing%%/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/resources/main:salvagefishing%%/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/classes/java/selftest:salvagefishing%%/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/resources/selftest from env
+99:		Salvage Fishing 1.16.0 (salvagefishing)
+108: - salvagefishing (composite(folder(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/classes/java/main), folder(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/resources/main), folder(/home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/classes/java/selftest)))
+123:[06:30:51] [Worker-Main-1/ERROR] [minecraft/DedicatedServerProperties]: No key layers in MapLike[{}]
+150:[selftest] PASS pools loaded (4 pool(s))
+151:[selftest] PASS water has a pool
+152:[selftest] PASS lava has no pool
+153:[selftest] PASS pool's loot table exists (minecraft:gameplay/fishing)
+154:[selftest] PASS floor default table exists (salvagefishing:floor/water_default)
+155:[selftest] PASS unknown table is empty
+156:[selftest] PASS bobber id (minecraft:fishing_bobber)
+157:[selftest] PASS dimension id (minecraft:overworld)
+158:[selftest] PASS fishing rod is a rod
+159:[selftest] PASS stick is not a rod
+160:[selftest] PASS shafts fill (most catches in a dive: 11)
+161:[selftest] PASS floor treasure in every dive (20 of 20)
+162:[selftest] PASS start message round trip (11 catches)
+163:[selftest] PASS lava base table exists (salvagefishing:fishing/lava)
+164:[selftest] PASS void base table exists (an empty placeholder) (salvagefishing:fishing/void)
+165:[selftest] PASS a lava pool with no table uses the base table (salvagefishing:fishing/lava)
+166:[selftest] PASS lava shafts fill from the base table (fewest catches in a dive: 3, not cooked cod or salmon: 0)
+167:[selftest] PASS lava fish swim loops clear of rock (85 loops, 0 through rock)
+168:[selftest] PASS lava ledges come in pairs from opposite walls, with no straight way down between them (79 pairs, 0 wrong)
+169:[selftest] PASS drifting lava rocks go from wall to wall and stay between them (100 rocks, 0 wrong)
+170:[selftest] PASS lava zig-zags reach both edges of the open lava (94 zig-zags, 0 short)
+171:[selftest] PASS lava start message round trip (5 catches)
+172:[selftest] PASS the Overworld uses a pool's main table (minecraft:gameplay/fishing)
+173:[selftest] PASS the Nether uses a pool's Nether table (by dimension) (salvagefishing:fishing/lava)
+174:[selftest] PASS the Nether uses a pool's Nether table (by ceiling) (salvagefishing:fishing/lava)
+175:[selftest] PASS a Nether table that doesn't exist falls back to the main one (minecraft:gameplay/fishing)
+176:[selftest] PASS pools for other mods' lava bobbers are loaded, and leave a vanilla bobber alone (2 pool(s))
+177:[selftest] PASS a vanilla bobber in water is seen to float within a second (0 never, slowest 8 ticks in the water)
+178:[selftest] PASS a vanilla bobber sinking through lava is not taken for floating (0 of 5 drops)
+179:[selftest] PASS luck / lure of a plain rod (0 / 0)
+180:[selftest] PASS a catch wears the rod by 1 (the rod reels itself in) (damage 1)
+181:[selftest] PASS the angler's bobber is put back after the rod reels in (FishingHook['Fishing Bobber'/13, l='ServerLevel[world]', x=0.49, y=65.62, z=0.80])
+182:[selftest] PASS a vanilla rod reels in through its own code (not the fallback) (reeled true, damage 3)
+183:[selftest] PASS the luck and lure a bobber was cast with are read (3 / 2)
+184:[selftest] PASS luck and lure are the higher of the rod's enchantments and the bobber's (luck 3 / 2, lure 3 / 3)
+185:[selftest] PASS a plain bobber has no tackle effects (Gear[sink=1.0, steer=1.0, flow=1.0, reach=1.0, lineColor=0])
+186:[selftest] PASS hook weight, bite window and line colour become dive effects (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552] / Gear[sink=1.0, steer=1.3, flow=1.3, reach=1.3228756, lineColor=0])
+187:[selftest] PASS double catch chance and catch sound are read
+188:[selftest] PASS tackle effects survive the network (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552])
+189:[selftest] PASS a pool with no liquid matches its bobber only out of any liquid
+190:[selftest] PASS the void pool for Ore Fish Farm's bobber is loaded
+191:[selftest] PASS a bobber hanging still over open void hovers (not at once, not falling, not over ground) (early false, hovered true, falling false, over ground false)
+192:[selftest] PASS void dives fill the field: fish swim, the rest drift (11 catches, 5 swimming, 0 outside, 0 wrong kind)
+193:[selftest] PASS void start message round trip
+194:[selftest] RESULT PASS
