@@ -136,9 +136,12 @@ public final class DivePath {
         return p[4] * path.length + p[3] * t;
     }
 
-    /** How hard this fish's wake pushes at its strongest, px per second: well over the hook's own sinking speed. */
+    /**
+     * How hard this fish's wake pushes at its strongest, px per second: about 28-35, under drifting (38) and the
+     * hook's own sinking (47.5), so a current nudges the hook and never holds it. (Until 1.12.3 it was 100-130.)
+     */
     public static float push(float[] p) {
-        return 85F + 0.5F * Math.abs(p[3]);
+        return 24F + 0.12F * Math.abs(p[3]);
     }
 
     /**

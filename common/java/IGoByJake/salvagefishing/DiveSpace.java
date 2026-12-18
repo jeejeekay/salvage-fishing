@@ -18,7 +18,7 @@ import java.util.Random;
  *   the client as the dive runs (some react to the hook, so they have to be chased), and leave a trail that drags
  *   the hook along the way they went.</li>
  * </ul>
- * Asteroids are not catches: both sides make the same ones from the dive's seed ({@link #asteroids}); they drift and
+ * Meteors are not catches: both sides make the same ones from the dive's seed ({@link #asteroids}); they drift and
  * spin like the drifters, only faster, and hitting one ends the dive.
  *
  * <p>Units are GUI pixels, like the shaft's. Plain Java: nothing here names a Minecraft class.
@@ -28,10 +28,10 @@ public final class DiveSpace {
     public static final int FIELD_W = 480, FIELD_H = 900;
     /** Where the hook starts (just under the surface, in the middle, going down). */
     public static final float START_X = 0F, START_Y = 40F;
-    /** The hook's forward speed, px per second (about 1.6 times a water dive's sinking). */
-    public static final float SPEED = 76F;
+    /** The hook's forward speed, px per second (about 2.4 times a water dive's sinking; 76 until 1.13.0). */
+    public static final float SPEED = 115F;
     /** How much line there is: the dive ends when the hook has flown this far. About 25 s at full speed. */
-    public static final float LINE = 1900F;
+    public static final float LINE = 2900F;
     /** Entry kinds (field 5); 0-6 are the water and lava kinds. */
     public static final int DRIFT = 7, DART = 8, FLEE = 9, CIRCLE = 10, SKITTER = 11, COMET = 12;
     /** Nothing is put this close to where the hook starts. */
@@ -40,8 +40,18 @@ public final class DiveSpace {
     private DiveSpace() {
     }
 
+    /** The void game, or its lasso variant (a test: see {@link #lasso}). */
     public static boolean isVoid(String theme) {
-        return "void".equals(theme);
+        return "void".equals(theme) || lasso(theme);
+    }
+
+    /**
+     * The lasso test (theme {@code lasso}): the hook's line is a wall, as in a light-cycle game. Nothing is caught
+     * by touching it; closing a loop of line round catches catches them, and crossing the line with nothing inside
+     * ends the dive. Fish turn back from the line.
+     */
+    public static boolean lasso(String theme) {
+        return "lasso".equals(theme);
     }
 
     public static boolean swims(float[] p) {
@@ -67,8 +77,8 @@ public final class DiveSpace {
             boolean isFish = i < nFish;
             float dir = r.nextFloat() * (float) (Math.PI * 2);
             float[] p = isFish
-                    ? new float[]{at[0], at[1], dir, 90 + r.nextFloat() * 50, r.nextFloat(), kinds[r.nextInt(kinds.length)], 0}
-                    : new float[]{at[0], at[1], dir, 4 + r.nextFloat() * 7, r.nextFloat(), DRIFT, (r.nextBoolean() ? 1 : -1) * (0.3F + r.nextFloat() * 0.9F)};
+                    ? new float[]{at[0], at[1], dir, 135 + r.nextFloat() * 75, r.nextFloat(), kinds[r.nextInt(kinds.length)], 0}
+                    : new float[]{at[0], at[1], dir, 8 + r.nextFloat() * 10, r.nextFloat(), DRIFT, (r.nextBoolean() ? 1 : -1) * (0.5F + r.nextFloat() * 1.1F)};
             out.add(new Spot(p, isFish));
         }
         return out;
@@ -91,27 +101,38 @@ public final class DiveSpace {
         return cells.subList(0, Math.min(n, cells.size()));
     }
 
-    /** A rock flying through the void: hitting it ends the dive. Its lumpy outline comes from {@code shape}. */
-    public record Asteroid(float x, float y, float dir, float speed, float spin, float radius, long shape) {
+    /** A meteor's collision radius by size (0 large, 1 medium, 2 small); the tile sheet's rocks are drawn to match. */
+    public static final float[] ROCK_RADIUS = {18F, 12F, 7F};
+
+    /**
+     * A meteor flying through the void: hitting it ends the dive. {@code size} (0 large, 1 medium, 2 small) and
+     * {@code variant} (0-3) pick its picture: row and column of the tile sheet (textures/gui/void_tiles.png).
+     */
+    public record Asteroid(float x, float y, float dir, float speed, float spin, int size, int variant) {
+        public float radius() {
+            return ROCK_RADIUS[size];
+        }
+
         /** Where it is at time t: x, y and how far it has turned. */
         public void at(float t, float[] out) {
-            drift(x, y, dir, speed, t, radius, out);
+            drift(x, y, dir, speed, t, radius(), out);
             out[2] = spin * t;
         }
     }
 
-    /** The dive's asteroids: 14, made from its seed (the same on both sides), none near the start. */
+    /** The dive's meteors: 14, made from its seed (the same on both sides), none near the start. */
     public static List<Asteroid> asteroids(long seed) {
         Random r = new Random(seed * 0x9E3779B97F4A7C15L + 7);
         List<Asteroid> out = new ArrayList<>();
         for (int tries = 0; out.size() < 14 && tries < 200; tries++) {
-            float radius = 9 + r.nextFloat() * 12;
+            int roll = r.nextInt(10), size = roll < 3 ? 0 : roll < 7 ? 1 : 2;
+            float radius = ROCK_RADIUS[size];
             float x = -FIELD_W / 2F + radius + r.nextFloat() * (FIELD_W - 2 * radius);
             float y = 70 + r.nextFloat() * (FIELD_H - 70 - radius);
             // none near the start, nor in the first stretch straight down from it
-            if (Math.hypot(x - START_X, y - START_Y) < START_CLEAR + 110 || Math.abs(x - START_X) < 50 && y < 330) continue;
-            out.add(new Asteroid(x, y, r.nextFloat() * (float) (Math.PI * 2), 18 + r.nextFloat() * 24,
-                    (r.nextBoolean() ? 1 : -1) * (0.4F + r.nextFloat() * 1.2F), radius, r.nextLong()));
+            if (Math.hypot(x - START_X, y - START_Y) < START_CLEAR + 130 || Math.abs(x - START_X) < 55 && y < 420) continue;
+            out.add(new Asteroid(x, y, r.nextFloat() * (float) (Math.PI * 2), 27 + r.nextFloat() * 36,
+                    (r.nextBoolean() ? 1 : -1) * (0.5F + r.nextFloat() * 1.4F), size, r.nextInt(4)));
         }
         return out;
     }

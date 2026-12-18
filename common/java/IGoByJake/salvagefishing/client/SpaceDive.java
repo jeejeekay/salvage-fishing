@@ -29,17 +29,29 @@ import java.util.Random;
  *   hitting an asteroid. The field's other edges turn the hook back.</li>
  *   <li>Things that aren't fish drift and spin. Fish move in ways that have to be chased (darting, fleeing the
  *   hook, circling, skittering, streaking across), and leave a glowing trail that drags the hook the way they went.</li>
+ *   <li>The line is drawn where the hook has been: the hook draws it behind itself, back to where it went in.</li>
+ *   <li>Meteors are drawn from a tile sheet ({@link VoidTiles}), so their pictures can be edited.</li>
  * </ul>
+ *
+ * <h2>The lasso test</h2>
+ * With the theme {@code lasso} (only reachable from the test command for now) the line is a wall, as in a
+ * light-cycle game: touching a catch does nothing; closing a loop of line round one or more catches catches them;
+ * crossing the line with nothing inside ends the dive; fish turn back when they meet the line, so it can be used
+ * to cut them off and box them in.
  */
 final class SpaceDive {
-    private static final float TURN_MAX = 3.0F, TURN_ACC = 10F;
+    private static final float TURN_MAX = 3.4F, TURN_ACC = 14F;
     /** How fast the hook's velocity swings round to where it points (lower = more momentum). */
-    private static final float GRIP = 1.6F;
+    private static final float GRIP = 2.2F;
     private static final float SLOW = 0.64F;
-    private static final float DASH = 110F, DASH_COOLDOWN = 0.5F, DOUBLE_TAP = 0.3F;
+    private static final float DASH = 165F, DASH_COOLDOWN = 0.5F, DOUBLE_TAP = 0.3F;
     private static final float HOOK_R = 3F, ITEM_R = 11F;
     /** A fish's trail: how long a point of it lasts, how near the hook has to be to be dragged, how hard it drags. */
-    private static final float TRAIL_LIFE = 1.1F, TRAIL_R = 13F, TRAIL_DRAG = 95F, DRAG_MAX = 150F;
+    private static final float TRAIL_LIFE = 1.0F, TRAIL_R = 13F, TRAIL_DRAG = 125F, DRAG_MAX = 190F;
+    /** The hook's own line: a point every this many px flown. */
+    private static final float PATH_STEP = 2F;
+    /** Lasso: the newest stretch of line the hook can't cross (it is still leaving it), in points. */
+    private static final int PATH_SKIP = 10;
     private static final int TRAIL_POINTS = 36;
     private static final float TRAIL_STEP = TRAIL_LIFE / TRAIL_POINTS;
 
@@ -53,8 +65,16 @@ final class SpaceDive {
     private final Palette pal;
     private final Dive.Sender sender;
     private final List<DiveSpace.Asteroid> rocks;
-    private final List<int[]>[] rockShape;
     private final Fish[] fish;
+    /** The lasso test (see the class comment). */
+    private final boolean lasso;
+    /** Where the hook has been: the line. pathN points, PATH_STEP apart, from where it went in. */
+    private final float[] pathX, pathY;
+    private int pathN;
+    private float sinceLast;
+    /** Lasso: what the closing loop caught (entry indexes), and the loop's first point (to draw it closed). */
+    private final List<Integer> lassoed = new ArrayList<>();
+    private int loopFrom = -1;
 
     private State state = State.PLAY;
     private float time, animTime;
@@ -72,7 +92,6 @@ final class SpaceDive {
     // view
     private int width, height, px0, py0, pw, ph;
 
-    @SuppressWarnings("unchecked")
     SpaceDive(DiveStart p, Dive.Sender sender) {
         this.id = p.id();
         this.seed = p.seed();
@@ -82,8 +101,12 @@ final class SpaceDive {
         this.pal = Palette.of(p.colors());
         this.sender = sender;
         this.rocks = DiveSpace.asteroids(p.seed());
-        this.rockShape = new List[rocks.size()];
-        for (int i = 0; i < rocks.size(); i++) rockShape[i] = lump(rocks.get(i));
+        this.lasso = DiveSpace.lasso(p.theme());
+        int cap = (int) (DiveSpace.LINE / PATH_STEP) + 64;
+        this.pathX = new float[cap];
+        this.pathY = new float[cap];
+        addPoint(DiveSpace.START_X, 0F);
+        addPoint(DiveSpace.START_X, DiveSpace.START_Y);
         this.fish = new Fish[pos.size()];
         for (int i = 0; i < fish.length; i++) if (DiveSpace.swims(pos.get(i))) fish[i] = new Fish(pos.get(i), i);
     }
@@ -210,10 +233,26 @@ final class SpaceDive {
         dragX += (gx - dragX) * ease;
         dragY += (gy - dragY) * ease;
 
-        float mx = (vx + dragX) * dt, my = (vy + dragY) * dt;
+        float mx = (vx + dragX) * dt, my = (vy + dragY) * dt, ox = hx, oy = hy;
         hx += mx;
         hy += my;
-        used += (float) Math.sqrt(mx * mx + my * my);
+        float moved = (float) Math.sqrt(mx * mx + my * my);
+        used += moved;
+
+        // Lasso: has the hook crossed its own line? Then the loop it closed catches what is inside, or, empty, ends
+        // the dive.
+        if (lasso) {
+            int hit = crossing(ox, oy, hx, hy, pathN - PATH_SKIP);
+            if (hit >= 0) {
+                closeLoop(hit);
+                return;
+            }
+        }
+        sinceLast += moved;
+        if (sinceLast >= PATH_STEP) {
+            sinceLast = 0;
+            addPoint(hx, hy);
+        }
 
         // The field's sides and bottom turn the hook back.
         float edge = DiveSpace.FIELD_W / 2F - HOOK_R;
@@ -228,10 +267,11 @@ final class SpaceDive {
             heading = wrap(-heading);
         }
 
-        // A catch first: touching one in the same moment as a rock still counts.
+        // A catch first: touching one in the same moment as a rock still counts. (Not in the lasso test: there
+        // only a loop of line catches.)
         float reach = ITEM_R * gear.reach() + HOOK_R;
         float[] at = new float[3];
-        for (int i = 0; i < stacks.size(); i++) {
+        for (int i = 0; i < stacks.size() && !lasso; i++) {
             where(i, at);
             if (Math.abs(at[0] - hx) <= reach && Math.abs(at[1] - hy) <= reach) {
                 caught = i;
@@ -249,6 +289,67 @@ final class SpaceDive {
             float dx = at[0] - hx, dy = at[1] - hy, r = a.radius() * 0.85F + HOOK_R;
             if (dx * dx + dy * dy < r * r) { fail(); return; }
         }
+    }
+
+    private void addPoint(float x, float y) {
+        if (pathN >= pathX.length) return;
+        pathX[pathN] = x;
+        pathY[pathN] = y;
+        pathN++;
+    }
+
+    /**
+     * Does the step from (ax, ay) to (bx, by) cross the line? Looks at the line's segments 0..upTo-1 and gives the
+     * first one crossed (its starting point's index), or -1. Segments nowhere near are skipped cheaply.
+     */
+    private int crossing(float ax, float ay, float bx, float by, int upTo) {
+        float reach = Math.abs(bx - ax) + Math.abs(by - ay) + PATH_STEP * 2;
+        for (int i = 0; i + 1 < upTo; i++) {
+            float cx = pathX[i], cy = pathY[i];
+            if (Math.abs(cx - ax) > reach + 40 || Math.abs(cy - ay) > reach + 40) continue; // the first segment (from the surface) is long
+            float dx = pathX[i + 1], dy = pathY[i + 1];
+            float d1 = side(cx, cy, dx, dy, ax, ay), d2 = side(cx, cy, dx, dy, bx, by);
+            float d3 = side(ax, ay, bx, by, cx, cy), d4 = side(ax, ay, bx, by, dx, dy);
+            if ((d1 > 0) != (d2 > 0) && (d3 > 0) != (d4 > 0)) return i;
+        }
+        return -1;
+    }
+
+    private static float side(float ax, float ay, float bx, float by, float px, float py) {
+        return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+    }
+
+    /** Lasso: the hook crossed its line at segment {@code from}. Everything inside the loop is caught; nothing = a miss. */
+    private void closeLoop(int from) {
+        loopFrom = from + 1;
+        float[] at = new float[3];
+        for (int i = 0; i < stacks.size(); i++) {
+            where(i, at);
+            if (inLoop(at[0], at[1])) lassoed.add(i);
+        }
+        if (lassoed.isEmpty()) {
+            fail();
+            return;
+        }
+        // fish first (they are the hard ones); the server pays out one catch a dive
+        caught = lassoed.get(0);
+        for (int i : lassoed) if (fish[i] != null) { caught = i; break; }
+        state = State.CATCH;
+        animTime = 0;
+        sender.result(id, Dive.CATCH, caught);
+        sound(SoundEvents.FISHING_BOBBER_SPLASH, 1.4F);
+    }
+
+    /** Is (x, y) inside the closed loop (the line's points loopFrom..pathN-1 and the hook)? */
+    private boolean inLoop(float x, float y) {
+        boolean in = false;
+        int n = pathN - loopFrom + 1;
+        for (int k = 0, j = n - 1; k < n; j = k++) {
+            float xi = k == n - 1 ? hx : pathX[loopFrom + k], yi = k == n - 1 ? hy : pathY[loopFrom + k];
+            float xj = j == n - 1 ? hx : pathX[loopFrom + j], yj = j == n - 1 ? hy : pathY[loopFrom + j];
+            if ((yi > y) != (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) in = !in;
+        }
+        return in;
     }
 
     private void fail() {
@@ -280,6 +381,8 @@ final class SpaceDive {
         final float speed;
         final Random r;
         float x, y, fvx, fvy, angle, timer, cx, cy, orbitA;
+        /** Circling: which way round (1 or -1). */
+        float lap;
         int phase;
         float pullX, pullY;
         // trail: a ring of points, each x, y, direction x, direction y, time laid
@@ -298,6 +401,7 @@ final class SpaceDive {
             fvx = (float) Math.cos(a) * s;
             fvy = (float) Math.sin(a) * s;
             orbitA = a;
+            lap = (Float.floatToIntBits(speed) & 1) == 0 ? 1 : -1;
             timer = r.nextFloat();
             if (kind == DiveSpace.CIRCLE) {
                 // start on its circle, not at the centre
@@ -327,7 +431,7 @@ final class SpaceDive {
                 }
                 case DiveSpace.FLEE -> {
                     // cruises; when the hook is close it bolts straight away for a while, then has to rest
-                    if (near < 75 && timer <= -1.0F) timer = 1.4F;
+                    if (near < 100 && timer <= -1.0F) timer = 1.4F;
                     if (timer > 0) {
                         float s = Math.max(near, 1);
                         steer(dx / s * speed * 0.9F, dy / s * speed * 0.9F, dt, 5F);
@@ -341,7 +445,7 @@ final class SpaceDive {
                 case DiveSpace.CIRCLE -> {
                     // laps a wide circle round a centre that wanders slowly
                     float rad = circleRadius();
-                    orbitA += speed / rad * dt * (seedSign() ? 1 : -1);
+                    orbitA += speed / rad * dt * lap;
                     cx += (float) Math.cos(time * 0.3F + speed) * 10F * dt;
                     cy += (float) Math.sin(time * 0.23F + speed) * 10F * dt;
                     float nx = cx + (float) Math.cos(orbitA) * rad, ny = cy + (float) Math.sin(orbitA) * rad;
@@ -360,6 +464,18 @@ final class SpaceDive {
                 default -> { } // COMET: straight on, turned back by the edges
             }
             if (kind != DiveSpace.CIRCLE) keepIn();
+            // Lasso: the line is a wall. A fish about to cross it turns straight back instead.
+            if (lasso && crossing(x, y, x + fvx * dt, y + fvy * dt, pathN) >= 0) {
+                if (kind == DiveSpace.CIRCLE) {
+                    lap = -lap;
+                    fvx = fvy = 0;
+                } else {
+                    fvx = -fvx;
+                    fvy = -fvy;
+                    orbitA += (float) Math.PI;
+                    if (kind == DiveSpace.FLEE && timer > 0) timer = 0; // a bolt into the line ends the bolt
+                }
+            }
             x += fvx * dt;
             y += fvy * dt;
             if (kind == DiveSpace.CIRCLE) {
@@ -379,10 +495,6 @@ final class SpaceDive {
                 t[3] = s > 1 ? fvy / s : 0;
                 t[4] = s > 20 ? time : -100; // a fish sitting still leaves no trail
             }
-        }
-
-        boolean seedSign() {
-            return (Float.floatToIntBits(speed) & 1) == 0;
         }
 
         private void slow(float dt, float rate) {
@@ -443,7 +555,7 @@ final class SpaceDive {
         if (state == State.PLAY) step(dt);
         else animTime += dt;
 
-        pw = 192;
+        pw = Math.max(192, Math.min(300, this.width - 90)); // wider than a shaft: the hook is fast and goes any way
         ph = Math.max(140, this.height - 44);
         px0 = (this.width - pw) / 2;
         py0 = (this.height - ph) / 2 - 4;
@@ -548,40 +660,19 @@ final class SpaceDive {
         }
     }
 
-    /** A lumpy round rock: 3 px texels inside its radius, the edge nibbled from its shape number. */
-    private static List<int[]> lump(DiveSpace.Asteroid a) {
-        List<int[]> out = new ArrayList<>();
-        Random r = new Random(a.shape());
-        int n = (int) Math.ceil(a.radius() / 3F);
-        float[] wob = new float[8];
-        for (int i = 0; i < 8; i++) wob[i] = 0.78F + r.nextFloat() * 0.22F;
-        for (int j = -n; j <= n; j++) {
-            for (int i = -n; i <= n; i++) {
-                float cx = i * 3F, cy = j * 3F, d = (float) Math.sqrt(cx * cx + cy * cy);
-                int sector = (int) ((Math.atan2(cy, cx) + Math.PI) / (Math.PI * 2) * 8) & 7;
-                float edge = a.radius() * wob[sector];
-                if (d > edge) continue;
-                // 0 = rim (lit), 1 = body, 2 = a darker pit
-                int shade = d > edge - 3.5F ? 0 : (r.nextInt(9) == 0 ? 2 : 1);
-                out.add(new int[]{i * 3, j * 3, shade});
-            }
-        }
-        return out;
-    }
-
+    /** Meteors, from the tile sheet: row = size, column = variant, the cell centred on the meteor and turned with it. */
     private void drawRocks(Gfx g) {
         float[] at = new float[3];
-        int rim = Dive.lerp(pal.light, 0xFF6A6278, 0.45F), body = 0xFF4A4358, pit = 0xFF332D3E;
-        for (int i = 0; i < rocks.size(); i++) {
-            DiveSpace.Asteroid a = rocks.get(i);
+        int cell = VoidTiles.CELL;
+        for (DiveSpace.Asteroid a : rocks) {
             a.at(time, at);
             int x = sx(at[0]), y = sy(at[1]);
-            float rad = a.radius() + 4;
-            if (x < px0 - rad || x > px0 + pw + rad || y < py0 - rad || y > py0 + ph + rad) continue;
+            if (x < px0 - cell || x > px0 + pw + cell || y < py0 - cell || y > py0 + ph + cell) continue;
             g.push();
             g.move(x, y);
             g.turn(at[2]);
-            for (int[] b : rockShape[i]) g.fill(b[0] - 1, b[1] - 1, b[0] + 2, b[1] + 2, b[2] == 0 ? rim : b[2] == 1 ? body : pit);
+            g.move(-cell / 2F, -cell / 2F);
+            g.voidTile(a.variant() * cell, a.size() * cell, cell, cell);
             g.pop();
         }
     }
@@ -609,22 +700,33 @@ final class SpaceDive {
         }
     }
 
-    /** The line, back to where the hook went in at the surface: straight, faint, only where it is in view. */
+    /**
+     * The line: drawn where the hook has been, from where it went in at the surface, as if the hook were drawing
+     * it behind itself. Every point and the spot halfway to the next, so it reads as an unbroken line. In the lasso
+     * test it is a wall, so it is drawn brighter and thicker, and a closed loop lights up.
+     */
     private void drawLine(Gfx g) {
-        if (state == State.CATCH) return;
-        // to the hook's eye, which trails behind it
-        float x0 = DiveSpace.START_X, y0 = 0, x1 = hx - (float) Math.cos(heading) * 6.5F, y1 = hy - (float) Math.sin(heading) * 6.5F;
-        float len = (float) Math.hypot(x1 - x0, y1 - y0);
-        int steps = Math.max(2, (int) (len * 1.3F));
-        int c = gear.lineColor() != 0 ? gear.lineColor() : 0xAADDD6F0;
+        int c = gear.lineColor() != 0 ? gear.lineColor() : lasso ? 0xFFE8DCFF : 0xB4DDD6F0;
+        int w = lasso ? 2 : 1;
         int lastX = Integer.MIN_VALUE, lastY = Integer.MIN_VALUE;
-        for (int i = 0; i <= steps; i++) {
-            float t = i / (float) steps;
-            int x = sx(x0 + (x1 - x0) * t), y = sy(y0 + (y1 - y0) * t);
-            if (x < px0 || x >= px0 + pw || y < py0 || y >= py0 + ph || x == lastX && y == lastY) continue;
-            g.fill(x, y, x + 1, y + 1, c);
-            lastX = x;
-            lastY = y;
+        for (int i = 0; i < pathN; i++) {
+            float x0 = pathX[i], y0 = pathY[i];
+            boolean lastPoint = i == pathN - 1;
+            // the last stretch runs to the hook's eye, which trails behind it
+            float x1 = lastPoint ? hx - (float) Math.cos(heading) * 6.5F : pathX[i + 1];
+            float y1 = lastPoint ? hy - (float) Math.sin(heading) * 6.5F : pathY[i + 1];
+            if (lastPoint && state != State.PLAY) break;
+            int steps = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+            if (steps > 3 && (sy(Math.max(y0, y1)) < py0 || sy(Math.min(y0, y1)) > py0 + ph)) continue;
+            int col = loopFrom >= 0 && i >= loopFrom ? 0xFFFFFFFF : c;
+            for (int k = 0; k < steps; k++) {
+                float t = k / (float) steps;
+                int x = sx(x0 + (x1 - x0) * t), y = sy(y0 + (y1 - y0) * t);
+                if (x == lastX && y == lastY || x < px0 || x >= px0 + pw || y < py0 || y >= py0 + ph) continue;
+                g.fill(x, y, x + w, y + w, col);
+                lastX = x;
+                lastY = y;
+            }
         }
     }
 
@@ -668,6 +770,17 @@ final class SpaceDive {
             g.scale(s, s);
             g.item(stacks.get(caught), -8, -8);
             g.pop();
+            // Lasso: everything else the loop held, in a row underneath.
+            int others = lassoed.size() - 1, k = 0;
+            for (int i : lassoed) {
+                if (i == caught) continue;
+                g.push();
+                g.move(cx + (k - (others - 1) / 2F) * 22F, cy + 44);
+                g.scale(1.25F, 1.25F);
+                g.item(stacks.get(i), -8, -8);
+                g.pop();
+                k++;
+            }
             if (t > 1.0F) g.fill(px0, py0, px0 + pw, py0 + ph, (Math.round(clamp((t - 1.0F) / 0.45F, 0, 1) * 255) << 24) | (pal.space & 0xFFFFFF));
         } else {
             int a = Math.round(clamp(t / 0.8F, 0, 1) * 230);
@@ -694,7 +807,7 @@ final class SpaceDive {
         g.fill(gx, top, gx + 4, y1, left < 0.2F ? 0xFFFF6A5A : pal.light);
         g.fill(gx - 2, top - 1, gx + 6, top + 1, 0xFFFFFFFF);
         int metres = Math.max(0, Math.round((DiveSpace.LINE - used) / 16F));
-        g.text(Component.translatable("salvagefishing.line", metres), px0 + pw / 2, y0 - 14, 0xFFFFFFFF);
+        g.text(Component.translatable(lasso ? "salvagefishing.test.lasso" : "salvagefishing.line", metres), px0 + pw / 2, y0 - 14, 0xFFFFFFFF);
     }
 
     // ---- helpers -------------------------------------------------------------------------------------------

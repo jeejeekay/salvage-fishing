@@ -84,7 +84,9 @@ public final class Demo {
                 set("heading", -1.4F);
             }
             case 920 -> end("CATCH", 0);
-            case 980 -> {
+            case 980 -> open(mc, 21L, "lasso");                 // the lasso test: the line as a wall
+            case 1010 -> screen.dive.key(Dive.KEY_LEFT, true);  // a full turn closes a loop (empty: the dive ends)
+            case 1120 -> {
                 mark("demo-done.txt", "ok");
                 mc.stop();
             }
@@ -181,7 +183,7 @@ public final class Demo {
     /** A shaft filled much as the server fills one, from a fixed list of items. */
     private static DiveStart start(long seed, String theme) {
         if (DiveCourse.isLava(theme)) return lavaStart(seed);
-        if (IGoByJake.salvagefishing.DiveSpace.isVoid(theme)) return voidStart(seed);
+        if (IGoByJake.salvagefishing.DiveSpace.isVoid(theme)) return voidStart(seed, theme);
         DiveCourse course = new DiveCourse(seed);
         Random r = new Random(seed);
         Item[] resting = {Items.NAME_TAG, Items.BOW, Items.SADDLE, Items.NAUTILUS_SHELL, Items.LEATHER_BOOTS, Items.BOWL};
@@ -213,7 +215,7 @@ public final class Demo {
     }
 
     /** A void field laid out as the server lays one out: fish (one of each kind of motion) and drifting End things. */
-    private static DiveStart voidStart(long seed) {
+    private static DiveStart voidStart(long seed, String theme) {
         Random r = new Random(seed);
         Item[] swimming = {Items.COD, Items.TROPICAL_FISH, Items.SALMON};
         Item[] drifting = {Items.ENDER_PEARL, Items.CHORUS_FRUIT, Items.END_STONE, Items.SHULKER_SHELL, Items.POPPED_CHORUS_FRUIT};
@@ -226,7 +228,7 @@ public final class Demo {
             stacks.add(new ItemStack(s.swims() ? swimming[r.nextInt(swimming.length)] : drifting[r.nextInt(drifting.length)]));
             pos.add(p);
         }
-        return new DiveStart(1, seed, "void", new int[8], stacks, pos);
+        return new DiveStart(1, seed, theme, new int[8], stacks, pos);
     }
 
     /** A lava shaft: something on every standing rock, the base table's fish (and one fast one) on the loops. */

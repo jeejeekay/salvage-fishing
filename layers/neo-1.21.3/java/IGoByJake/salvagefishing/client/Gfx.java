@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Gfx {
     private static final ResourceLocation HOOK = Ids.of("salvagefishing:textures/gui/hook.png");
+    private static final ResourceLocation VOID_TILES = Ids.of("salvagefishing:textures/gui/void_tiles.png");
     private final GuiGraphics g;
     private final Font font;
 
@@ -81,6 +82,11 @@ public final class Gfx {
     /** The 16x16 hook sprite at the current position. */
     public void hook() {
         g.blit(RenderType::guiTextured, HOOK, 0, 0, 0F, 0F, 16, 16, 16, 16);
+    }
+
+    /** A piece of the void tile sheet (see {@link VoidTiles}), u, v, w, h in its pixels, drawn with its top-left at 0, 0. */
+    public void voidTile(int u, int v, int w, int h) {
+        g.blit(RenderType::guiTextured, VOID_TILES, 0, 0, (float) u, (float) v, w, h, VoidTiles.SHEET_W, VoidTiles.SHEET_H);
     }
 
     /** Text centred on x, with the usual shadow. */
