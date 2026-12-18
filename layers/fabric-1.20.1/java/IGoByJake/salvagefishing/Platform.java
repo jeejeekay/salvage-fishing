@@ -87,16 +87,14 @@ public final class Platform {
     }
 
     /**
-     * What a fishing loot table is rolled with. {@code angler} is the player fishing, as the loader passes for
-     * normal fishing; null while only sampling what is in the water (the bobber stands in, so nothing that acts
-     * on a player runs).
+     * What a fishing loot table is rolled with: where, the rod and the bobber, as vanilla does. (The Forge and
+     * NeoForge versions also pass the player, as those loaders do; plain Minecraft's fishing has no place for one.)
      */
     static LootParams fishingParams(ServerLevel level, Vec3 origin, ItemStack rod, Entity hook, ServerPlayer angler, int luck) {
         return new LootParams.Builder(level)
                 .withParameter(LootContextParams.ORIGIN, origin)
                 .withParameter(LootContextParams.TOOL, rod)
                 .withParameter(LootContextParams.THIS_ENTITY, hook)
-                .withParameter(LootContextParams.KILLER_ENTITY, angler != null ? angler : hook)
                 .withLuck(luck)
                 .create(LootContextParamSets.FISHING);
     }

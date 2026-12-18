@@ -646,7 +646,8 @@
           "fabric-1.20.6",
           "fabric-1.21.1",
           "fabric-1.21.3",
-          "fabric-1.21.10"
+          "fabric-1.21.10",
+          "fabric-26.1"
         ],
         "props": {
           "minecraft_version": "26.1.2",
@@ -760,7 +761,8 @@
           "fabric-1.20.6",
           "fabric-1.21.1",
           "fabric-1.21.3",
-          "fabric-1.21.10"
+          "fabric-1.21.10",
+          "fabric-26.1"
         ],
         "props": {
           "minecraft_version": "26.2",
@@ -874,7 +876,8 @@
           "fabric-1.20.6",
           "fabric-1.21.1",
           "fabric-1.21.3",
-          "fabric-1.21.10"
+          "fabric-1.21.10",
+          "fabric-26.1"
         ],
         "props": {
           "minecraft_version": "26.3",
