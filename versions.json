@@ -139,7 +139,7 @@
         "src/main/resources/META-INF/mods.toml"
       ],
       "fabric": {
-        "gradle": "9.5.1",
+        "gradle": "9.4.1",
         "ci_java": 21,
         "layers": [
           "neo-base",
@@ -151,7 +151,7 @@
         "props": {
           "minecraft_version": "1.20.6",
           "loader_version": "0.20.1",
-          "loom_version": "1.17-SNAPSHOT",
+          "loom_version": "1.16-SNAPSHOT",
           "fabric_api_version": "0.100.8+1.20.6",
           "minecraft_dep": ">=1.20.5 <=1.20.6",
           "mc_label": "1.20.5-1.20.6"
@@ -198,7 +198,7 @@
         "src/main/resources/META-INF/mods.toml"
       ],
       "fabric": {
-        "gradle": "9.5.1",
+        "gradle": "9.4.1",
         "ci_java": 21,
         "layers": [
           "neo-base",
@@ -212,7 +212,7 @@
         "props": {
           "minecraft_version": "1.21.1",
           "loader_version": "0.20.1",
-          "loom_version": "1.17-SNAPSHOT",
+          "loom_version": "1.16-SNAPSHOT",
           "fabric_api_version": "0.116.19+1.21.1",
           "minecraft_dep": ">=1.21 <=1.21.1",
           "mc_label": "1.21-1.21.1"
@@ -260,7 +260,7 @@
         "src/main/resources/META-INF/mods.toml"
       ],
       "fabric": {
-        "gradle": "9.5.1",
+        "gradle": "9.4.1",
         "ci_java": 21,
         "layers": [
           "neo-base",
@@ -276,7 +276,7 @@
         "props": {
           "minecraft_version": "1.21.3",
           "loader_version": "0.20.1",
-          "loom_version": "1.17-SNAPSHOT",
+          "loom_version": "1.16-SNAPSHOT",
           "fabric_api_version": "0.114.1+1.21.3",
           "minecraft_dep": ">=1.21.2 <=1.21.3",
           "mc_label": "1.21.2-1.21.3"
@@ -325,7 +325,7 @@
         "src/main/resources/META-INF/mods.toml"
       ],
       "fabric": {
-        "gradle": "9.5.1",
+        "gradle": "9.4.1",
         "ci_java": 21,
         "layers": [
           "neo-base",
@@ -342,7 +342,7 @@
         "props": {
           "minecraft_version": "1.21.4",
           "loader_version": "0.20.1",
-          "loom_version": "1.17-SNAPSHOT",
+          "loom_version": "1.16-SNAPSHOT",
           "fabric_api_version": "0.119.4+1.21.4",
           "minecraft_dep": "1.21.4",
           "mc_label": "1.21.4"
@@ -391,7 +391,7 @@
         "src/main/resources/META-INF/mods.toml"
       ],
       "fabric": {
-        "gradle": "9.5.1",
+        "gradle": "9.4.1",
         "ci_java": 21,
         "layers": [
           "neo-base",
@@ -409,7 +409,7 @@
         "props": {
           "minecraft_version": "1.21.5",
           "loader_version": "0.20.1",
-          "loom_version": "1.17-SNAPSHOT",
+          "loom_version": "1.16-SNAPSHOT",
           "fabric_api_version": "0.128.2+1.21.5",
           "minecraft_dep": "1.21.5",
           "mc_label": "1.21.5"
@@ -459,7 +459,7 @@
         "src/main/resources/META-INF/mods.toml"
       ],
       "fabric": {
-        "gradle": "9.5.1",
+        "gradle": "9.4.1",
         "ci_java": 21,
         "layers": [
           "neo-base",
@@ -478,7 +478,7 @@
         "props": {
           "minecraft_version": "1.21.8",
           "loader_version": "0.20.1",
-          "loom_version": "1.17-SNAPSHOT",
+          "loom_version": "1.16-SNAPSHOT",
           "fabric_api_version": "0.136.1+1.21.8",
           "minecraft_dep": ">=1.21.6 <=1.21.8",
           "mc_label": "1.21.6-1.21.8"
@@ -531,7 +531,7 @@
         "src/main/resources/META-INF/mods.toml"
       ],
       "fabric": {
-        "gradle": "9.5.1",
+        "gradle": "9.4.1",
         "ci_java": 21,
         "layers": [
           "neo-base",
@@ -552,7 +552,7 @@
         "props": {
           "minecraft_version": "1.21.10",
           "loader_version": "0.20.1",
-          "loom_version": "1.17-SNAPSHOT",
+          "loom_version": "1.16-SNAPSHOT",
           "fabric_api_version": "0.138.4+1.21.10",
           "minecraft_dep": ">=1.21.9 <=1.21.10",
           "mc_label": "1.21.9-1.21.10"
@@ -614,7 +614,7 @@
         ]
       ],
       "fabric": {
-        "gradle": "9.5.1",
+        "gradle": "9.4.1",
         "ci_java": 21,
         "layers": [
           "neo-base",
@@ -635,7 +635,7 @@
         "props": {
           "minecraft_version": "1.21.11",
           "loader_version": "0.20.1",
-          "loom_version": "1.17-SNAPSHOT",
+          "loom_version": "1.16-SNAPSHOT",
           "fabric_api_version": "0.141.7+1.21.11",
           "minecraft_dep": "1.21.11",
           "mc_label": "1.21.11"
