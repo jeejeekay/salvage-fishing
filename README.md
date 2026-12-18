@@ -45,10 +45,10 @@ plays differently from water:
 
 - **The channel is wide.** The walls stay back, and **big rocks stand in the lava** instead: each takes up a third to a half of the channel and has to be worked round.
 - **Fish swim big patterns** as wide as the lava allows: triangles, long zig-zags, meandering loops, and laps
-  round a standing rock, each leaving a faint trail.
-- **The lava sways.** The whole lava swings slowly left and then right like a pendulum, shown as a wall of light
-  streaks moving together. It nudges the hook sideways, gently (weaker than drifting), with a rhythm you can use.
-- **The hook still sinks by itself.**
+  round a standing rock. **The lava flows round each pattern with its fish**, shown as a glowing band with flecks
+  running the way it goes, strongest in the fish's wake.
+- **The currents are gentle.** They nudge the hook along, sideways or down, but drifting beats them, and one going
+  up only slows the hook: **it still sinks by itself** and is never held still.
 - **Everything that isn't a fish** rests on top of a standing rock that has no fish circling it.
 - Catches go by the same rules as water (deeper is better; Lure means more fish).
 
@@ -57,11 +57,14 @@ plays differently from water:
 A pool with the `void` theme is a different game: an open starfield under the void's "surface", the camera on the
 hook. Salvage Fishing ships one for **Ore Fish Farm's** bobber hanging over the void, with Ore Fish Farm's void tables.
 
-- **The hook always flies forward**, faster than in water. A and D turn it (it keeps its momentum, so it swings
+- **The hook always flies forward**, much faster than in water, and **draws its line behind it**: the line shows
+  where it has been, back to where it went in. A and D turn it (it keeps its momentum, so it swings
   round rather than snapping); W slows it; a double tap on A or D dashes sideways. Holding the left mouse button turns
   it toward the cursor.
 - **The line runs out as you fly** (the bar on the right; dashing uses it faster), and then the dive ends with
-  nothing. So does flying back up into the surface, or hitting an **asteroid**.
+  nothing. So does flying back up into the surface, or hitting a **meteor**.
+- Meteors are drawn from a tile sheet, `assets/salvagefishing/textures/gui/void_tiles.png` (192 x 144: 48 px cells,
+  row = large / medium / small, column = a different rock), so a resource pack can repaint them.
 - Things that aren't fish **drift and spin**. **Fish have to be chased**: some dart off, some bolt when the hook comes
   close and then tire, some circle, some skitter, some streak across. Each leaves a glowing trail that **drags the
   hook** the way the fish went.
@@ -69,6 +72,15 @@ hook. Salvage Fishing ships one for **Ore Fish Farm's** bobber hanging over the 
 ## For modpacks and mod authors
 
 Everything is data-driven; no code is needed to add liquids or change what's caught.
+
+### Trying a game without fishing (1.20.1)
+
+`/salvagefishing test void` opens the void game with a made-up field (vanilla fish and End things); nothing is sent
+to the server and nothing is caught for real. When a dive ends the next starts; Esc leaves.
+
+`/salvagefishing test lasso` is an **experiment**: the same field, but the line is a wall, as in a light-cycle game.
+Touching a catch does nothing. Close a loop of line round one or more catches to catch them; cross your line with
+nothing inside and the dive ends. Fish turn back when they meet the line, so it can cut them off.
 
 ### Dive pools
 
