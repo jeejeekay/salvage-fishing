@@ -33,10 +33,12 @@ import java.util.Random;
  *
  * <h2>Lava</h2>
  * A pool with the lava theme plays differently. The walls stay back and rocks stand in the channel instead. Fish
- * swim round loops (rounded triangles, zig-zags: {@link DivePath}), and the lava flows round each loop with its fish,
- * hardest in the fish's wake, carrying the hook along with it. The hook still sinks by itself; the currents are
- * extra: one going up holds the hook back or lifts it, one going down hurries it, one going sideways shoves it
- * across, into the fish if it is ridden well, or into a rock. A jig is stronger than a current; drifting is not.
+ * swim big patterns (triangles, zig-zags, meandering loops, laps round a rock: {@link DivePath}), and the lava flows
+ * round each pattern with its fish, hardest in the fish's wake, carrying the hook along with it. The currents are
+ * gentle: weaker than drifting sideways, and one going up only slows the hook's sinking, never stops it.
+ *
+ * <h2>Void</h2>
+ * A pool with the void theme gets a different game altogether: {@link SpaceDive}.
  *
  * <p>This class is the same on every Minecraft version. It never touches the game's screen or drawing classes
  * directly: the version's {@code DiveScreen} passes input in and hands it a {@link Gfx} to draw with, and
@@ -69,8 +71,8 @@ public final class Dive {
      *  plus 40% (a buffer of full drift). */
     private static final float DRAG_RANGE = 25F, JIG_RANGE = DRAG_RANGE * 1.4F;
     private static final float HOOK_R = 2.5F, ITEM_R = 11F;
-    /** Lava: the most all the currents at one spot push together, px per second. */
-    private static final float FLOW_MAX = 130F;
+    /** Lava: the most all the currents at one spot push together, px per second (drifting is 38, sinking 47.5). */
+    private static final float FLOW_MAX = 36F;
     private static final float START_DEPTH = -40F;
 
     private enum State { PLAY, CATCH, FAIL, DONE }
@@ -106,14 +108,26 @@ public final class Dive {
     /** The screen's size in GUI pixels, set each frame. */
     private int width, height;
 
+    /** How the player's tackle changes the dive (weight, bite window, line colour). */
+    private final IGoByJake.salvagefishing.Gear gear;
+    /** Whether the rock is drawn from the terrain tile sheet (see {@link TerrainTiles}) or painted in the pool's own colours. */
+    private final boolean tiled;
+    /** A void (space) dive: everything is handed to this (see {@link SpaceDive}); null for water and lava. */
+    private final SpaceDive space;
+
     public Dive(DiveStart p, Sender sender) {
+        this.space = IGoByJake.salvagefishing.DiveSpace.isVoid(p.theme()) ? new SpaceDive(p, sender) : null;
         this.sender = sender;
         this.id = p.id();
         this.seed = p.seed();
-        this.course = new DiveCourse(p.seed(), DiveCourse.isLava(p.theme()));
+        this.course = new DiveCourse(space != null ? 0L : p.seed(), DiveCourse.isLava(p.theme()));
         this.theme = Theme.of(p.theme(), p.colors());
+        // Rock comes from the theme's tile sheet, unless the pool has its own rock colours (mid, bottom, light).
+        int[] own = p.colors();
+        this.tiled = own == null || (own.length <= 2 || own[2] == 0) && (own.length <= 3 || own[3] == 0) && (own.length <= 5 || own[5] == 0);
         this.stacks = p.stacks();
         this.pos = p.pos();
+        this.gear = p.gear() == null ? IGoByJake.salvagefishing.Gear.NONE : p.gear();
         this.paths = new DivePath[pos.size()];
         this.pathBox = new float[pos.size()][];
         for (int i = 0; i < paths.length; i++) {
@@ -133,6 +147,7 @@ public final class Dive {
      * frame afterwards, and by then the painted textures would be gone.
      */
     public boolean done() {
+        if (space != null) return space.done();
         return state == State.DONE;
     }
 
@@ -140,6 +155,7 @@ public final class Dive {
 
     /** A steering key went down or up. */
     public void key(int which, boolean pressed) {
+        if (space != null) { space.key(which, pressed); return; }
         switch (which) {
             case KEY_UP -> up = pressed;
             case KEY_DOWN -> down = pressed;
@@ -157,6 +173,7 @@ public final class Dive {
 
     /** A mouse button went down at (x, y). Right-click reels in. */
     public void mouseDown(double x, double y, int button) {
+        if (space != null) { space.mouseDown(x, y, button); return; }
         if (button == MOUSE_RIGHT) {
             close();
         } else if (button == MOUSE_LEFT) {
@@ -167,6 +184,7 @@ public final class Dive {
     }
 
     public void mouseMoved(double x, double y) {
+        if (space != null) { space.mouseMoved(x, y); return; }
         if (dragging) {
             mouseXNow = x;
             mouseYNow = y;
@@ -174,17 +192,20 @@ public final class Dive {
     }
 
     public void mouseUp(int button) {
+        if (space != null) { space.mouseUp(button); return; }
         if (button == MOUSE_LEFT) dragging = false;
     }
 
     /** The screen is closing (Esc, or anything else that closes it): a dive still going is reeled in. */
     public void close() {
+        if (space != null) { space.close(); return; }
         if (state == State.PLAY) send(ABORT, -1);
         state = State.DONE;
     }
 
     /** The server cut the dive short. */
     public void serverEnded() {
+        if (space != null) { space.serverEnded(); return; }
         if (state == State.PLAY) {
             state = State.FAIL;
             animTime = 0;
@@ -313,7 +334,7 @@ public final class Dive {
         flowX += (fx - flowX) * ease;
         flowY += (fy - flowY) * ease;
         bendV += flowX * 1.5F * dt; // the line bows with the current
-        float nx = hookX + (vx + flowX) * dt, edge = DiveCourse.WIDTH / 2F - HOOK_R;
+        float nx = hookX + (vx * gear.steer() + flowX * gear.flow()) * dt, edge = DiveCourse.WIDTH / 2F - HOOK_R;
         if (Math.abs(nx) > edge) vx = 0;
         hookX = clamp(nx, -edge, edge);
 
@@ -325,18 +346,17 @@ public final class Dive {
         // Slow: W, or the mouse dragged more than SLOW_REACH above the hook. (No fast mode.)
         boolean slow = up || dragging && mouseYNow - hookScreenY < -SLOW_REACH;
         sink = slow ? SLOW : 1F;
-        depth += (DiveCourse.SPEED * sink + flowY) * dt;
+        // A current going up only slows the hook: it always keeps at least 40% of its own sinking, so it never stops.
+        float own = DiveCourse.SPEED * sink * gear.sink();
+        depth += (own + Math.max(flowY * gear.flow(), -0.6F * own)) * dt;
 
-        if (depth + HOOK_R >= DiveCourse.DEPTH) { fail(); return; }
-        if (depth > 0) {
-            float l = course.leftMax(depth - HOOK_R, depth + HOOK_R), r = course.rightMin(depth - HOOK_R, depth + HOOK_R);
-            if (hookX - HOOK_R < l || hookX + HOOK_R > r) { fail(); return; }
-            if (course.rockIn(hookX - HOOK_R, depth - HOOK_R, hookX + HOOK_R, depth + HOOK_R)) { fail(); return; }
-        }
+        // A catch first: touching a catch in the same moment as rock still counts.
+        float bx = hookX, by = depth;
         for (int i = 0; i < stacks.size(); i++) {
             float[] m = motion(i, time);
-            if (Math.abs(m[1] - depth) > ITEM_R + HOOK_R) continue;
-            if (Math.abs(m[0] - hookX) <= ITEM_R + HOOK_R) {
+            float reach = ITEM_R * gear.reach() + HOOK_R;
+            if (Math.abs(m[1] - by) > reach) continue;
+            if (Math.abs(m[0] - bx) <= reach) {
                 caught = i;
                 state = State.CATCH;
                 animTime = 0;
@@ -345,7 +365,14 @@ public final class Dive {
                 return;
             }
         }
+        if (depth + HOOK_R >= DiveCourse.DEPTH) { fail(); return; }
+        if (by > 0) {
+            float l = course.leftMax(by - HOOK_R, by + HOOK_R), r = course.rightMin(by - HOOK_R, by + HOOK_R);
+            if (bx - HOOK_R < l || bx + HOOK_R > r) { fail(); return; }
+            if (course.rockInAt(time, bx - HOOK_R, by - HOOK_R, bx + HOOK_R, by + HOOK_R)) { fail(); return; }
+        }
     }
+
 
     private void fail() {
         state = State.FAIL;
@@ -371,6 +398,7 @@ public final class Dive {
 
     /** One frame: moves the dive on by the time since the last frame, then draws it. */
     public void frame(Gfx g, int screenWidth, int screenHeight) {
+        if (space != null) { space.frame(g, screenWidth, screenHeight); return; }
         this.width = screenWidth;
         this.height = screenHeight;
         if (state == State.DONE) return; // over: nothing more to show while the screen closes
@@ -463,6 +491,15 @@ public final class Dive {
     private static final int SHAFT_DEPTH = 360;
     private Baked rockTex, farTex, shaftTex;
     private int rockH, farH;
+    /**
+     * The rock and floor as tiles from the theme's terrain sheet (see {@link TerrainTiles}): one entry per 8 px
+     * block, row by row, -1 = open, else the tile's column + 256 x its row. Null when the pool has its own rock
+     * colours: then the rock is painted in code (rockTex), as it always was.
+     */
+    private int[] tiles;
+    private int tileRows;
+    /** The same for each drifting rock (lava): its own blocks, row by row, drawn where the rock is each frame. */
+    private int[][] driftTiles;
     /** Seagrass: {world x, ground y, length in texels, phase}. */
     private final java.util.List<float[]> weeds = new java.util.ArrayList<>();
     private int bakedFor = -1;
@@ -473,10 +510,13 @@ public final class Dive {
 
     /** Frees the painted textures (the screen was removed). They are painted again if another frame is drawn. */
     public void release() {
+        if (space != null) { space.release(); return; }
         if (rockTex != null) rockTex.release();
         if (farTex != null) farTex.release();
         if (shaftTex != null) shaftTex.release();
         rockTex = farTex = shaftTex = null;
+        tiles = null;
+        driftTiles = null;
         bakedFor = -1;
     }
 
@@ -488,9 +528,14 @@ public final class Dive {
         String key = "dive/" + this.id + "_" + Integer.toHexString(System.identityHashCode(this));
         // the view's bottom goes at most 20% of a view past the floor
         rockH = DiveCourse.DEPTH + viewH / 5 + TILE * 2;
-        rockTex = new Baked(key + "_rock", pw, rockH);
-        paintRock(rockTex);
-        rockTex.upload();
+        if (tiled) {
+            layTiles();
+        } else {
+            rockTex = new Baked(key + "_rock", pw, rockH);
+            paintRock(rockTex);
+            rockTex.upload();
+        }
+        layDrift();
         farH = Math.round(DiveCourse.DEPTH * PARALLAX) + viewH + TILE;
         farTex = new Baked(key + "_far", pw, farH);
         paintFar(farTex);
@@ -539,6 +584,100 @@ public final class Dive {
     /** Is block (cx, cy) floor sand (under the shaft's last opening)? DEPTH isn't a multiple of 8: go by the centre. */
     private boolean sandAt(float cx, float cy) {
         return cy >= DiveCourse.DEPTH && cx >= course.left(DiveCourse.DEPTH - 1) && cx < course.right(DiveCourse.DEPTH - 1);
+    }
+
+    /**
+     * Picks a tile for every rock and floor block of the shaft (the rules are in {@link TerrainTiles}; they are the
+     * ones {@link #paintRock} paints by, so the first sheets look the same as the painted rock).
+     */
+    private void layTiles() {
+        int cols = DiveCourse.WIDTH / TILE;
+        tileRows = (rockH + TILE - 1) / TILE;
+        tiles = new int[cols * tileRows];
+        for (int row = 0; row < tileRows; row++) {
+            for (int tx = 0; tx < cols; tx++) {
+                float cx = -DiveCourse.WIDTH / 2F + tx * TILE + TILE / 2F, cy = row * TILE + TILE / 2F;
+                int at = row * cols + tx;
+                if (!solid(cx, cy)) {
+                    tiles[at] = -1;
+                    continue;
+                }
+                int pick = hash(tx, row, seed * 31 + 7) >>> 8;
+                boolean up = !solid(cx, cy - TILE);
+                if (sandAt(cx, cy)) {
+                    tiles[at] = (up ? 0 : 8) + (pick & 7) + 256 * TerrainTiles.ROW_FLOOR;
+                    continue;
+                }
+                int open = (up ? TerrainTiles.UP : 0) | (!solid(cx + TILE, cy) ? TerrainTiles.RIGHT : 0)
+                        | (!solid(cx, cy + TILE) ? TerrainTiles.DOWN : 0) | (!solid(cx - TILE, cy) ? TerrainTiles.LEFT : 0);
+                if (open != 0) {
+                    boolean shelf = up && (course.isShelfTop(row * TILE + TILE) || course.isShelfTop(row * TILE));
+                    tiles[at] = open + 256 * (shelf ? TerrainTiles.ROW_SHELF : pick & 1);
+                } else {
+                    int d = depthInRock(cx, cy);
+                    tiles[at] = d == 1 ? 256 * (pick & 1) : (d == 2 ? 0 : 8) + (pick & 7) + 256 * TerrainTiles.ROW_INSIDE;
+                }
+            }
+        }
+    }
+
+    /** Picks the tiles of the drifting rocks: as {@link #layTiles} does, each rock on its own. */
+    private void layDrift() {
+        java.util.List<DiveCourse.Rock> rocks = course.rocks();
+        driftTiles = new int[rocks.size()][];
+        for (int k = 0; k < rocks.size(); k++) {
+            DiveCourse.Rock rk = rocks.get(k);
+            if (!rk.drifts()) continue;
+            int w = Math.round((rk.x1() - rk.x0()) / TILE), h = Math.round((rk.bottom() - rk.top()) / TILE);
+            int[] out = new int[w * h];
+            for (int j = 0; j < h; j++) {
+                for (int i = 0; i < w; i++) {
+                    if (!rk.cell(i, j)) { out[j * w + i] = -1; continue; }
+                    int pick = hash(i + 37 * k, j, seed * 31 + 11) >>> 8;
+                    int open = (!rk.cell(i, j - 1) ? TerrainTiles.UP : 0) | (!rk.cell(i + 1, j) ? TerrainTiles.RIGHT : 0)
+                            | (!rk.cell(i, j + 1) ? TerrainTiles.DOWN : 0) | (!rk.cell(i - 1, j) ? TerrainTiles.LEFT : 0);
+                    if (open != 0) { out[j * w + i] = open + 256 * (pick & 1); continue; }
+                    boolean corner = !rk.cell(i - 1, j - 1) || !rk.cell(i + 1, j - 1) || !rk.cell(i - 1, j + 1) || !rk.cell(i + 1, j + 1);
+                    out[j * w + i] = corner ? 256 * (pick & 1) : (pick & 7) + 256 * TerrainTiles.ROW_INSIDE;
+                }
+            }
+            driftTiles[k] = out;
+        }
+    }
+
+    /**
+     * The drifting rocks (lava), where they are now. From the tile sheet, or for a pool with its own rock colours
+     * as plain blocks in those colours with lit edges.
+     */
+    private void drawDrift(Gfx g) {
+        if (driftTiles == null) return;
+        java.util.List<DiveCourse.Rock> rocks = course.rocks();
+        int t = Math.round(camTop);
+        int rock = lerp(theme.mid, 0xFF000000, 0.45F), rim = lerp(theme.light, rock, 0.5F), under = lerp(rock, 0xFF000000, 0.5F);
+        for (int k = 0; k < rocks.size() && k < driftTiles.length; k++) {
+            int[] codes = driftTiles[k];
+            DiveCourse.Rock rk = rocks.get(k);
+            if (codes == null || rk.bottom() - t < 0 || rk.top() - t > ph) continue;
+            int w = Math.round((rk.x1() - rk.x0()) / TILE);
+            g.push();
+            // to the pixel across (it moves smoothly), on the block lines down (like the rest of the rock)
+            g.move(px0 + pw / 2F + rk.x0() + rk.dx(time), py0 + rk.top() - t);
+            for (int at = 0; at < codes.length; at++) {
+                int code = codes[at];
+                if (code < 0) continue;
+                int x = at % w * TILE, y = at / w * TILE;
+                if (tiles != null) {
+                    g.terrain(theme.lava, x, y, (code & 255) * TILE, (code >> 8) * TILE, TILE, TILE);
+                    continue;
+                }
+                g.fill(x, y, x + TILE, y + TILE, rock);
+                if ((code >> 8) < TerrainTiles.ROW_SHELF) {
+                    if ((code & TerrainTiles.UP) != 0) g.fill(x, y, x + TILE, y + TEXEL, rim);
+                    if ((code & TerrainTiles.DOWN) != 0) g.fill(x, y + TILE - TEXEL, x + TILE, y + TILE, under);
+                }
+            }
+            g.pop();
+        }
     }
 
     /** The whole shaft's rock and floor, texture row = world depth. */
@@ -677,9 +816,30 @@ public final class Dive {
 
     /** Rock and floor; anything past the baked texture (only possible in a very tall view) as plain sand. */
     private void drawWalls(Gfx g) {
-        showBaked(g, rockTex, rockH, camTop, 0);
+        if (tiles != null) drawTiles(g);
+        else showBaked(g, rockTex, rockH, camTop, 0);
+        drawDrift(g);
         int past = sy(rockH);
         if (past < py0 + ph) g.fill(px0, Math.max(py0, past), px0 + pw, py0 + ph, theme.lava ? 0xFF2A1A16 : 0xFFB09E6C);
+    }
+
+    /** The rock and floor tiles in view. The floor's first row starts at the floor line, not on a block line. */
+    private void drawTiles(Gfx g) {
+        int cols = DiveCourse.WIDTH / TILE, t = Math.round(camTop);
+        int first = Math.max(0, Math.floorDiv(t, TILE)), last = Math.min(tileRows - 1, (t + ph) / TILE);
+        for (int row = first; row <= last; row++) {
+            int wy = row * TILE;
+            for (int tx = 0; tx < cols; tx++) {
+                int code = tiles[row * cols + tx];
+                if (code < 0) continue;
+                int u = (code & 255) * TILE, v = (code >> 8) * TILE, y = wy, h = TILE;
+                if ((code >> 8) == TerrainTiles.ROW_FLOOR && wy < DiveCourse.DEPTH) {
+                    y = DiveCourse.DEPTH; // only the top of the tile shows
+                    h = wy + TILE - DiveCourse.DEPTH;
+                }
+                g.terrain(theme.lava, px0 + tx * TILE, py0 + y - t, u, v, TILE, h);
+            }
+        }
     }
 
     /** The far wall (half-speed scroll) and the light shafts (swaying a little). */
@@ -731,7 +891,7 @@ public final class Dive {
                 if (!path.latest(path.mirror(head, dir, b), b)) continue;
                 float s = head - dir * b;
                 // flecks are carried by the lava: they run round the loop the way it pushes
-                float u = ((dir * s - time * push * 0.6F) % 16F + 16F) % 16F;
+                float u = ((dir * s - time * (push + 20F)) % 16F + 16F) % 16F;
                 if (u >= 5F) continue;
                 float wake = (path.strength(b) - DivePath.BASE) / (1F - DivePath.BASE);
                 path.at(s, at);
@@ -811,7 +971,7 @@ public final class Dive {
             float t = i / (float) steps, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
             int lx = Math.round(a * x0 + b * midX + c * x2), ly = Math.round(a * y0 + b * midY + c * y2);
             if (lx == lastX && ly == lastY) continue;
-            g.fill(lx, ly, lx + 1, ly + 1, 0xCCDDDDDD);
+            g.fill(lx, ly, lx + 1, ly + 1, gear.lineColor() != 0 ? gear.lineColor() : 0xCCDDDDDD);
             lastX = lx;
             lastY = ly;
         }

@@ -29,11 +29,13 @@ sleep 2
 n=0; waited=0
 while [ ! -f "$RUNNER_TEMP/demo.code" ] && [ "$waited" -lt 540 ]; do
   sleep 1; waited=$((waited + 1))
-  if [ -f run/demo/demo-started.txt ] && [ "$n" -lt 45 ]; then
+  if [ -f run/demo/demo-started.txt ] && [ "$n" -lt 62 ]; then
     # the first picture is the whole window; the rest are cut down to the dive in the middle to keep them small
     if [ "$n" -eq 0 ]; then import -window root "$OUT/shots/00.png" 2>/dev/null
     else import -window root -crop 400x480+227+0 +repage "$OUT/shots/$(printf '%02d' $n).png" 2>/dev/null; fi
     n=$((n + 1))
+    # once, a few pictures in: which windows are on the screen (for when the pictures come out empty)
+    [ "$n" -eq 4 ] && { xwininfo -root -tree; xdpyinfo | grep -E "dimensions|depth of root"; } > "$OUT/windows.txt" 2>&1
   fi
 done
 [ -f run/demo/demo-started.txt ] || import -window root "$OUT/never-started.png" 2>/dev/null

@@ -32,6 +32,12 @@ import java.util.List;
  * Optional: {@code "hook"} (only bobbers of this entity type, e.g. a mod's lava bobber), {@code "direct": true}
  * (catches go straight to the inventory instead of flying out, for liquids that would burn them).
  * If {@code <loot_table>/<dimension namespace>/<dimension path>} exists it is used in that dimension instead.
+ * <b>Nether or not</b>: {@code "nether_loot_table"} names a second table, used in the Nether in place of
+ * {@code "loot_table"}. What counts as the Nether is {@code "nether": "dimension"} (the default: the dimension
+ * {@code minecraft:the_nether}) or {@code "nether": "ceiling"} (any dimension with a ceiling). Other mods' lava
+ * fishing picks its table one of these two ways, so a pool can follow either; the per-dimension rule above then
+ * applies to whichever table was picked. Salvage Fishing ships such pools for the lava bobbers of Nether Depths
+ * Upgrade and Aquaculture 2: a pool for a bobber type that isn't installed never matches anything.
  * Themes: {@code water}, {@code lava}. The theme is also how the dive plays: a lava dive has a wide channel with
  * rocks standing in it, and fish that drag a current round a loop (see {@link DiveLava}). Any theme's colours can be set with {@code "colors"}: an object with any of
  * {@code sky, top, mid, bottom, foam, light, deep, bubble} as {@code "#RRGGBB"} or {@code "#AARRGGBB"} (top/mid/bottom
@@ -44,13 +50,22 @@ public final class DivePools {
     private static final Logger LOG = LogUtils.getLogger();
     static final String FOLDER = "salvagefishing_pools";
 
-    /** {@code tag} or {@code fluid} is set, never both. {@code hook} and {@code floorDefault} may be null. */
+    /**
+     * {@code tag} or {@code fluid} is set, never both; neither for a pool with no liquid ({@link #air()}: one bobber
+     * type hanging in the air, such as Ore Fish Farm's over the void). {@code hook} and {@code floorDefault} may be null.
+     */
     public record Pool(TagKey<Fluid> tag, Fluid fluid, String table, String theme,
                        String hook, boolean direct, int[] colors, String floorTable,
-                       String floorDefault) {
+                       String floorDefault, String netherTable, boolean netherByCeiling) {
+        /** No liquid: for a bobber of its {@code hook} type that is in no liquid at all. */
+        public boolean air() {
+            return tag == null && fluid == null;
+        }
+
         boolean matches(FluidState state, FishingHook entity) {
-            if (state.isEmpty()) return false;
             if (hook != null && !hook.equals(Platform.entityTypeId(entity))) return false;
+            if (air()) return state.isEmpty();
+            if (state.isEmpty()) return false;
             return tag != null ? state.is(tag) : state.getType().isSame(fluid);
         }
     }
@@ -101,13 +116,17 @@ public final class DivePools {
     /** One pool file. Null when its fluid doesn't exist (a pool for a mod that isn't installed). */
     static Pool parse(String ns, String name, JsonElement json) {
         JsonObject o = json.getAsJsonObject();
-        String f = GsonHelper.getAsString(o, "fluid");
+        String hook = o.has("hook") ? full(GsonHelper.getAsString(o, "hook")) : null;
         TagKey<Fluid> tag = null;
         Fluid fluid = null;
-        if (f.startsWith("#")) tag = Platform.fluidTag(full(f.substring(1)));
-        else fluid = Platform.fluid(full(f));
-        if (tag == null && fluid == null) return null;
-        String hook = o.has("hook") ? full(GsonHelper.getAsString(o, "hook")) : null;
+        if (o.has("fluid")) {
+            String f = GsonHelper.getAsString(o, "fluid");
+            if (f.startsWith("#")) tag = Platform.fluidTag(full(f.substring(1)));
+            else fluid = Platform.fluid(full(f));
+            if (tag == null && fluid == null) return null;
+        } else if (hook == null) {
+            throw new IllegalArgumentException("needs a \"fluid\", or a \"hook\" (a bobber type that fishes outside any liquid)");
+        }
         int[] colors = new int[COLOR_KEYS.length]; // 0 = theme's own
         if (o.has("colors")) {
             JsonObject c = GsonHelper.getAsJsonObject(o, "colors");
@@ -122,8 +141,12 @@ public final class DivePools {
         String floor = named ? full(GsonHelper.getAsString(o, "floor_loot_table")) : ns + ":floor/" + name;
         String floorDefault = named ? null : ns + ":floor/" + name + "_default";
         String theme = GsonHelper.getAsString(o, "theme", "water");
+        String nether = o.has("nether_loot_table") ? full(GsonHelper.getAsString(o, "nether_loot_table")) : null;
+        String netherIs = GsonHelper.getAsString(o, "nether", "dimension");
+        if (!netherIs.equals("dimension") && !netherIs.equals("ceiling")) throw new IllegalArgumentException("\"nether\" must be \"dimension\" or \"ceiling\", not \"" + netherIs + "\"");
         return new Pool(tag, fluid, o.has("loot_table") ? full(GsonHelper.getAsString(o, "loot_table")) : baseTable(theme),
-                theme, hook, GsonHelper.getAsBoolean(o, "direct", false), colors, floor, floorDefault);
+                theme, hook, GsonHelper.getAsBoolean(o, "direct", false), colors, floor, floorDefault,
+                nether, netherIs.equals("ceiling"));
     }
 
     /**
