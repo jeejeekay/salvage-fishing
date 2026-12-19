@@ -1,0 +1,84 @@
+exit code 0
+===== errors
+===== warnings (first 40)
+===== last 80 lines
+> Task :createMinecraftArtifacts
+Loaded 130 artifacts from /home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/cbed808d267492ef7afb8a2576640c9f4ea317db/1.21.5.json
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.46s
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/b88808bbb3da8d9f453694b5d8f74a3396f1a533/client.jar
+  ↓ https://piston-data.mojang.com/v1/objects/57669731d542f98646772e91a0d68628f9827a5c/client.txt
+  ↓ https://piston-data.mojang.com/v1/objects/e6ec2f64e6080b9b5d9b471b291c33cc7f509733/server.jar
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.47s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.96s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.19s
+[1m*** Started working on [4mextractServer[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:2.1.2:fatjar
+ [1m[92m✓[0m Completed [4mextractServer[0m in 0.82s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m✓[0m Completed [4mmergeMappings[0m in 3.86s
+ [1m[92m✓[0m Completed [4mstripServer[0m in 2.45s
+ [1m[92m✓[0m Completed [4mstripClient[0m in 3.76s
+[1m*** Started working on [4mmerge[0m[0m
+ ↳ Running external tool net.neoforged:mergetool:2.0.3:fatjar
+ [1m[92m✓[0m Completed [4mmerge[0m in 3.68s
+[1m*** Started working on [4mrename[0m[0m
+  [33mWARNING: [0morg.ow2.asm:asm:9.6 is not present in the artifact manifest
+  ↓ https://libraries.minecraft.net/org/ow2/asm/asm/9.6/asm-9.6.jar
+ ↳ Running external tool net.neoforged:AutoRenamingTool:2.0.8:all
+ [1m[92m✓[0m Completed [4mrename[0m in 6.34s
+[1m*** Started working on [4mdecompile[0m[0m
+  [33mWARNING: [0morg.ow2.asm:asm:9.6 is not present in the artifact manifest
+ ↳ Running external tool org.vineflower:vineflower:1.11.1
+ [1m[92m✓[0m Completed [4mdecompile[0m in 67.48s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m✓[0m Completed [4minject[0m in 2.58s
+[1m*** Started working on [4mpatch[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mpatch[0m in 2.36s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mapplyNeoforgePatches[0m in 2.07s
+[1m*** Started working on [4mtransformSources[0m[0m
+  [33mWARNING: [0morg.ow2.asm:asm:9.6 is not present in the artifact manifest
+ ↳ Running external tool net.neoforged.jst:jst-cli-bundle:1.0.74
+ [1m[92m✓[0m Completed [4mtransformSources[0m in 8.70s
+[1m*** Started working on [4mrecompile[0m[0m
+ 109 items on the compile classpath
+ 0 items on the sourcepath
+[1m*** Started working on [4msourcesWithNeoForge[0m[0m
+ Compiling 5922 source files
+ [1m[92m✓[0m Completed [4msourcesWithNeoForge[0m in 4.39s
+Copied 0 resource files
+ [1m[92m✓[0m Completed [4mrecompile[0m in 37.77s
+[1m*** Started working on [4mcompiledWithNeoForge[0m[0m
+ [1m[92m✓[0m Completed [4mcompiledWithNeoForge[0m in 6.39s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m✓[0m Completed [4msourcesAndCompiledWithNeoForge[0m in 3.06s
+Total runtime: 146.76s
+
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :jarJar NO-SOURCE
+> Task :jar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797658044974.json
+
+BUILD SUCCESSFUL in 3m 5s
+4 actionable tasks: 4 executed
