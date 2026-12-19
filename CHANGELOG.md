@@ -1,5 +1,12 @@
 # Salvage Fishing: changes
 
+## 1.16.1
+
+- The rock tiles are back to the original look, redrawn a little cleaner: flat dark stone with a thin lit rim,
+  no blur. (The softened sheets of 1.16.0 are gone.)
+- Every version is now built with its own Minecraft version's Java (17, 21 or 25). Nothing changes for players:
+  each jar already needed only the Java its Minecraft version uses.
+
 ## 1.16.0
 
 The first version built for every loader: Forge (1.20.1), NeoForge (1.20.4 to 26.3) and Fabric (1.20 to 26.3).
@@ -11,10 +18,6 @@ Every version now has everything 1.20.1 had been getting on its own since 1.12.
   tip and back round the other.
 - About three rocks in five drift from side to side and turn back when they touch a wall.
 - Nothing swims between the two ledges of a pair, or where a rock drifts.
-
-**Look**
-- The rock tiles are softened: neighbouring pixel colours are blended a little. (The texture files themselves;
-  a resource pack can still replace `terrain_water.png` and `terrain_lava.png`.)
 
 **Every version (new outside 1.20.1)**
 - Void dives: a second game for pools with the `void` theme. Steer the hook freely, chase the fish, keep clear
