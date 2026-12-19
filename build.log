@@ -1,0 +1,86 @@
+exit code 0
+===== errors
+===== warnings (first 40)
+/home/runner/work/salvage-fishing/salvage-fishing/forge/src/main/java/IGoByJake/salvagefishing/net/Net.java:30: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+/home/runner/work/salvage-fishing/salvage-fishing/forge/src/main/java/IGoByJake/salvagefishing/Ids.java:11: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+===== last 80 lines
+ [1m[92m✓[0m Completed [4mstripClient[0m in 3.45s
+[1m*** Started working on [4mmerge[0m[0m
+ ↳ Running external tool net.minecraftforge:mergetool:1.1.7:fatjar
+ [1m[92m✓[0m Completed [4mmergeMappings[0m in 4.32s
+[1m*** Started working on [4mcreateMappings[0m[0m
+ [1m[92m✓[0m Completed [4mmerge[0m in 4.92s
+[1m*** Started working on [4mrename[0m[0m
+  [33mWARNING: [0mnet.minecraftforge:mergetool:1.1.7:api is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/net/minecraftforge/mergetool/1.1.7/mergetool-1.1.7-api.jar
+  [33mWARNING: [0morg.jetbrains:annotations:24.0.1 is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/org/jetbrains/annotations/24.0.1/annotations-24.0.1.jar
+  [33mWARNING: [0mnet.minecraftforge:ForgeAutoRenamingTool:1.0.2:all is not present in the artifact manifest
+  ↓ https://maven.minecraftforge.net/net/minecraftforge/ForgeAutoRenamingTool/1.0.2/ForgeAutoRenamingTool-1.0.2-all.jar
+ [1m[92m✓[0m Completed [4mcreateMappings[0m in 4.97s
+ ↳ Running external tool net.minecraftforge:ForgeAutoRenamingTool:1.0.2:all
+ [1m[92m✓[0m Completed [4mrename[0m in 8.05s
+[1m*** Started working on [4mstripSideAnnotations[0m[0m
+ ↳ Running external tool net.minecraftforge:mergetool:1.1.7:fatjar
+ [1m[92m✓[0m Completed [4mstripSideAnnotations[0m in 2.57s
+[1m*** Started working on [4mdecompile[0m[0m
+  [33mWARNING: [0mnet.minecraftforge:mergetool:1.1.7:api is not present in the artifact manifest
+  [33mWARNING: [0morg.jetbrains:annotations:24.0.1 is not present in the artifact manifest
+  [33mWARNING: [0mnet.minecraftforge:forgeflower:2.0.629.0 is not present in the artifact manifest
+  ↓ https://maven.minecraftforge.net/net/minecraftforge/forgeflower/2.0.629.0/forgeflower-2.0.629.0.jar
+ ↳ Running external tool net.minecraftforge:forgeflower:2.0.629.0
+ [1m[92m✓[0m Completed [4mdecompile[0m in 85.20s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m✓[0m Completed [4minject[0m in 3.36s
+[1m*** Started working on [4mpatch[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mpatch[0m in 3.01s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mapplyNeoforgePatches[0m in 2.44s
+[1m*** Started working on [4mtransformSources[0m[0m
+  [33mWARNING: [0mnet.minecraftforge:mergetool:1.1.7:api is not present in the artifact manifest
+  [33mWARNING: [0morg.jetbrains:annotations:24.0.1 is not present in the artifact manifest
+ ↳ Running external tool net.neoforged.jst:jst-cli-bundle:1.0.74
+ [1m[92m✓[0m Completed [4mtransformSources[0m in 7.85s
+[1m*** Started working on [4mremapSrgSourcesToOfficial[0m[0m
+ [1m[92m✓[0m Completed [4mremapSrgSourcesToOfficial[0m in 2.85s
+[1m*** Started working on [4mrecompile[0m[0m
+  [33mWARNING: [0morg.jetbrains:annotations:24.0.1 is not present in the artifact manifest
+ 89 items on the compile classpath
+ 0 items on the sourcepath
+ Compiling 5453 source files
+Copied 1283 resource files
+ [1m[92m✓[0m Completed [4mrecompile[0m in 33.95s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m✓[0m Completed [4msourcesAndCompiledWithNeoForge[0m in 2.37s
+Total runtime: 162.65s
+
+
+> Task :compileJava
+/home/runner/work/salvage-fishing/salvage-fishing/forge/src/main/java/IGoByJake/salvagefishing/net/Net.java:30: warning: [removal] ResourceLocation(String,String) in ResourceLocation has been deprecated and marked for removal
+    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(new ResourceLocation(Platform.MODID, "main"),
+                                                                                  ^
+/home/runner/work/salvage-fishing/salvage-fishing/forge/src/main/java/IGoByJake/salvagefishing/Ids.java:11: warning: [removal] ResourceLocation(String) in ResourceLocation has been deprecated and marked for removal
+        return new ResourceLocation(id);
+               ^
+Note: /home/runner/work/salvage-fishing/salvage-fishing/forge/src/main/java/IGoByJake/salvagefishing/Platform.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+2 warnings
+
+> Task :processResources
+> Task :classes
+> Task :jarJar NO-SOURCE
+> Task :jar
+> Task :reobfJar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797658010582.json
+
+BUILD SUCCESSFUL in 3m 27s
+5 actionable tasks: 5 executed
