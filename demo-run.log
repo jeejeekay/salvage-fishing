@@ -1,0 +1,120 @@
+[05:32:26] [Render thread/WARN] [minecraft/ShaderManager]: Requested post effect does not exist: minecraft:end_of_frame
+[05:32:26] [Render thread/INFO] [minecraft/DynamicGpuDataStorageMapped]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[05:32:27] [Render thread/INFO] [minecraft/AdvancementTree]: Loaded 2 advancements
+[05:32:27] [Render thread/INFO] [minecraft/DynamicGpuDataStorageMapped]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[05:32:27] [Render thread/INFO] [minecraft/DynamicGpuDataStorageMapped]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[05:32:28] [Render thread/INFO] [minecraft/DynamicGpuDataStorageMapped]: Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[05:32:28] [Render thread/INFO] [minecraft/DynamicGpuDataStorageNonMapped]: Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[05:32:29] [Render thread/INFO] [minecraft/DynamicGpuDataStorageMapped]: Resizing Chunk Sections Command Buffer, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[05:32:29] [Render thread/INFO] [minecraft/DynamicGpuDataStorageNonMapped]: Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[05:32:29] [Render thread/INFO] [minecraft/DynamicGpuDataStorageMapped]: Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[05:32:29] [Render thread/INFO] [minecraft/DynamicGpuDataStorageNonMapped]: Resizing Chunk Sections Instanced, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[05:32:29] [Render thread/INFO] [minecraft/DynamicGpuDataStorageMapped]: Resizing Chunk Sections Command Buffer, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[05:32:29] [Render thread/INFO] [minecraft/DynamicGpuDataStorageNonMapped]: Resizing Chunk Sections Instanced, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[05:32:30] [Render thread/INFO] [minecraft/DynamicGpuDataStorageMapped]: Resizing Chunk Sections Command Buffer, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[05:32:30] [Render thread/INFO] [minecraft/DynamicGpuDataStorageNonMapped]: Resizing Chunk Sections Instanced, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[05:32:31] [Render thread/INFO] [minecraft/DynamicGpuDataStorageMapped]: Resizing Chunk Sections Command Buffer, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[05:32:31] [Render thread/INFO] [minecraft/DynamicGpuDataStorageNonMapped]: Resizing Chunk Sections Instanced, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[05:32:33] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:33] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:33] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:33] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:35] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:35] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:36] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:36] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:40] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:40] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:40] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:40] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:40] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:40] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:40] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:40] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:40] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:40] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:41] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:41] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:41] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:41] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:41] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:41] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:50] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:50] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:56] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:56] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:56] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:56] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:56] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:56] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:56] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:57] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:57] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:57] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:57] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:57] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:57] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:32:58] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:32:58] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:33:03] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:33:03] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:33:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:33:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:33:03] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:33:03] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:33:04] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:33:04] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:33:08] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:33:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:33:08] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:33:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:33:08] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:33:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:33:08] [Server thread/WARN] [IG.sa.DiveServer/]: Salvage Fishing: Dev's catch was not given: the dive had already ended on the server (unknown)
+[05:33:08] [Render thread/INFO] [minecraft/ChatComponent]: [System] [CHAT] The dive had already ended, so the catch was lost.
+[05:33:15] [Render thread/INFO] [minecraft/Minecraft]: Stopping!
+[05:33:15] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[05:33:15] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[05:33:15] [Server thread/INFO] [minecraft/ServerGamePacketListenerImpl]: Dev lost connection: Disconnected
+[05:33:15] [Server thread/INFO] [minecraft/MinecraftServer]: System chat: Dev left the game
+[05:33:15] [Server thread/INFO] [minecraft/ServerCommonPacketListenerImpl]: Stopping singleplayer server as player logged out
+[05:33:15] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[05:33:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[05:33:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[05:33:16] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[05:33:17] [Render thread/INFO] [ne.ne.fm.lo.FMLLoader/]: Closing FML Loader c529ddd
+[05:33:17] [Render thread/INFO] [ne.ne.fm.ModLoader/]: Clearing ModLoader
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_6-1797658317102.json
+
+BUILD SUCCESSFUL in 1m 21s
+7 actionable tasks: 2 executed, 5 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
