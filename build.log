@@ -1,0 +1,84 @@
+exit code 0
+===== errors
+===== warnings (first 40)
+===== last 80 lines
+For more details see https://docs.gradle.org/8.9/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Task :createMinecraftArtifacts
+Loaded 112 artifacts from /home/runner/work/salvage-fishing/salvage-fishing/neoforge/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[0m[0m
+  ↓ https://launchermeta.mojang.com/mc/game/version_manifest_v2.json
+  ↓ https://piston-meta.mojang.com/v1/packages/4d5135cf09ae5cffc9af649d7a5ab24934ebca7b/1.21.11.json
+ [1m[92m✓[0m Completed [4mdownloadJson[0m in 0.44s
+[1m*** Started working on [4mdownloadClient[0m[0m
+[1m*** Started working on [4mdownloadClientMappings[0m[0m
+[1m*** Started working on [4mdownloadServer[0m[0m
+  ↓ https://piston-data.mojang.com/v1/objects/031a68bebf55d824f66d6573d8c752f0e1bf232a/client.txt
+  ↓ https://piston-data.mojang.com/v1/objects/ba2df812c2d12e0219c489c4cd9a5e1f0760f5bd/client.jar
+  ↓ https://piston-data.mojang.com/v1/objects/64bb6d763bed0a9f1d632ec347938594144943ed/server.jar
+ [1m[92m✓[0m Completed [4mdownloadClientMappings[0m in 0.55s
+[1m*** Started working on [4mmergeMappings[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.7:fatjar
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 1.07s
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 1.29s
+[1m*** Started working on [4mextractServer[0m[0m
+ ↳ Running external tool net.neoforged.installertools:installertools:4.0.7:fatjar
+ [1m[92m✓[0m Completed [4mextractServer[0m in 0.72s
+ [1m[92m✓[0m Completed [4mmergeMappings[0m in 3.17s
+[1m*** Started working on [4mstripServer[0m[0m
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m✓[0m Completed [4mstripServer[0m in 2.97s
+ [1m[92m✓[0m Completed [4mstripClient[0m in 3.65s
+[1m*** Started working on [4mmerge[0m[0m
+ ↳ Running external tool net.neoforged:mergetool:2.0.7:fatjar
+ [1m[92m✓[0m Completed [4mmerge[0m in 3.84s
+[1m*** Started working on [4mrename[0m[0m
+ ↳ Running external tool net.neoforged:AutoRenamingTool:2.0.17:all
+ [1m[92m✓[0m Completed [4mrename[0m in 6.80s
+[1m*** Started working on [4mdecompile[0m[0m
+ ↳ Running external tool org.vineflower:vineflower:1.11.2
+ [1m[92m✓[0m Completed [4mdecompile[0m in 83.20s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m✓[0m Completed [4minject[0m in 2.94s
+[1m*** Started working on [4mpatch[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mpatch[0m in 3.13s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mapplyNeoforgePatches[0m in 2.73s
+[1m*** Started working on [4mtransformSources[0m[0m
+ ↳ Running external tool net.neoforged.jst:jst-cli-bundle:1.0.74
+ [1m[92m✓[0m Completed [4mtransformSources[0m in 9.15s
+[1m*** Started working on [4mrecompile[0m[0m
+ 92 items on the compile classpath
+ 0 items on the sourcepath
+[1m*** Started working on [4msourcesWithNeoForge[0m[0m
+ Compiling 6623 source files
+ [1m[92m✓[0m Completed [4msourcesWithNeoForge[0m in 5.38s
+Copied 0 resource files
+ [1m[92m✓[0m Completed [4mrecompile[0m in 43.66s
+[1m*** Started working on [4mcompiledWithNeoForge[0m[0m
+ [1m[92m✓[0m Completed [4mcompiledWithNeoForge[0m in 6.92s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m✓[0m Completed [4msourcesAndCompiledWithNeoForge[0m in 3.07s
+Total runtime: 174.27s
+
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :jarJar NO-SOURCE
+> Task :jar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797696485187.json
+
+BUILD SUCCESSFUL in 3m 32s
+4 actionable tasks: 4 executed
