@@ -93,8 +93,8 @@ resource pack can repaint the terrain.
 - **Row 4**: the floor: columns 0-7 its top row, 8-15 under it (8 versions each).
 
 Transparent pixels show the water behind. `tools/preview_terrain.py <sheet> <out.png> [--lava]` (on the `source`
-branch) shows a sheet as a dive without the game. The sheets in the mod are softened copies of the hand-drawn ones
-in `tools/tiles/` (`tools/soften_tiles.py` blends neighbouring pixel colours a little, tile by tile).
+branch) shows a sheet as a dive without the game. The sheets in the mod are the original look, redrawn a little
+cleaner (1.16.1).
 
 ### Trying a game without fishing
 
