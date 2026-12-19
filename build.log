@@ -1,0 +1,84 @@
+exit code 0
+===== errors
+===== warnings (first 40)
+===== last 80 lines
+ [1m[92m✓[0m Completed [4mdownloadClient[0m in 0.52s
+[1m*** Started working on [4mstripClient[0m[0m
+ [1m[92m✓[0m Completed [4mdownloadServer[0m in 0.73s
+[1m*** Started working on [4mextractServer[0m[0m
+ ↳ Running external tool net.minecraftforge:installertools:1.3.2:fatjar
+ [1m[92m✓[0m Completed [4mextractServer[0m in 0.47s
+[1m*** Started working on [4mstripServer[0m[0m
+ [1m[92m✓[0m Completed [4mmergeMappings[0m in 2.67s
+ [1m[92m✓[0m Completed [4mstripServer[0m in 1.84s
+ [1m[92m✓[0m Completed [4mstripClient[0m in 2.70s
+[1m*** Started working on [4mmerge[0m[0m
+ ↳ Running external tool net.neoforged:mergetool:2.0.2:fatjar
+ [1m[92m✓[0m Completed [4mmerge[0m in 2.08s
+[1m*** Started working on [4mrename[0m[0m
+  [33mWARNING: [0morg.slf4j:slf4j-api:2.0.7 is not present in the artifact manifest
+  ↓ https://libraries.minecraft.net/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar
+ ↳ Running external tool net.neoforged:AutoRenamingTool:1.0.11:all
+ [1m[92m✓[0m Completed [4mrename[0m in 4.83s
+[1m*** Started working on [4mdecompile[0m[0m
+  [33mWARNING: [0morg.slf4j:slf4j-api:2.0.7 is not present in the artifact manifest
+ ↳ Running external tool org.vineflower:vineflower:1.9.3
+ [1m[92m✓[0m Completed [4mdecompile[0m in 49.97s
+[1m*** Started working on [4minject[0m[0m
+ [1m[92m✓[0m Completed [4minject[0m in 0.94s
+[1m*** Started working on [4mpatch[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mpatch[0m in 1.59s
+[1m*** Started working on [4mapplyNeoforgePatches[0m[0m
+ ↳ Running external tool io.codechicken:DiffPatch:2.0.0.36:all
+ [1m[92m✓[0m Completed [4mapplyNeoforgePatches[0m in 1.41s
+[1m*** Started working on [4mtransformSources[0m[0m
+  [33mWARNING: [0morg.slf4j:slf4j-api:2.0.7 is not present in the artifact manifest
+ ↳ Running external tool net.neoforged.jst:jst-cli-bundle:1.0.74
+ [1m[92m✓[0m Completed [4mtransformSources[0m in 5.85s
+[1m*** Started working on [4mrecompile[0m[0m
+  [33mWARNING: [0mcom.google.j2objc:j2objc-annotations:1.3 is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/com/google/j2objc/j2objc-annotations/1.3/j2objc-annotations-1.3.jar
+[1m*** Started working on [4msourcesWithNeoForge[0m[0m
+  [33mWARNING: [0mcommons-io:commons-io:2.11.0 is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/commons-io/commons-io/2.11.0/commons-io-2.11.0.jar
+  [33mWARNING: [0mcom.google.code.gson:gson:2.10 is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/com/google/code/gson/gson/2.10/gson-2.10.jar
+  [33mWARNING: [0mcom.google.errorprone:error_prone_annotations:2.11.0 is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/com/google/errorprone/error_prone_annotations/2.11.0/error_prone_annotations-2.11.0.jar
+  [33mWARNING: [0mcom.google.guava:guava:31.1-jre is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/com/google/guava/guava/31.1-jre/guava-31.1-jre.jar
+  [33mWARNING: [0mnet.neoforged:mergetool:2.0.0:api is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/net/neoforged/mergetool/2.0.0/mergetool-2.0.0-api.jar
+  [33mWARNING: [0morg.checkerframework:checker-qual:3.12.0 is not present in the artifact manifest
+  ↓ https://maven.neoforged.net/releases/org/checkerframework/checker-qual/3.12.0/checker-qual-3.12.0.jar
+ 95 items on the compile classpath
+ 0 items on the sourcepath
+ Compiling 5049 source files
+ [1m[92m✓[0m Completed [4msourcesWithNeoForge[0m in 1.72s
+Copied 0 resource files
+ [1m[92m✓[0m Completed [4mrecompile[0m in 24.07s
+[1m*** Started working on [4mcompiledWithNeoForge[0m[0m
+Cannot inject duplicate file mcp/client/Start.class
+ [1m[92m✓[0m Completed [4mcompiledWithNeoForge[0m in 2.25s
+[1m*** Started working on [4msourcesAndCompiledWithNeoForge[0m[0m
+ [1m[92m✓[0m Completed [4msourcesAndCompiledWithNeoForge[0m in 1.93s
+Total runtime: 100.29s
+
+
+> Task :compileJava
+> Task :processResources
+> Task :classes
+> Task :jarJar NO-SOURCE
+> Task :jar
+> Task :assemble
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :check UP-TO-DATE
+> Task :build
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797658024439.json
+
+BUILD SUCCESSFUL in 2m 17s
+4 actionable tasks: 4 executed
