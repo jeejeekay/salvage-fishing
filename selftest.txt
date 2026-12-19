@@ -1,0 +1,45 @@
+PASS pools loaded (4 pool(s))
+PASS water has a pool
+PASS lava has no pool
+PASS pool's loot table exists (minecraft:gameplay/fishing)
+PASS floor default table exists (salvagefishing:floor/water_default)
+PASS unknown table is empty
+PASS bobber id (minecraft:fishing_bobber)
+PASS dimension id (minecraft:overworld)
+PASS fishing rod is a rod
+PASS stick is not a rod
+PASS shafts fill (most catches in a dive: 11)
+PASS floor treasure in every dive (20 of 20)
+PASS start message round trip (11 catches)
+PASS lava base table exists (salvagefishing:fishing/lava)
+PASS void base table exists (an empty placeholder) (salvagefishing:fishing/void)
+PASS a lava pool with no table uses the base table (salvagefishing:fishing/lava)
+PASS lava shafts fill from the base table (fewest catches in a dive: 3, not cooked cod or salmon: 0)
+PASS lava fish swim loops clear of rock (85 loops, 0 through rock)
+PASS lava ledges come in pairs from opposite walls, with no straight way down between them (79 pairs, 0 wrong)
+PASS drifting lava rocks go from wall to wall and stay between them (100 rocks, 0 wrong)
+PASS lava zig-zags reach both edges of the open lava (94 zig-zags, 0 short)
+PASS lava start message round trip (5 catches)
+PASS the Overworld uses a pool's main table (minecraft:gameplay/fishing)
+PASS the Nether uses a pool's Nether table (by dimension) (salvagefishing:fishing/lava)
+PASS the Nether uses a pool's Nether table (by ceiling) (salvagefishing:fishing/lava)
+PASS a Nether table that doesn't exist falls back to the main one (minecraft:gameplay/fishing)
+PASS pools for other mods' lava bobbers are loaded, and leave a vanilla bobber alone (2 pool(s))
+PASS a vanilla bobber in water is seen to float within a second (0 never, slowest 8 ticks in the water)
+PASS a vanilla bobber sinking through lava is not taken for floating (0 of 5 drops)
+PASS luck / lure of a plain rod (0 / 0)
+PASS a catch wears the rod by 1 (the rod reels itself in) (damage 1)
+PASS the angler's bobber is put back after the rod reels in (FishingHook['Fishing Bobber'/13, l='ServerLevel[world]', x=0.50, y=65.62, z=0.80])
+PASS a vanilla rod reels in through its own code (not the fallback) (reeled true, damage 3)
+PASS the luck and lure a bobber was cast with are read (3 / 2)
+PASS luck and lure are the higher of the rod's enchantments and the bobber's (luck 3 / 2, lure 3 / 3)
+PASS a plain bobber has no tackle effects (Gear[sink=1.0, steer=1.0, flow=1.0, reach=1.0, lineColor=0])
+PASS hook weight, bite window and line colour become dive effects (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552] / Gear[sink=1.0, steer=1.3, flow=1.3, reach=1.3228756, lineColor=0])
+PASS double catch chance and catch sound are read
+PASS tackle effects survive the network (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552])
+PASS a pool with no liquid matches its bobber only out of any liquid
+PASS the void pool for Ore Fish Farm's bobber is loaded
+PASS a bobber hanging still over open void hovers (not at once, not falling, not over ground) (early false, hovered true, falling false, over ground false)
+PASS void dives fill the field: fish swim, the rest drift (11 catches, 5 swimming, 0 outside, 0 wrong kind)
+PASS void start message round trip
+RESULT PASS
