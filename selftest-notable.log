@@ -1,0 +1,48 @@
+68:	- salvagefishing 2.0.0
+69:	- salvagefishing_selftest 1.0.0
+74:[16:10:20] [Worker-Main-2/ERROR] (Minecraft) No key layers in MapLike[{}]
+95:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS pools loaded (4 pool(s))
+96:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS water has a pool
+97:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava has no pool
+98:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS pool's loot table exists (minecraft:gameplay/fishing)
+99:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS floor default table exists (salvagefishing:floor/water_default)
+100:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS unknown table is empty
+101:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS bobber id (minecraft:fishing_bobber)
+102:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS dimension id (minecraft:overworld)
+103:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS fishing rod is a rod
+104:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS stick is not a rod
+105:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS shafts fill (most catches in a dive: 11)
+106:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS floor treasure in every dive (20 of 20)
+107:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS start message round trip (11 catches)
+108:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava base table exists (salvagefishing:fishing/lava)
+109:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS void base table exists (an empty placeholder) (salvagefishing:fishing/void)
+110:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a lava pool with no table uses the base table (salvagefishing:fishing/lava)
+111:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava shafts fill from the base table (fewest catches in a dive: 3, not cooked cod or salmon: 0)
+112:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava fish swim loops clear of rock (85 loops, 0 through rock)
+113:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava ledges come in pairs from opposite walls, with no straight way down between them (79 pairs, 0 wrong)
+114:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS drifting lava rocks go from wall to wall and stay between them (100 rocks, 0 wrong)
+115:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava zig-zags reach both edges of the open lava (94 zig-zags, 0 short)
+116:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS lava start message round trip (5 catches)
+117:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the Overworld uses a pool's main table (minecraft:gameplay/fishing)
+118:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the Nether uses a pool's Nether table (by dimension) (salvagefishing:fishing/lava)
+119:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the Nether uses a pool's Nether table (by ceiling) (salvagefishing:fishing/lava)
+120:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a Nether table that doesn't exist falls back to the main one (minecraft:gameplay/fishing)
+121:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS pools for other mods' lava bobbers are loaded, and leave a vanilla bobber alone (2 pool(s))
+122:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a vanilla bobber in water is seen to float within a second (0 never, slowest 7 ticks in the water)
+123:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a vanilla bobber sinking through lava is not taken for floating (0 of 5 drops)
+124:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS luck / lure of a plain rod (0 / 0)
+125:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a catch wears the rod by 1 (the rod reels itself in) (damage 1)
+126:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the angler's bobber is put back after the rod reels in (FishingHook['Fishing Bobber'/13, l='ServerLevel[world]', x=0.49, y=65.62, z=0.80])
+127:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a vanilla rod reels in through its own code (not the fallback) (reeled true, damage 3)
+128:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the luck and lure a bobber was cast with are read (3 / 2)
+129:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS luck and lure are the higher of the rod's enchantments and the bobber's (luck 3 / 2, lure 3 / 3)
+130:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a plain bobber has no tackle effects (Gear[sink=1.0, steer=1.0, flow=1.0, reach=1.0, lineColor=0])
+131:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS hook weight, bite window and line colour become dive effects (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552] / Gear[sink=1.0, steer=1.3, flow=1.3, reach=1.3228756, lineColor=0])
+132:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS double catch chance and catch sound are read
+133:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS tackle effects survive the network (Gear[sink=1.3, steer=0.85, flow=0.6, reach=1.0, lineColor=-861903552])
+134:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a pool with no liquid matches its bobber only out of any liquid
+135:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS the void pool for Ore Fish Farm's bobber is loaded
+136:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS a bobber hanging still over open void hovers (not at once, not falling, not over ground) (early false, hovered true, falling false, over ground false)
+137:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS void dives fill the field: fish swim, the rest drift (11 catches, 5 swimming, 0 outside, 0 wrong kind)
+138:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] PASS void start message round trip
+139:[16:10:23] [Server thread/INFO] (Minecraft) [STDOUT]: [selftest] RESULT PASS
