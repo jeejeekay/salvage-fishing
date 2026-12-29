@@ -349,6 +349,23 @@ public final class SelfTest {
             for (int i = 0; voidSame && i < voidStart.pos().size(); i++) voidSame = java.util.Arrays.equals(voidBack.pos().get(i), voidStart.pos().get(i));
             check("void start message round trip", voidSame, "");
         }
+        // Riders: bottom feeders sit on the platforms, inside the field, and stay on their side as the rock turns.
+        int seats = 0, badSeats = 0;
+        float[] seat = new float[3], rock = new float[3];
+        for (long s = 0; s < 200; s++) {
+            List<DiveSpace.Platform> platforms = DiveSpace.platforms(s);
+            for (DiveSpace.Spot spot : DiveSpace.riders(s, new java.util.Random(s))) {
+                float[] p = spot.p();
+                seats++;
+                for (float t = 0; t < 30; t += 1.7F) {
+                    platforms.get((int) p[3]).seat((int) p[2], t, seat);
+                    platforms.get((int) p[3]).at(t, rock);
+                    if (Math.abs(seat[0]) > DiveSpace.FIELD_W / 2F - 10 || seat[1] < 60 || seat[1] > DiveSpace.FIELD_H - 10
+                            || Math.abs(Math.hypot(seat[0] - rock[0], seat[1] - rock[1]) - DiveSpace.SEAT_R) > 0.1) badSeats++;
+                }
+            }
+        }
+        check("void riders sit on their asteroids", seats >= 600 && badSeats == 0, seats + " riders, " + badSeats + " out of place");
         angler.fishing = null;
     }
 

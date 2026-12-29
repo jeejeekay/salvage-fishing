@@ -34,6 +34,11 @@ public final class TestDives {
             stacks.add(new ItemStack(from[r.nextInt(from.length)]));
             pos.add(s.p());
         }
+        // no snail in vanilla: a nautilus shell stands in for one, riding the asteroids
+        for (DiveSpace.Spot s : DiveSpace.riders(seed, r)) {
+            stacks.add(new ItemStack(Items.NAUTILUS_SHELL));
+            pos.add(s.p());
+        }
         return new DiveStart(-1, seed, mode, new int[8], stacks, pos);
     }
 }

@@ -1,5 +1,11 @@
 # Salvage Fishing: changes
 
+## 2.1.0
+
+- Void dives: bottom feeders (snails and the like) sit on big, slowly turning asteroids and lumps of floating obsidian.
+  Fly round the rock to snag them. These rocks only appear when there is a bottom feeder to catch.
+- Clients and servers need the same version of the mod.
+
 ## 2.0.0
 
 Lava fishing is finished, and the mod works with more mods and on more loaders: Forge (1.20.1), NeoForge
