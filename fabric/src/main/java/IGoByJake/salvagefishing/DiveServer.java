@@ -355,16 +355,16 @@ public final class DiveServer {
     }
 
     /**
-     * A void dive's catches (see {@link DiveSpace}): fish dart about the field and leave trails; everything else
-     * (bottom feeders too) drifts and spins. No floor treasure: the void has no floor.
+     * A void dive's catches (see {@link DiveSpace}): fish dart about the field and leave trails; bottom
+     * feeders sit on big floating rocks, turning with them; everything else drifts and spins. No floor treasure: the void has no floor.
      */
     private static DiveStart fillVoid(int id, long seed, DivePools.Pool pool, Random r, int lure, List<Group> fish,
                                       List<Group> others, List<Group> bottoms, List<Entry> entries, List<float[]> pos) {
-        List<Group> drifting = new ArrayList<>(others);
-        drifting.addAll(bottoms);
-        for (DiveSpace.Spot spot : DiveSpace.layout(r, lure, !fish.isEmpty(), !drifting.isEmpty())) {
+        List<DiveSpace.Spot> spots = new ArrayList<>(DiveSpace.layout(r, lure, !fish.isEmpty(), !others.isEmpty()));
+        if (!bottoms.isEmpty()) spots.addAll(DiveSpace.riders(seed, r));
+        for (DiveSpace.Spot spot : spots) {
             float[] p = spot.p();
-            ItemStack st = pick(spot.swims() ? fish : drifting, p[1] / DiveSpace.FIELD_H, r);
+            ItemStack st = pick(spot.swims() ? fish : p[5] == DiveSpace.RIDE ? bottoms : others, p[1] / DiveSpace.FIELD_H, r);
             if (spot.swims() && st.is(FAST_SWIMMERS)) p[3] *= 1.3F;
             entries.add(new Entry(st, p[0], p[1]));
             pos.add(p);
