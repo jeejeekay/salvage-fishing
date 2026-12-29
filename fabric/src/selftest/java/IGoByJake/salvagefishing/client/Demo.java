@@ -83,8 +83,11 @@ public final class Demo {
                 set("hy", 70F);
                 set("heading", -1.4F);
             }
-            case 920 -> end("CATCH", 0);
-            case 980 -> {
+            case 900 -> besidePlatform(0);                      // flying round the rocks things ride on
+            case 930 -> besidePlatform(1);
+            case 960 -> besidePlatform(2);
+            case 985 -> end("CATCH", 0);
+            case 1045 -> {
                 mark("demo-done.txt", "ok");
                 mc.stop();
             }
@@ -135,6 +138,15 @@ public final class Demo {
 
     private static void set(String name, float v) throws Exception {
         field(name).setFloat(target(), v);
+    }
+
+    /** Void: puts the hook beside platform i, flying round it. */
+    private static void besidePlatform(int i) throws Exception {
+        float[] at = new float[3];
+        ((IGoByJake.salvagefishing.DiveSpace.Platform) ((List<?>) field("platforms").get(target())).get(i)).at(field("time").getFloat(target()), at);
+        set("hx", at[0] - 62F);
+        set("hy", at[1] - 20F);
+        set("heading", 1.4F);
     }
 
     /** Void: puts the hook a little behind the first fish, going the same way, so its trail shows. */
@@ -225,6 +237,10 @@ public final class Demo {
             if (s.swims()) p[5] = kind <= IGoByJake.salvagefishing.DiveSpace.COMET ? kind++ : p[5];
             stacks.add(new ItemStack(s.swims() ? swimming[r.nextInt(swimming.length)] : drifting[r.nextInt(drifting.length)]));
             pos.add(p);
+        }
+        for (IGoByJake.salvagefishing.DiveSpace.Spot s : IGoByJake.salvagefishing.DiveSpace.riders(seed, r)) {
+            stacks.add(new ItemStack(Items.NAUTILUS_SHELL));
+            pos.add(s.p());
         }
         return new DiveStart(1, seed, theme, new int[8], stacks, pos);
     }
