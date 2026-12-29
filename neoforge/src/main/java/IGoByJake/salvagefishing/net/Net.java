@@ -64,7 +64,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("7"); // 7: as Forge 1.20.1's network version 7 (1.16.0): tackle effects, lava paths, ledges and drifting rocks, void dives
+        PayloadRegistrar registrar = event.registrar("8"); // as Forge 1.20.1's network version (its list says what each one changed)
         registrar.playToClient(Start.TYPE, Start.CODEC);
         registrar.playToClient(End.TYPE, End.CODEC);
         registrar.playToServer(Result.TYPE, Result.CODEC, (p, ctx) -> ctx.enqueueWork(() -> {

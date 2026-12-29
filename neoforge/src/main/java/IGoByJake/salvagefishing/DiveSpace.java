@@ -17,6 +17,9 @@ import java.util.Random;
  *   <li>Fish swim one of {@link #DART}, {@link #FLEE}, {@link #CIRCLE}, {@link #SKITTER}, {@link #COMET}, worked out on
  *   the client as the dive runs (some react to the hook, so they have to be chased), and leave a trail that drags
  *   the hook along the way they went.</li>
+ *   <li>{@link #RIDE}: a bottom feeder (a snail, say) sits still on the side of a {@link Platform} and turns with it, so
+ *   the hook has to fly round the rock to snag it. Its numbers: x and y where it starts, then which side it sits on
+ *   (0..3) and which platform.</li>
  * </ul>
  * Meteors are not catches: both sides make the same ones from the dive's seed ({@link #asteroids}); they drift and
  * spin like the drifters, only faster, and hitting one ends the dive.
@@ -33,7 +36,7 @@ public final class DiveSpace {
     /** How much line there is: the dive ends when the hook has flown this far. About 25 s at full speed. */
     public static final float LINE = 2900F;
     /** Entry kinds (field 5); 0-6 are the water and lava kinds. */
-    public static final int DRIFT = 7, DART = 8, FLEE = 9, CIRCLE = 10, SKITTER = 11, COMET = 12;
+    public static final int DRIFT = 7, DART = 8, FLEE = 9, CIRCLE = 10, SKITTER = 11, COMET = 12, RIDE = 13;
     /** Nothing is put this close to where the hook starts. */
     static final float START_CLEAR = 90F;
 
@@ -74,6 +77,67 @@ public final class DiveSpace {
         return out;
     }
 
+    // ---- platforms: big slow rocks that things sit on ----------------------------------------------------------
+
+    /** How many platforms a dive with riders has, and what they can be made of: the row of the platform sheet. */
+    public static final int PLATFORMS = 3, END_STONE = 0, OBSIDIAN = 1;
+    /** Fewer meteors (of the usual 14) when there are platforms to fly round. */
+    public static final int METEORS_WITH_PLATFORMS = 9;
+    /** From a platform's centre to its four sides, where things sit; and to the middle of a thing sitting there. */
+    public static final float PLATFORM_R = 28F, SEAT_R = 37F;
+
+    /**
+     * A big rock that hangs in the void, swaying a little and turning slowly. {@code variant} is its column in
+     * textures/gui/void_platforms.png; the row is the dimension's rock. Hitting it ends the dive like a meteor. A dive only has them when something rides them.
+     */
+    public record Platform(float x, float y, float phase, float spin, int variant) {
+        /** Where it is at time t: x, y and how far it has turned. */
+        public void at(float t, float[] out) {
+            out[0] = x + (float) Math.sin(t * 0.5F + phase) * 7F;
+            out[1] = y + (float) Math.sin(t * 0.37F + phase * 2F) * 5F;
+            out[2] = phase + spin * t;
+        }
+
+        /** Where a thing on side 0..3 (top, right, bottom, left of the picture) is at time t, and the angle it stands at. */
+        public void seat(int side, float t, float[] out) {
+            at(t, out);
+            out[2] += side * (float) (Math.PI / 2);
+            out[0] += (float) Math.sin(out[2]) * SEAT_R;
+            out[1] -= (float) Math.cos(out[2]) * SEAT_R;
+        }
+    }
+
+    /** The dive's platforms, made from its seed (the same on both sides): one above the other. */
+    public static List<Platform> platforms(long seed) {
+        Random r = new Random(seed * 0x9E3779B97F4A7C15L + 13);
+        List<Platform> out = new ArrayList<>();
+        float reach = FIELD_W / 2F - 80, side = r.nextBoolean() ? 1 : -1;
+        for (int i = 0; i < PLATFORMS; i++) {
+            // left and right in turn, clear of the way straight down from the start
+            float x = side * (60 + r.nextFloat() * (reach - 60));
+            float y = 250 + i * 235 + (r.nextFloat() - 0.5F) * 70;
+            out.add(new Platform(x, y, r.nextFloat() * (float) (Math.PI * 2), (r.nextBoolean() ? 1 : -1) * (0.3F + r.nextFloat() * 0.4F), r.nextInt(4)));
+            side = -side;
+        }
+        return out;
+    }
+
+    /** Places for bottom feeders: one on every platform, and on about one in three a second on the far side.*/
+    public static List<Spot> riders(long seed, Random r) {
+        List<Spot> out = new ArrayList<>();
+        List<Platform> platforms = platforms(seed);
+        float[] at = new float[3];
+        for (int i = 0; i < platforms.size(); i++) {
+            int side = r.nextInt(4), n = r.nextFloat() < 0.35F ? 2 : 1;
+            for (int k = 0; k < n; k++) {
+                int s = (side + 2 * k) % 4;
+                platforms.get(i).seat(s, 0, at);
+                out.add(new Spot(new float[]{at[0], at[1], s, i, 0, RIDE, 0}, false));
+            }
+        }
+        return out;
+    }
+
     /** n places on a jittered grid over the field, shuffled, at least {@code margin} off the sides, none near the start. */
     private static List<float[]> spread(Random r, int n, float margin, float top) {
         List<float[]> cells = new ArrayList<>();
@@ -96,7 +160,7 @@ public final class DiveSpace {
 
     /**
      * A meteor flying through the void: hitting it ends the dive. {@code size} (0 large, 1 medium, 2 small) and
-     * {@code variant} (0-3) pick its picture: row and column of the tile sheet (textures/gui/void_tiles.png).
+     * {@code variant} (0-3) pick its picture: row and column of the tile sheet (textures/gui/void_meteors.png).
      */
     public record Asteroid(float x, float y, float dir, float speed, float spin, int size, int variant) {
         public float radius() {
