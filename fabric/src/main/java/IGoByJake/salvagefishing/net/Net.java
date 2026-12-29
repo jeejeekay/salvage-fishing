@@ -25,7 +25,7 @@ import java.util.List;
  * player's fishing alone (see {@link #canSend}).
  */
 public final class Net {
-    private static final String VERSION = "7"; // as Forge 1.20.1's network version 7 (1.16.0): client and server must lay a dive out the same way
+    private static final String VERSION = "8"; // as Forge 1.20.1's network version: client and server must lay a dive out the same way
 
     private Net() {
     }
