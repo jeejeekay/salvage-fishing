@@ -2,7 +2,8 @@
 
 ## 2.1.0
 
-- Void dives: bottom feeders (snails and the like) sit on big, slowly turning asteroids and lumps of floating obsidian.
+- Void dives: bottom feeders (snails and the like) sit on big, slowly turning rocks: end stone in the End,
+  obsidian everywhere else.
   Fly round the rock to snag them. These rocks only appear when there is a bottom feeder to catch.
 - Clients and servers need the same version of the mod.
 

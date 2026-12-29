@@ -285,7 +285,7 @@ public final class DiveServer {
         List<Group> resting = others;
 
         List<float[]> pos = new ArrayList<>();
-        if (DiveSpace.isVoid(pool.theme())) return fillVoid(id, seed, pool, r, lure, fish, others, bottoms, entries, pos);
+        if (DiveSpace.isVoid(pool.theme())) return fillVoid(Platform.dimensionId(level).equals("minecraft:the_end") ? DiveSpace.END_STONE : DiveSpace.OBSIDIAN, id, seed, pool, r, lure, fish, others, bottoms, entries, pos);
         if (course.lava()) fillLava(course, r, lure, fish, others, bottoms, entries, pos);
         List<Float> taken = new ArrayList<>();
         for (DiveCourse.Cove cv : course.coves()) {
@@ -356,12 +356,12 @@ public final class DiveServer {
 
     /**
      * A void dive's catches (see {@link DiveSpace}): fish dart about the field and leave trails; bottom
-     * feeders sit on asteroids and floating obsidian, turning with them; everything else drifts and spins. No floor treasure: the void has no floor.
+     * feeders sit on big floating rocks ({@code rock}: end stone in the End, obsidian elsewhere), turning with them; everything else drifts and spins. No floor treasure: the void has no floor.
      */
-    private static DiveStart fillVoid(int id, long seed, DivePools.Pool pool, Random r, int lure, List<Group> fish,
+    private static DiveStart fillVoid(int rock, int id, long seed, DivePools.Pool pool, Random r, int lure, List<Group> fish,
                                       List<Group> others, List<Group> bottoms, List<Entry> entries, List<float[]> pos) {
         List<DiveSpace.Spot> spots = new ArrayList<>(DiveSpace.layout(r, lure, !fish.isEmpty(), !others.isEmpty()));
-        if (!bottoms.isEmpty()) spots.addAll(DiveSpace.riders(seed, r));
+        if (!bottoms.isEmpty()) spots.addAll(DiveSpace.riders(seed, r, rock));
         for (DiveSpace.Spot spot : spots) {
             float[] p = spot.p();
             ItemStack st = pick(spot.swims() ? fish : p[5] == DiveSpace.RIDE ? bottoms : others, p[1] / DiveSpace.FIELD_H, r);

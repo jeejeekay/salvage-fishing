@@ -354,7 +354,7 @@ public final class SelfTest {
         float[] seat = new float[3], rock = new float[3];
         for (long s = 0; s < 200; s++) {
             List<DiveSpace.Platform> platforms = DiveSpace.platforms(s);
-            for (DiveSpace.Spot spot : DiveSpace.riders(s, new java.util.Random(s))) {
+            for (DiveSpace.Spot spot : DiveSpace.riders(s, new java.util.Random(s), DiveSpace.OBSIDIAN)) {
                 float[] p = spot.p();
                 seats++;
                 for (float t = 0; t < 30; t += 1.7F) {
@@ -365,7 +365,7 @@ public final class SelfTest {
                 }
             }
         }
-        check("void riders sit on their asteroids", seats >= 600 && badSeats == 0, seats + " riders, " + badSeats + " out of place");
+        check("void riders sit on their rocks", seats >= 600 && badSeats == 0, seats + " riders, " + badSeats + " out of place");
         angler.fishing = null;
     }
 

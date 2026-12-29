@@ -28,7 +28,7 @@ import java.util.Random;
  *   hitting an asteroid. The field's other edges turn the hook back.</li>
  *   <li>Things that aren't fish drift and spin. Fish move in ways that have to be chased (darting, fleeing the
  *   hook, circling, skittering, streaking across), and leave a glowing trail that drags the hook the way they went.</li>
- *   <li>Bottom feeders sit on big, slowly turning asteroids and lumps of obsidian ({@link PlatformTiles}) and turn with
+ *   <li>Bottom feeders sit on big, slowly turning rocks ({@link PlatformTiles}: end stone in the End, obsidian elsewhere) and turn with
  *   them: the hook flies round the rock to snag one.</li>
  *   <li>The line is drawn where the hook has been: the hook draws it behind itself, back to where it went in.</li>
  *   <li>Meteors are drawn from a tile sheet ({@link VoidTiles}), so their pictures can be edited.</li>
@@ -62,6 +62,7 @@ final class SpaceDive {
     private final List<DiveSpace.Asteroid> rocks;
     /** The rocks things ride on; none when nothing does. */
     private final List<DiveSpace.Platform> platforms;
+    private final int platformRow;
     private final Fish[] fish;
     /** Where the hook's eye has been: the line it draws. pathN points, PATH_STEP apart, from where it went in. */
     private final float[] pathX, pathY;
@@ -93,7 +94,13 @@ final class SpaceDive {
         this.pal = Palette.of(p.colors());
         this.sender = sender;
         boolean riders = false;
-        for (float[] e : pos) riders |= e[5] == DiveSpace.RIDE;
+        int row = 0;
+        for (float[] e : pos) {
+            if (e[5] != DiveSpace.RIDE) continue;
+            riders = true;
+            row = (int) e[4];
+        }
+        this.platformRow = row;
         this.platforms = riders ? DiveSpace.platforms(p.seed()) : List.of();
         List<DiveSpace.Asteroid> meteors = DiveSpace.asteroids(p.seed());
         this.rocks = riders ? meteors.subList(0, Math.min(DiveSpace.METEORS_WITH_PLATFORMS, meteors.size())) : meteors;
@@ -616,7 +623,7 @@ final class SpaceDive {
         }
     }
 
-    /** The big rocks things ride on, from their own sheet: row = asteroid or obsidian, column = variant. */
+    /** The big rocks things ride on, from their own sheet: row = end stone or obsidian, column = variant. */
     private void drawPlatforms(Gfx g) {
         float[] at = new float[3];
         int cell = PlatformTiles.CELL;
@@ -628,7 +635,7 @@ final class SpaceDive {
             g.move(x, y);
             g.turn(at[2]);
             g.move(-cell / 2F, -cell / 2F);
-            g.platformTile(a.variant() * cell, a.kind() * cell, cell, cell);
+            g.platformTile(a.variant() * cell, platformRow * cell, cell, cell);
             g.pop();
         }
     }

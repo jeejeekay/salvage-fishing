@@ -19,7 +19,7 @@ import java.util.Random;
  *   the hook along the way they went.</li>
  *   <li>{@link #RIDE}: a bottom feeder (a snail, say) sits still on the side of a {@link Platform} and turns with it, so
  *   the hook has to fly round the rock to snag it. Its numbers: x and y where it starts, then which side it sits on
- *   (0..3) and which platform.</li>
+ *   (0..3), which platform, and what the platforms are made of ({@link #END_STONE} in the End, else {@link #OBSIDIAN}).</li>
  * </ul>
  * Meteors are not catches: both sides make the same ones from the dive's seed ({@link #asteroids}); they drift and
  * spin like the drifters, only faster, and hitting one ends the dive.
@@ -79,19 +79,18 @@ public final class DiveSpace {
 
     // ---- platforms: big slow rocks that things sit on ----------------------------------------------------------
 
-    /** How many platforms a dive with riders has, and what one can be: the row of the platform sheet. */
-    public static final int PLATFORMS = 3, ASTEROID = 0, OBSIDIAN = 1;
+    /** How many platforms a dive with riders has, and what they can be made of: the row of the platform sheet. */
+    public static final int PLATFORMS = 3, END_STONE = 0, OBSIDIAN = 1;
     /** Fewer meteors (of the usual 14) when there are platforms to fly round. */
     public static final int METEORS_WITH_PLATFORMS = 9;
     /** From a platform's centre to its four sides, where things sit; and to the middle of a thing sitting there. */
     public static final float PLATFORM_R = 28F, SEAT_R = 37F;
 
     /**
-     * A big rock that hangs in the void, swaying a little and turning slowly: an asteroid or a floating lump of
-     * obsidian ({@code kind}: the row of textures/gui/void_platforms.png; {@code variant}: its column). Hitting it ends
-     * the dive like a meteor. A dive only has them when something rides them.
+     * A big rock that hangs in the void, swaying a little and turning slowly. {@code variant} is its column in
+     * textures/gui/void_platforms.png; the row is what the dive's riders say. Hitting it ends the dive like a meteor. A dive only has them when something rides them.
      */
-    public record Platform(float x, float y, float phase, float spin, int kind, int variant) {
+    public record Platform(float x, float y, float phase, float spin, int variant) {
         /** Where it is at time t: x, y and how far it has turned. */
         public void at(float t, float[] out) {
             out[0] = x + (float) Math.sin(t * 0.5F + phase) * 7F;
@@ -108,25 +107,23 @@ public final class DiveSpace {
         }
     }
 
-    /** The dive's platforms, made from its seed (the same on both sides): one above the other, one of them obsidian. */
+    /** The dive's platforms, made from its seed (the same on both sides): one above the other. */
     public static List<Platform> platforms(long seed) {
         Random r = new Random(seed * 0x9E3779B97F4A7C15L + 13);
         List<Platform> out = new ArrayList<>();
-        int obsidian = r.nextInt(PLATFORMS);
         float reach = FIELD_W / 2F - 80, side = r.nextBoolean() ? 1 : -1;
         for (int i = 0; i < PLATFORMS; i++) {
             // left and right in turn, clear of the way straight down from the start
             float x = side * (60 + r.nextFloat() * (reach - 60));
             float y = 250 + i * 235 + (r.nextFloat() - 0.5F) * 70;
-            out.add(new Platform(x, y, r.nextFloat() * (float) (Math.PI * 2), (r.nextBoolean() ? 1 : -1) * (0.3F + r.nextFloat() * 0.4F),
-                    i == obsidian ? OBSIDIAN : ASTEROID, r.nextInt(4)));
+            out.add(new Platform(x, y, r.nextFloat() * (float) (Math.PI * 2), (r.nextBoolean() ? 1 : -1) * (0.3F + r.nextFloat() * 0.4F), r.nextInt(4)));
             side = -side;
         }
         return out;
     }
 
-    /** Places for bottom feeders: one on every platform, and on about one in three a second on the far side. */
-    public static List<Spot> riders(long seed, Random r) {
+    /** Places for bottom feeders: one on every platform, and on about one in three a second on the far side. {@code rock}: what the platforms are made of. */
+    public static List<Spot> riders(long seed, Random r, int rock) {
         List<Spot> out = new ArrayList<>();
         List<Platform> platforms = platforms(seed);
         float[] at = new float[3];
@@ -135,7 +132,7 @@ public final class DiveSpace {
             for (int k = 0; k < n; k++) {
                 int s = (side + 2 * k) % 4;
                 platforms.get(i).seat(s, 0, at);
-                out.add(new Spot(new float[]{at[0], at[1], s, i, 0, RIDE, 0}, false));
+                out.add(new Spot(new float[]{at[0], at[1], s, i, rock, RIDE, 0}, false));
             }
         }
         return out;
