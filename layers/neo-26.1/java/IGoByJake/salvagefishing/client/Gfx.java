@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 public final class Gfx {
     private static final ResourceLocation HOOK = Ids.of("salvagefishing:textures/gui/hook.png");
     private static final ResourceLocation VOID_TILES = Ids.of("salvagefishing:textures/gui/void_tiles.png");
+    private static final ResourceLocation VOID_PLATFORMS = Ids.of("salvagefishing:textures/gui/void_platforms.png");
     private static final ResourceLocation TERRAIN_WATER = Ids.of("salvagefishing:textures/gui/terrain_water.png");
     private static final ResourceLocation TERRAIN_LAVA = Ids.of("salvagefishing:textures/gui/terrain_lava.png");
     private final GuiGraphicsExtractor g;
@@ -109,6 +110,11 @@ public final class Gfx {
     /** A piece of the void tile sheet (see {@link VoidTiles}), u, v, w, h in its pixels, drawn with its top-left at 0, 0. */
     public void voidTile(int u, int v, int w, int h) {
         g.blit(RenderPipelines.GUI_TEXTURED, VOID_TILES, 0, 0, (float) u, (float) v, w, h, VoidTiles.SHEET_W, VoidTiles.SHEET_H);
+    }
+
+    /** A piece of the void platform sheet (see {@link PlatformTiles}), u, v, w, h in its pixels, drawn with its top-left at 0, 0. */
+    public void platformTile(int u, int v, int w, int h) {
+        g.blit(RenderPipelines.GUI_TEXTURED, VOID_PLATFORMS, 0, 0, (float) u, (float) v, w, h, PlatformTiles.SHEET_W, PlatformTiles.SHEET_H);
     }
 
     /** A piece of a terrain tile sheet (see {@link TerrainTiles}; the lava one or the water one), u, v, w, h in its pixels, drawn at (x, y). */

@@ -74,7 +74,7 @@ public final class Net {
     }
 
     public static void register(RegisterPayloadHandlerEvent event) {
-        IPayloadRegistrar registrar = event.registrar(Platform.MODID).versioned("7"); // 7: as Forge 1.20.1's network version 7 (1.16.0): tackle effects, lava paths, ledges and drifting rocks, void dives
+        IPayloadRegistrar registrar = event.registrar(Platform.MODID).versioned("8"); // as Forge 1.20.1's network version (its list says what each one changed)
         registrar.play(Start.ID, buf -> new Start(readStart(buf)), handler -> handler.client((p, ctx) -> ctx.workHandler().execute(() -> {
             if (FMLEnvironment.dist.isClient()) IGoByJake.salvagefishing.client.ClientDive.start(p.dive());
         })));
