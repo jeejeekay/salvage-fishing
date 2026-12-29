@@ -34,8 +34,8 @@ public final class TestDives {
             stacks.add(new ItemStack(from[r.nextInt(from.length)]));
             pos.add(s.p());
         }
-        // no snail in vanilla: a nautilus shell stands in for one, riding end stone or obsidian by turns
-        for (DiveSpace.Spot s : DiveSpace.riders(seed, r, r.nextInt(2))) {
+        // no snail in vanilla: a nautilus shell stands in for one, riding the rocks
+        for (DiveSpace.Spot s : DiveSpace.riders(seed, r)) {
             stacks.add(new ItemStack(Items.NAUTILUS_SHELL));
             pos.add(s.p());
         }

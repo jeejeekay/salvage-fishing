@@ -1,9 +1,9 @@
 # Salvage Fishing: changes
 
-## 2.1.0
+## 2.1.1
 
 - Void dives: bottom feeders (snails and the like) sit on big, slowly turning rocks: end stone in the End,
-  obsidian everywhere else.
+  obsidian everywhere else. The meteors match.
   Fly round the rock to snag them. These rocks only appear when there is a bottom feeder to catch.
 - Clients and servers need the same version of the mod.
 
