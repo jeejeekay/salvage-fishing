@@ -144,12 +144,36 @@ def sheet(k):
     for row,fn in enumerate(ST[k]):
         for c in range(4): s[row*36:row*36+36,c*36:c*36+36]=fn(np.random.default_rng(ord(k)*1000+row*100+c))
     return Image.fromarray(s).resize((288,144),0)
+def meteors():   # void_meteors.png: the same two rocks, small (radius 18, 12, 7 px), 48 px cells
+    global N,C,yy,xx,dx,dy,rr,th
+    N,C=24,11.5; yy,xx=np.mgrid[0:N,0:N].astype(float); dx,dy=xx-C,yy-C; rr=np.hypot(dx,dy); th=np.arctan2(dy,dx)
+    out=np.zeros((144,96,4),np.uint8)
+    for size,(R,n) in enumerate(((9.6,6),(6.6,4),(4.1,3))):
+        for c in range(4):
+            r=np.random.default_rng(9000+size*10+c); m=rr<=R*1.22
+            for k in range(8):
+                a=k*np.pi/4+(0 if k%2==0 else r.uniform(-.42,.42)); m&=(dx*np.cos(a)+dy*np.sin(a))<=(R if k%2==0 else R*r.uniform(.9,1.25))
+            m=clean(m); d=dist(m); pts=[]; gap=R*.8
+            while len(pts)<n:
+                gap*=.98
+                p=r.uniform(-R,R,2)*.8
+                if all(np.hypot(*(p-q))>gap for q in pts): pts.append(p)
+            D=np.array([np.hypot(dx-p[0],dy-p[1]) for p in pts]); o=np.sort(D,0); idx=D.argmin(0); crack=o[1]-o[0]
+            f=r.permutation(np.linspace(-1,1,n))[idx]
+            v=3.7+.7*f+.45*noise(r,.7); v=np.where((crack<.8)&(d>1),2,v)
+            for x,y,q in ([(*(r.uniform(-.45,.45,2)*R),1.5),(*(r.uniform(-.5,.5,2)*R),1)] if size==0 else [(*(r.uniform(-.35,.35,2)*R),1)] if size==1 else []):
+                e=np.hypot(dx-x,dy-y); v=np.where((e>q)&(e<=q+1.05),5.2,v); v=np.where(e<=q,.8,v)
+            v=rim(v,d,6,4.4,r)
+            out[size*24:size*24+24,c*24:c*24+24]=finish(v,m,hexs('4a3f58 7d7460 a39a72 c0ba86 d5d196 e6e4ac f6f6cf'))
+            v=1.9+1.2*f; v=np.where((crack<.8)&(d>1),3.8,v); v=rim(v,d,6,2.4); v=np.where((d<=1.01)&(noise(r,1.6)<0),5,v)
+            out[72+size*24:96+size*24,c*24:c*24+24]=finish(v,m,hexs(OB))
+    Image.fromarray(out).resize((192,288),0).save('meteors.png')
 ST['use']=(a_endsq,ST['A'][1])
 if __name__=='__main__' and sys.argv[1:]==['use']:   # the sheet in the mod: row 0 square end stone, row 1 A's obsidian
     s=np.zeros((72,144,4),np.uint8)
     for c in range(4):
         s[:36,c*36:c*36+36]=a_endsq(np.random.default_rng(65100+c)); s[36:,c*36:c*36+36]=ST['A'][1](np.random.default_rng(65100+c))
-    Image.fromarray(s).resize((288,144),0).save('use.png'); sys.exit()
+    Image.fromarray(s).resize((288,144),0).save('use.png'); meteors(); sys.exit()
 if __name__=='__main__':
     ov=Image.new('RGBA',(288*2+12,(144+8)*3),(10,7,20,255))
     for n,k in enumerate('ABCDEF'):

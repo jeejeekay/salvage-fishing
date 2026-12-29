@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Random;
@@ -62,7 +63,8 @@ final class SpaceDive {
     private final List<DiveSpace.Asteroid> rocks;
     /** The rocks things ride on; none when nothing does. */
     private final List<DiveSpace.Platform> platforms;
-    private final int platformRow;
+    /** What the rocks and meteors are made of: end stone in the End, obsidian in every other dimension. */
+    private final int rock;
     private final Fish[] fish;
     /** Where the hook's eye has been: the line it draws. pathN points, PATH_STEP apart, from where it went in. */
     private final float[] pathX, pathY;
@@ -94,13 +96,8 @@ final class SpaceDive {
         this.pal = Palette.of(p.colors());
         this.sender = sender;
         boolean riders = false;
-        int row = 0;
-        for (float[] e : pos) {
-            if (e[5] != DiveSpace.RIDE) continue;
-            riders = true;
-            row = (int) e[4];
-        }
-        this.platformRow = row;
+        for (float[] e : pos) riders |= e[5] == DiveSpace.RIDE;
+        this.rock = Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Level.END ? DiveSpace.END_STONE : DiveSpace.OBSIDIAN;
         this.platforms = riders ? DiveSpace.platforms(p.seed()) : List.of();
         List<DiveSpace.Asteroid> meteors = DiveSpace.asteroids(p.seed());
         this.rocks = riders ? meteors.subList(0, Math.min(DiveSpace.METEORS_WITH_PLATFORMS, meteors.size())) : meteors;
@@ -606,7 +603,7 @@ final class SpaceDive {
         }
     }
 
-    /** Meteors, from the tile sheet: row = size, column = variant, the cell centred on the meteor and turned with it. */
+    /** Meteors, from the tile sheet: row = size (end stone, then obsidian), column = variant, the cell centred on the meteor and turned with it. */
     private void drawRocks(Gfx g) {
         float[] at = new float[3];
         int cell = VoidTiles.CELL;
@@ -618,7 +615,7 @@ final class SpaceDive {
             g.move(x, y);
             g.turn(at[2]);
             g.move(-cell / 2F, -cell / 2F);
-            g.voidTile(a.variant() * cell, a.size() * cell, cell, cell);
+            g.voidTile(a.variant() * cell, (rock * 3 + a.size()) * cell, cell, cell);
             g.pop();
         }
     }
@@ -635,7 +632,7 @@ final class SpaceDive {
             g.move(x, y);
             g.turn(at[2]);
             g.move(-cell / 2F, -cell / 2F);
-            g.platformTile(a.variant() * cell, platformRow * cell, cell, cell);
+            g.platformTile(a.variant() * cell, rock * cell, cell, cell);
             g.pop();
         }
     }

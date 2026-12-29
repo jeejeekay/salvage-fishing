@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class Gfx {
     private static final ResourceLocation HOOK = Ids.of("salvagefishing:textures/gui/hook.png");
-    private static final ResourceLocation VOID_TILES = Ids.of("salvagefishing:textures/gui/void_tiles.png");
+    private static final ResourceLocation VOID_TILES = Ids.of("salvagefishing:textures/gui/void_meteors.png");
     private static final ResourceLocation VOID_PLATFORMS = Ids.of("salvagefishing:textures/gui/void_platforms.png");
     private static final ResourceLocation TERRAIN_WATER = Ids.of("salvagefishing:textures/gui/terrain_water.png");
     private static final ResourceLocation TERRAIN_LAVA = Ids.of("salvagefishing:textures/gui/terrain_lava.png");
