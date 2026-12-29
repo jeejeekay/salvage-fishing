@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 import java.util.List;
 import java.util.Random;
@@ -28,6 +29,8 @@ import java.util.Random;
  *   hitting an asteroid. The field's other edges turn the hook back.</li>
  *   <li>Things that aren't fish drift and spin. Fish move in ways that have to be chased (darting, fleeing the
  *   hook, circling, skittering, streaking across), and leave a glowing trail that drags the hook the way they went.</li>
+ *   <li>Bottom feeders sit on big, slowly turning rocks ({@link PlatformTiles}: end stone in the End, obsidian elsewhere) and turn with
+ *   them: the hook flies round the rock to snag one.</li>
  *   <li>The line is drawn where the hook has been: the hook draws it behind itself, back to where it went in.</li>
  *   <li>Meteors are drawn from a tile sheet ({@link VoidTiles}), so their pictures can be edited.</li>
  * </ul>
@@ -58,6 +61,10 @@ final class SpaceDive {
     private final Palette pal;
     private final Dive.Sender sender;
     private final List<DiveSpace.Asteroid> rocks;
+    /** The rocks things ride on; none when nothing does. */
+    private final List<DiveSpace.Platform> platforms;
+    /** What the rocks and meteors are made of: end stone in the End, obsidian in every other dimension. */
+    private final int rock;
     private final Fish[] fish;
     /** Where the hook's eye has been: the line it draws. pathN points, PATH_STEP apart, from where it went in. */
     private final float[] pathX, pathY;
@@ -88,7 +95,12 @@ final class SpaceDive {
         this.gear = p.gear() == null ? Gear.NONE : p.gear();
         this.pal = Palette.of(p.colors());
         this.sender = sender;
-        this.rocks = DiveSpace.asteroids(p.seed());
+        boolean riders = false;
+        for (float[] e : pos) riders |= e[5] == DiveSpace.RIDE;
+        this.rock = Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Level.END ? DiveSpace.END_STONE : DiveSpace.OBSIDIAN;
+        this.platforms = riders ? DiveSpace.platforms(p.seed()) : List.of();
+        List<DiveSpace.Asteroid> meteors = DiveSpace.asteroids(p.seed());
+        this.rocks = riders ? meteors.subList(0, Math.min(DiveSpace.METEORS_WITH_PLATFORMS, meteors.size())) : meteors;
         int cap = (int) (DiveSpace.LINE / PATH_STEP) + 64;
         this.pathX = new float[cap];
         this.pathY = new float[cap];
@@ -265,6 +277,11 @@ final class SpaceDive {
             float dx = at[0] - hx, dy = at[1] - hy, r = a.radius() * 0.85F + HOOK_R;
             if (dx * dx + dy * dy < r * r) { fail(); return; }
         }
+        for (DiveSpace.Platform a : platforms) {
+            a.at(time, at);
+            float dx = at[0] - hx, dy = at[1] - hy, r = DiveSpace.PLATFORM_R * 0.85F + HOOK_R;
+            if (dx * dx + dy * dy < r * r) { fail(); return; }
+        }
     }
 
     private void addPoint(float x, float y) {
@@ -299,6 +316,10 @@ final class SpaceDive {
             return;
         }
         float[] p = pos.get(i);
+        if (p[5] == DiveSpace.RIDE) {
+            platforms.get((int) p[3]).seat((int) p[2], time, out);
+            return;
+        }
         DiveSpace.drift(p[0], p[1], p[2], p[3], time, 10F, out);
         out[2] = p[6] * time;
     }
@@ -485,8 +506,10 @@ final class SpaceDive {
         drawSurface(g);
         drawEdges(g);
         drawTrails(g);
+        drawPlatforms(g); // under everything that flies, so nothing comes out from behind one unseen
+        drawItems(g, true);
         drawRocks(g);
-        drawItems(g);
+        drawItems(g, false);
         drawLine(g);
         drawHook(g);
         if (state != State.PLAY) drawEnd(g);
@@ -580,7 +603,7 @@ final class SpaceDive {
         }
     }
 
-    /** Meteors, from the tile sheet: row = size, column = variant, the cell centred on the meteor and turned with it. */
+    /** Meteors, from the tile sheet: row = size (end stone, then obsidian), column = variant, the cell centred on the meteor and turned with it. */
     private void drawRocks(Gfx g) {
         float[] at = new float[3];
         int cell = VoidTiles.CELL;
@@ -592,15 +615,33 @@ final class SpaceDive {
             g.move(x, y);
             g.turn(at[2]);
             g.move(-cell / 2F, -cell / 2F);
-            g.voidTile(a.variant() * cell, a.size() * cell, cell, cell);
+            g.voidTile(a.variant() * cell, (rock * 3 + a.size()) * cell, cell, cell);
             g.pop();
         }
     }
 
-    private void drawItems(Gfx g) {
+    /** The big rocks things ride on, from their own sheet: row = end stone or obsidian, column = variant. */
+    private void drawPlatforms(Gfx g) {
+        float[] at = new float[3];
+        int cell = PlatformTiles.CELL;
+        for (DiveSpace.Platform a : platforms) {
+            a.at(time, at);
+            int x = sx(at[0]), y = sy(at[1]);
+            if (x < px0 - cell || x > px0 + pw + cell || y < py0 - cell || y > py0 + ph + cell) continue;
+            g.push();
+            g.move(x, y);
+            g.turn(at[2]);
+            g.move(-cell / 2F, -cell / 2F);
+            g.platformTile(a.variant() * cell, rock * cell, cell, cell);
+            g.pop();
+        }
+    }
+
+    /** The catches: those sitting on platforms, or all the others. */
+    private void drawItems(Gfx g, boolean riding) {
         float[] at = new float[3];
         for (int i = 0; i < stacks.size(); i++) {
-            if (i == caught) continue;
+            if (i == caught || riding != (pos.get(i)[5] == DiveSpace.RIDE)) continue;
             where(i, at);
             int x = sx(at[0]), y = sy(at[1]);
             if (x < px0 - 20 || x > px0 + pw + 20 || y < py0 - 20 || y > py0 + ph + 20) continue;
@@ -612,7 +653,7 @@ final class SpaceDive {
                 g.turn(rightward ? at[2] : at[2] + (float) Math.PI);
                 if (rightward) g.flip();
             } else {
-                g.turn(at[2]); // drifting things slowly spin
+                g.turn(at[2]); // drifting things slowly spin; riders stand on their rock
             }
             g.scale(1.5F, 1.5F);
             g.item(stacks.get(i), -8, -8);
