@@ -238,7 +238,7 @@ public final class Demo {
             stacks.add(new ItemStack(s.swims() ? swimming[r.nextInt(swimming.length)] : drifting[r.nextInt(drifting.length)]));
             pos.add(p);
         }
-        for (IGoByJake.salvagefishing.DiveSpace.Spot s : IGoByJake.salvagefishing.DiveSpace.riders(seed, r)) {
+        for (IGoByJake.salvagefishing.DiveSpace.Spot s : IGoByJake.salvagefishing.DiveSpace.riders(seed, r, IGoByJake.salvagefishing.DiveSpace.END_STONE)) {
             stacks.add(new ItemStack(Items.NAUTILUS_SHELL));
             pos.add(s.p());
         }

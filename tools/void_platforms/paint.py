@@ -101,6 +101,9 @@ def a_moon(r):  # B: pale grey, many round craters
 def a_end(r):   # C: end stone
     m=boulder(r); d=dist(m); f,c,_=facets(r,m,9,.7); v=3.6+f+.55*noise(r,.7); v=np.where(c<.8,1.6,v); v=crater(v,r,spots(r,[2,1.4,1.1]),1,5.3); v=rim(v,d,6,4.4,r)
     return finish(v,m,hexs('4a3f58 7d7460 a39a72 c0ba86 d5d196 e6e4ac f6f6cf'))
+def a_endsq(r): # end stone cut as square as the obsidian: the one in use, for the End
+    m=shard(r); d=dist(m); f,c,_=facets(r,m,8,.8); v=3.6+f+.5*noise(r,.7); v=np.where(c<.8,1.6,v); v=crater(v,r,spots(r,[2,1.4,1.1]),1,5.3); v=rim(v,d,6,4.4,r)
+    return finish(v,m,hexs('4a3f58 7d7460 a39a72 c0ba86 d5d196 e6e4ac f6f6cf'))
 def a_debris(r):# D: scorched rock with ancient-debris swirls showing through
     m=boulder(r); d=dist(m); f,c,_=facets(r,m,8,.7); v=2.6+f+.45*noise(r,.8); v=np.where(c<.8,.7,v)
     ov=[]; ring=np.zeros((N,N),bool); core=ring.copy(); bed=ring.copy()
@@ -141,8 +144,14 @@ def sheet(k):
     for row,fn in enumerate(ST[k]):
         for c in range(4): s[row*36:row*36+36,c*36:c*36+36]=fn(np.random.default_rng(ord(k)*1000+row*100+c))
     return Image.fromarray(s).resize((288,144),0)
+ST['use']=(a_endsq,ST['A'][1])
+if __name__=='__main__' and sys.argv[1:]==['use']:   # the sheet in the mod: row 0 square end stone, row 1 A's obsidian
+    s=np.zeros((72,144,4),np.uint8)
+    for c in range(4):
+        s[:36,c*36:c*36+36]=a_endsq(np.random.default_rng(65100+c)); s[36:,c*36:c*36+36]=ST['A'][1](np.random.default_rng(65100+c))
+    Image.fromarray(s).resize((288,144),0).save('use.png'); sys.exit()
 if __name__=='__main__':
     ov=Image.new('RGBA',(288*2+12,(144+8)*3),(10,7,20,255))
-    for n,k in enumerate(ST):
+    for n,k in enumerate('ABCDEF'):
         im=sheet(k); im.save(f'{k}.png'); ov.alpha_composite(im,((n%2)*300,(n//2)*152+4))
     ov.resize((ov.width*2,ov.height*2),0).save('all.png')
