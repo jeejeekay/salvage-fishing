@@ -3,9 +3,11 @@ package IGoByJake.salvagefishing.client;
 /**
  * The dive's terrain tile sheets, {@code assets/salvagefishing/textures/gui/terrain_water.png} and
  * {@code terrain_lava.png}: the rock walls, the rocks standing in the shaft and the floor are put together from
- * their 8 x 8 tiles, so the terrain's look can be edited (or replaced by a resource pack) without touching code.
+ * their tiles, so the terrain's look can be edited (or replaced by a resource pack) without touching code.
  *
- * <p>A sheet is {@value #SHEET_W} x {@value #SHEET_H}: 16 columns x 5 rows of {@value #TILE} px tiles.
+ * <p>A sheet is 64 x 20: 16 columns x 5 rows of 4 px tiles, each pixel drawn as 2 x 2. The numbers below are the size
+ * it is <b>drawn</b> at ({@value #SHEET_W} x {@value #SHEET_H}, {@value #TILE} px tiles): a sheet of any size with the
+ * same layout works, because the game goes by the share of the picture and not by its pixels.
  * <ul>
  *   <li><b>Rows 0 and 1</b>: rock that touches open water / lava, two versions of each tile (one is picked per
  *   block). The <b>column says which sides are open</b>: add {@link #UP} 1 if open above, {@link #RIGHT} 2 on the
@@ -18,7 +20,8 @@ package IGoByJake.salvagefishing.client;
  * </ul>
  * Transparent pixels show the water behind (worn outer corners). {@code tools/gen_terrain_tiles.py} painted the
  * first sheets (the look the game used to paint in code). The sheets in use (1.16.1) are that original look
- * redrawn a little cleaner by Codex, so don't re-run that script over them. {@code tools/preview_terrain.py}
+ * redrawn a little cleaner by Codex, then halved in size with their dark specks softened
+ * ({@code tools/soften_specks.py}), so don't re-run that script over them. {@code tools/preview_terrain.py}
  * shows a sheet as a dive without the game.
  *
  * <p>A pool that sets its own {@code mid}, {@code bottom} or {@code light} colour still gets rock painted in those
