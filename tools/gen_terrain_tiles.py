@@ -8,7 +8,7 @@ game switched to tiles. Codex and Jake redraw the sheets from here.
 RE-RUNNING THIS OVERWRITES THE SHEETS IN USE, which are no longer this script's output: Codex redrew them on
 2026-12-17 and Jake may edit them by hand. Pass an output folder to try things out:  gen_terrain_tiles.py /tmp/x
 
-THE SHEET: 128 x 40 px, tiles of 8 x 8, 16 columns x 5 rows.
+THE SHEET: painted at 128 x 40 px and saved at half that (64 x 20, tiles of 4 x 4), 16 columns x 5 rows.
   Rows 0 and 1  rock that touches open water / lava: two versions of each tile (the game picks one per block).
                 COLUMN = WHICH SIDES ARE OPEN: add 1 if open above, 2 if open on the right, 4 if open below,
                 8 if open on the left. So column 0 = no open side (touches only at a corner), column 1 = open above,
@@ -109,4 +109,4 @@ def sheet(name):
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "common/resources/assets/salvagefishing/textures/gui"
     for name in THEMES:
-        sheet(name).save(f"{out}/terrain_{name}.png")
+        sheet(name).resize((64, 20), 0).save(f"{out}/terrain_{name}.png")

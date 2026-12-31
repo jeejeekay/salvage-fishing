@@ -50,7 +50,8 @@ def scene(lava, rng):
 
 def render(sheet_path, out_path, lava):
     sheet = Image.open(sheet_path).convert("RGBA")
-    assert sheet.size == (128, 40), f"the sheet must be 128 x 40, this one is {sheet.size}"
+    assert sheet.size[0] * 5 == sheet.size[1] * 16, f"the sheet must be 16 x 5 tiles (64 x 20), this one is {sheet.size}"
+    sheet = sheet.resize((128, 40), Image.NEAREST)  # drawn at 8 px a tile
     rng = random.Random(7)
     solid, shelf = scene(lava, rng)
     is_solid = lambda r, c: r >= 0 and (r >= ROWS or c < 0 or c >= COLS or solid[r][c])
