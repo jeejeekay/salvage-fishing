@@ -1,0 +1,6 @@
+{
+  "hook": "orefishfarm:fishing_hook",
+  "theme": "void",
+  "direct": true,
+  "loot_table": "orefishfarm:gameplay/void_fishing"
+}

@@ -1,0 +1,9 @@
+{
+  "fluid": "#minecraft:lava",
+  "hook": "aquaculture:bobber",
+  "theme": "lava",
+  "direct": true,
+  "loot_table": "aquaculture:gameplay/fishing/lava/fishing",
+  "nether_loot_table": "aquaculture:gameplay/fishing/nether/fishing",
+  "nether": "ceiling"
+}

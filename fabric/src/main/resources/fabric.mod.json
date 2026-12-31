@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "contact": {
+    "homepage": "https://github.com/jeejeekay/salvage-fishing",
+    "sources": "https://github.com/jeejeekay/salvage-fishing",
+    "issues": "https://github.com/jeejeekay/salvage-fishing/issues"
+  },
+  "license": "${mod_license}",
+  "icon": "salvagefishing_logo.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["IGoByJake.salvagefishing.SalvageFishing"],
+    "client": ["IGoByJake.salvagefishing.client.SalvageFishingClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "${minecraft_dep}",
+    "java": ">=${java_version}",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "fluid": "#minecraft:lava",
+  "hook": "netherdepthsupgrade:lava_fishing_bobber",
+  "theme": "lava",
+  "direct": true,
+  "loot_table": "netherdepthsupgrade:gameplay/lava_fishing",
+  "nether_loot_table": "netherdepthsupgrade:gameplay/nether_fishing",
+  "nether": "dimension"
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "salvagefishing_selftest",
+  "version": "1.0.0",
+  "name": "Salvage Fishing build checks",
+  "description": "Build-only: runs Salvage Fishing's checks on a real server and plays a scripted dive on a real client. Never released.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["IGoByJake.salvagefishing.SelfTestEvents"],
+    "client": ["IGoByJake.salvagefishing.client.DemoEvents"]
+  },
+  "depends": {
+    "salvagefishing": "*"
+  }
+}

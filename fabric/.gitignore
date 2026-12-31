@@ -1,0 +1,20 @@
+# gradle
+build
+.gradle
+
+# idea / eclipse
+out
+*.ipr
+*.iws
+*.iml
+.idea
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# game folders made by the run tasks
+run
+runs
