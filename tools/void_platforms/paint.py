@@ -167,13 +167,13 @@ def meteors():   # void_meteors.png: the same two rocks, small (radius 18, 12, 7
             out[size*24:size*24+24,c*24:c*24+24]=finish(v,m,hexs('4a3f58 7d7460 a39a72 c0ba86 d5d196 e6e4ac f6f6cf'))
             v=1.9+1.2*f; v=np.where((crack<.8)&(d>1),3.8,v); v=rim(v,d,6,2.4); v=np.where((d<=1.01)&(noise(r,1.6)<0),5,v)
             out[72+size*24:96+size*24,c*24:c*24+24]=finish(v,m,hexs(OB))
-    Image.fromarray(out).resize((192,288),0).save('meteors.png')
+    Image.fromarray(out).save('meteors.png')
 ST['use']=(a_endsq,ST['A'][1])
 if __name__=='__main__' and sys.argv[1:]==['use']:   # the sheet in the mod: row 0 square end stone, row 1 A's obsidian
     s=np.zeros((72,144,4),np.uint8)
     for c in range(4):
         s[:36,c*36:c*36+36]=a_endsq(np.random.default_rng(65100+c)); s[36:,c*36:c*36+36]=ST['A'][1](np.random.default_rng(65100+c))
-    Image.fromarray(s).resize((288,144),0).save('use.png'); meteors(); sys.exit()
+    Image.fromarray(s).save('use.png'); meteors(); sys.exit()
 if __name__=='__main__':
     ov=Image.new('RGBA',(288*2+12,(144+8)*3),(10,7,20,255))
     for n,k in enumerate('ABCDEF'):
