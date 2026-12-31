@@ -86,9 +86,9 @@ Everything is data-driven; no code is needed to add liquids or change what's cau
 
 ### Terrain tile sheets
 
-The rock walls, the rocks standing in the shaft and the floor are put together from 8 x 8 tiles in
-`assets/salvagefishing/textures/gui/terrain_water.png` and `terrain_lava.png` (128 x 40: 16 columns x 5 rows), so a
-resource pack can repaint the terrain.
+The rock walls, the rocks standing in the shaft and the floor are put together from 4 x 4 pixel tiles in
+`assets/salvagefishing/textures/gui/terrain_water.png` and `terrain_lava.png` (64 x 20: 16 columns x 5 rows), so a
+resource pack can repaint the terrain. Larger sheets with the same layout work too.
 
 - **Rows 0 and 1**: rock that touches open water or lava, two versions of each tile. The **column says which sides
   are open**: add 1 if open above, 2 on the right, 4 below, 8 on the left (column 0: no open side; column 3: open
