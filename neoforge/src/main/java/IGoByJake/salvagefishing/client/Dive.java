@@ -378,7 +378,7 @@ public final class Dive {
         state = State.FAIL;
         animTime = 0;
         send(FAIL, -1);
-        sound(net.minecraft.world.level.block.sounds.BlockSoundSets.STONE.hitSound(), 0.8F);
+        sound(SoundEvent.createVariableRangeEvent(IGoByJake.salvagefishing.Ids.of("minecraft:block.stone.hit")), 0.8F);
         sound(theme.lava ? SoundEvents.LAVA_POP : SoundEvents.GENERIC_SPLASH, 0.9F);
     }
 

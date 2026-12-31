@@ -304,7 +304,7 @@ final class SpaceDive {
         state = State.FAIL;
         animTime = 0;
         sender.result(id, Dive.FAIL, -1);
-        sound(net.minecraft.world.level.block.sounds.BlockSoundSets.STONE.hitSound(), 0.6F);
+        sound(SoundEvent.createVariableRangeEvent(IGoByJake.salvagefishing.Ids.of("minecraft:block.stone.hit")), 0.6F);
     }
 
     /** Where entry i is now: x, y, and the angle to draw it at. */

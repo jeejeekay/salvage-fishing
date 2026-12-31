@@ -66,12 +66,7 @@ public final class DivePools {
             if (hook != null && !hook.equals(Platform.entityTypeId(entity))) return false;
             if (air()) return state.isEmpty();
             if (state.isEmpty()) return false;
-            return tag != null ? state.is(tag) : same(state.getType(), fluid);
-        }
-
-        /** The same liquid, still or flowing. */
-        private static boolean same(Fluid a, Fluid b) {
-            return a == b || a instanceof net.minecraft.world.level.material.FlowingFluid f && (f.getSource() == b || f.getFlowing() == b);
+            return tag != null ? state.is(tag) : (state.getType() == fluid || state.getType() instanceof net.minecraft.world.level.material.FlowingFluid f && (f.getSource().getType() == fluid || f.getFlowing(1).getType() == fluid));
         }
     }
 

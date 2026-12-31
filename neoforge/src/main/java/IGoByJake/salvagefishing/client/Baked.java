@@ -3,7 +3,8 @@ package IGoByJake.salvagefishing.client;
 import IGoByJake.salvagefishing.Ids;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -12,7 +13,8 @@ import net.minecraft.resources.Identifier;
  */
 public final class Baked {
     private final Identifier id;
-    private final DynamicTexture texture;
+    /** On the graphics card, from {@link #upload()} on. */
+    private TextureResources texture;
     private final NativeImage image;
     private final int width, height;
 
@@ -21,8 +23,7 @@ public final class Baked {
         this.id = Ids.of("salvagefishing:" + name);
         this.width = width;
         this.height = height;
-        this.texture = new DynamicTexture("salvagefishing " + name, width, height, true);
-        this.image = texture.getPixels();
+        this.image = new NativeImage(width, height, true);
     }
 
     public int width() {
@@ -40,13 +41,17 @@ public final class Baked {
 
     /** Sends the painted picture to the graphics card; call after painting. */
     public void upload() {
-        texture.upload();
-        Minecraft.getInstance().getTextureManager().register(id, texture);
+        texture = TextureResources.from2dImage(id::toString, image);
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(texture));
     }
 
     public void release() {
-        Minecraft.getInstance().getTextureManager().release(id);
-        texture.close();
+        if (texture != null) {
+            Minecraft.getInstance().getTextureManager().release(id);
+            texture.close();
+            texture = null;
+        }
+        image.close();
     }
 
     Identifier id() {
