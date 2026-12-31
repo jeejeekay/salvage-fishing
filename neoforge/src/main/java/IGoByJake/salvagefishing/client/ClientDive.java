@@ -9,12 +9,14 @@ public final class ClientDive {
     }
 
     public static void start(DiveStart start) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
-        mc.setScreen(new DiveScreen(start));
+        if (Minecraft.getInstance().player != null) open(new DiveScreen(start));
+    }
+
+    static void open(DiveScreen screen) {
+        Minecraft.getInstance().gui.setScreen(screen);
     }
 
     public static void end(int id) {
-        if (Minecraft.getInstance().screen instanceof DiveScreen s && s.dive.id() == id) s.dive.serverEnded();
+        if (Minecraft.getInstance().gui.screen() instanceof DiveScreen s && s.dive.id() == id) s.dive.serverEnded();
     }
 }

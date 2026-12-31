@@ -18,7 +18,7 @@ final class SampleHook extends FishingHook {
     }
 
     SampleHook(Level level, Vec3 pos, boolean openWater) {
-        super(EntityType.FISHING_BOBBER, level);
+        super(net.minecraft.world.entity.EntityTypes.FISHING_BOBBER, level);
         this.openWater = openWater;
         this.setPos(pos.x, pos.y, pos.z);
     }

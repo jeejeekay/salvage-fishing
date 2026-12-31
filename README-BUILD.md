@@ -6,7 +6,7 @@ overwrites edits made here.
 
 - `neoforge/` is a normal Gradle project. `gradlew build` makes `neoforge/build/libs/salvagefishing-neoforge-mc26.4-<version>.jar`.
 - `neoforge/src/main/java/IGoByJake/salvagefishing/`
-  - `DiveCourse`, `DivePools`, `DiveServer`, `DiveStart`, `SampleHook`, `client/Dive`: the mod. Identical on every Minecraft version.
+  - `DiveCourse`, `DiveLava`, `DivePath`, `DivePools`, `DiveServer`, `DiveStart`, `SampleHook`, `client/Dive`: the mod. Identical on every Minecraft version.
   - `SalvageFishing`, `Platform`, `net/Net`, `client/DiveScreen`, `client/Gfx`, `client/Baked`, `client/ClientDive`:
     the small parts that follow this Minecraft version and loader (events, loot and registry lookups, network,
     screen input, drawing).
@@ -14,5 +14,7 @@ overwrites edits made here.
   - `gradlew runSelftestServer` starts a dedicated server, runs the checks in `SelfTest` and stops
     (report: `neoforge/run/selftest/selftest.txt`).
   - `gradlew runDemoClient` starts a client that plays a scripted dive on the title screen, for screenshots.
-- GitHub builds and tests every push (`.github/workflows/build.yml`); the logs, the self-test report and the
-  screenshots land on the branch `ci-out/mc-26.4`.
+- GitHub builds and tests every push (`.github/workflows/build.yml`), one job per loader project; the logs, the
+  self-test report, the screenshots and the finished jar land on the branch `ci-out/mc-26.4` (the Fabric
+  project's on `ci-out/mc-26.4-fabric`).
+- `fabric/` is the same mod for Fabric (`gradlew build` there makes `fabric/build/libs/salvagefishing-fabric-mc26.4-26.4.1-<version>.jar`). It has the same `src/main` and `src/selftest` layout; only the loader-specific classes differ.

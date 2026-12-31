@@ -41,6 +41,7 @@ neoForge {
             client()
             gameDirectory = project.file('run/demo')
             systemProperty 'salvagefishing.demo', 'true'
+            programArguments.addAll '--quickPlaySingleplayer', 'demo'
         }
         configureEach {
             logLevel = org.slf4j.event.Level.INFO
