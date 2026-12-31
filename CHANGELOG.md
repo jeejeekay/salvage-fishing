@@ -1,5 +1,13 @@
 # Salvage Fishing: changes
 
+## 2.1.3
+
+- Minecraft 26.4 and 26.4.1, on NeoForge and Fabric.
+- Softer rock: the dark specks in the water and lava walls blend into the stone around them.
+- The texture sheets are saved at their real size (one pixel drawn is one pixel of the file). Everything looks the same
+  size in the game, and resource packs with the old, larger sheets still work.
+- Works with servers and clients on 2.1.1 and 2.1.2.
+
 ## 2.1.1
 
 - Void dives: bottom feeders (snails and the like) sit on big, slowly turning rocks: end stone in the End,
