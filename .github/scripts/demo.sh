@@ -2,7 +2,7 @@
 # Starts a real client on a virtual screen (software rendering). src/selftest plays a scripted dive on top of
 # the title screen; this takes a picture of the window every two seconds while it runs.
 sudo apt-get update -qq > /dev/null 2>&1
-sudo apt-get install -y -qq xvfb imagemagick x11-utils libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers libopenal1 > /dev/null 2>&1
+sudo apt-get install -y -qq xvfb imagemagick x11-utils libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 libgles2 libvulkan1 mesa-vulkan-drivers libopenal1 > /dev/null 2>&1
 mkdir -p run/demo "$OUT/shots"
 cat > run/demo/options.txt <<'P'
 onboardAccessibility:false
@@ -21,6 +21,8 @@ if [ -f ../.ci/demo-world ] && [ -d run/selftest/world ]; then
   cp -r run/selftest/world run/demo/saves/demo
   rm -f run/demo/saves/demo/session.lock
 fi
+# 26.4 opens its window through SDL and finds no GLX screen here: EGL does (or software Vulkan)
+export SDL_VIDEO_FORCE_EGL=1 SDL_VIDEO_X11_FORCE_EGL=1
 export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 MESA_GLSL_VERSION_OVERRIDE=450
 Xvfb :99 -screen 0 854x480x24 +extension GLX +render -nolisten tcp > /dev/null 2>&1 &
 export DISPLAY=:99
