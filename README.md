@@ -69,13 +69,13 @@ hook. Salvage Fishing ships one for **Ore Fish Farm's** bobber hanging over the 
   it toward the cursor.
 - **The line runs out as you fly** (the bar on the right; dashing uses it faster), and then the dive ends with
   nothing. So does flying back up into the surface, or hitting a **meteor**.
-- Meteors are drawn from a tile sheet, `assets/salvagefishing/textures/gui/void_meteors.png` (192 x 288: 48 px cells,
+- Meteors are drawn from a tile sheet, `assets/salvagefishing/textures/gui/void_meteors.png` (96 x 144: 24 px cells,
   rows = large / medium / small in end stone, then the same in obsidian; column = a different rock), so a resource pack
   can repaint them. The End has end stone ones, every other dimension obsidian.
 - **Bottom feeders** (`#salvagefishing:bottom_feeders`) sit still on big floating rocks (**end stone in the End, obsidian in every
   other dimension**) and turn with them: fly round the rock to snag one, without hitting it. A dive only has these rocks when its table has a bottom
-  feeder. They are drawn from `textures/gui/void_platforms.png` (288 x 144: 72 px cells, top row end stone, bottom row
-  obsidian, column = a different rock; things sit on the middle of each side, 28 px from the cell's centre).
+  feeder. They are drawn from `textures/gui/void_platforms.png` (144 x 72: 36 px cells, top row end stone, bottom row
+  obsidian, column = a different rock; things sit on the middle of each side, 14 px from the cell's centre).
 - Other things that aren't fish **drift and spin**. **Fish have to be chased**: some dart off, some bolt when the hook comes
   close and then tire, some circle, some skitter, some streak across. Each leaves a glowing trail that **drags the
   hook** the way the fish went.
