@@ -82,4 +82,4 @@ When a catch is given, it goes through global loot modifiers once more under the
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT for the code, All Rights Reserved for everything else (textures, models, texts, data and names). See [LICENSE](LICENSE).
