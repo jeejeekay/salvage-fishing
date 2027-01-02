@@ -191,4 +191,4 @@ vanilla.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT for the code, All Rights Reserved for everything else (textures, models, texts, data and names). See [LICENSE](LICENSE).
