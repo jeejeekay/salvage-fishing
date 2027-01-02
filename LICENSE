@@ -1,6 +1,14 @@
-MIT License
+Salvage Fishing
+Copyright (c) 2026-2027 IGoByJake
 
-Copyright (c) 2026 IGoByJake
+This project has two licenses: one for its code, one for everything else.
+
+
+1. CODE: MIT LICENSE
+
+"Code" means the source code in this repository (Java, GLSL, Python, JavaScript, HTML, CSS,
+Groovy, shell and PowerShell files), the build scripts, and the class files
+compiled from them.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +27,30 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+In this section "the Software" and "associated documentation files" mean the
+code only, and nothing listed in section 2.
+
+
+2. EVERYTHING ELSE: ALL RIGHTS RESERVED
+
+Everything that is not code is All Rights Reserved. That includes textures,
+icons, logos, screenshots and other images, models, animations, sounds,
+structures, translations and other texts, and data files.
+
+None of it may be copied, changed, published again or used in another project
+without written permission from IGoByJake.
+
+
+3. NAMES
+
+Neither section gives permission to use the name IGoByJake, the name or logo of
+this project, or anything else that suggests a copy or a changed version is the
+original or comes from IGoByJake.
+
+
+4. OTHER PEOPLE'S WORK
+
+Work by others that this project includes, builds on or changes (Minecraft,
+other mods, bundled libraries) stays under its owners' own terms. Nothing here
+claims it.
